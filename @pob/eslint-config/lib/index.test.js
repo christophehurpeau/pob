@@ -28,7 +28,7 @@ const calculateConfig = async (configs, filePath) => {
  */
 const getEnabledRules = async (configs, filePath) => {
   const config = await calculateConfig(configs, filePath);
-  return Object.entries(config.rules)
+  return Object.entries(config.rules ?? {})
     .filter(([, [severity]]) => severity !== 0)
     .map(([ruleName]) => ruleName)
     .toSorted();
@@ -72,10 +72,13 @@ describe("configs.node", () => {
 
   it("parses TypeScript files without the TypeScript program", async () => {
     const config = await calculateConfig(configs.node, "src/file.ts");
-    expect(config.languageOptions.parser.meta.name).toBe(
-      "typescript-eslint/parser",
+    expect(config.languageOptions.parser).toMatchObject({
+      meta: { name: "typescript-eslint/parser" },
+    });
+    const parserOptions = /** @type {{ project?: unknown }} */ (
+      config.languageOptions.parserOptions
     );
-    expect(config.languageOptions.parserOptions.project).toBeUndefined();
+    expect(parserOptions.project).toBeUndefined();
   });
 
   it.each([
@@ -85,7 +88,7 @@ describe("configs.node", () => {
     ["src/file.ts", undefined],
   ])("resolves vitest as a core module in %s", async (filePath, expected) => {
     const config = await calculateConfig(configs.node, filePath);
-    expect(config.settings["import-x/core-modules"]).toEqual(expected);
+    expect(config.settings?.["import-x/core-modules"]).toEqual(expected);
   });
 });
 
