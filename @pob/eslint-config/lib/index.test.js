@@ -6,6 +6,20 @@ import pobConfig from "./index.js";
 const rootDir = path.resolve(import.meta.dirname, "../../..");
 
 /**
+ * @param {import("eslint").Linter.Config[]} configs
+ * @param {string} filePath
+ */
+const calculateConfig = async (configs, filePath) => {
+  const config = await new ESLint({
+    cwd: rootDir,
+    overrideConfigFile: true,
+    overrideConfig: configs,
+  }).calculateConfigForFile(path.join(rootDir, filePath));
+  if (!config) throw new Error(`No config applies to ${filePath}`);
+  return config;
+};
+
+/**
  * Rules eslint enables for `filePath`: every other rule runs in oxlint, a rule
  * listed here must not be in oxlint/*.json.
  *
@@ -13,11 +27,7 @@ const rootDir = path.resolve(import.meta.dirname, "../../..");
  * @param {string} filePath
  */
 const getEnabledRules = async (configs, filePath) => {
-  const config = await new ESLint({
-    cwd: rootDir,
-    overrideConfigFile: true,
-    overrideConfig: configs,
-  }).calculateConfigForFile(path.join(rootDir, filePath));
+  const config = await calculateConfig(configs, filePath);
   return Object.entries(config.rules)
     .filter(([, [severity]]) => severity !== 0)
     .map(([ruleName]) => ruleName)
@@ -61,11 +71,7 @@ describe("configs.node", () => {
   );
 
   it("parses TypeScript files without the TypeScript program", async () => {
-    const config = await new ESLint({
-      cwd: rootDir,
-      overrideConfigFile: true,
-      overrideConfig: configs.node,
-    }).calculateConfigForFile(path.join(rootDir, "src/file.ts"));
+    const config = await calculateConfig(configs.node, "src/file.ts");
     expect(config.languageOptions.parser.meta.name).toBe(
       "typescript-eslint/parser",
     );
@@ -78,11 +84,7 @@ describe("configs.node", () => {
     ["src/git/test/fixture.ts", ["vitest"]],
     ["src/file.ts", undefined],
   ])("resolves vitest as a core module in %s", async (filePath, expected) => {
-    const config = await new ESLint({
-      cwd: rootDir,
-      overrideConfigFile: true,
-      overrideConfig: configs.node,
-    }).calculateConfigForFile(path.join(rootDir, filePath));
+    const config = await calculateConfig(configs.node, filePath);
     expect(config.settings["import-x/core-modules"]).toEqual(expected);
   });
 });
