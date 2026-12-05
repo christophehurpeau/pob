@@ -45,7 +45,7 @@
     "eslint": "10.15.0",
     "oxfmt": "0.81.0",
     "react": "19.3.1",
-    "tsrs": "7.1.0-beta.tsrs2",
+    "tsrs": "7.1.0-beta.tsrs8",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "vite": "8.3.8",
     "vitest": "5.1.0"
