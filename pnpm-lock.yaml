@@ -130,15 +130,15 @@ importers:
         specifier: 4.18.1
         version: 4.18.1(@typescript-eslint/utils@8.74.0(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2))(eslint@10.15.0)
       eslint-plugin-react-x:
-        specifier: 5.30.2
-        version: 5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
+        specifier: 5.30.8
+        version: 5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
     devDependencies:
       '@types/node':
         specifier: 24.19.4
         version: 24.19.4
       '@types/react':
-        specifier: 19.3.0
-        version: 19.3.0
+        specifier: 19.3.3
+        version: 19.3.3
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -235,8 +235,8 @@ importers:
         specifier: ^2.2.3
         version: 2.2.3
       lint-staged:
-        specifier: 17.6.0
-        version: 17.6.0
+        specifier: 17.6.3
+        version: 17.6.3
       oxfmt:
         specifier: 0.81.0
         version: 0.81.0
@@ -330,8 +330,8 @@ importers:
         specifier: workspace:*
         version: link:../../@pob/sort-pkg
       '@yeoman/adapter':
-        specifier: 5.1.1
-        version: 5.1.1(@types/node@24.19.4)
+        specifier: 5.2.0
+        version: 5.2.0(@types/node@24.19.4)
       eslint:
         specifier: 10.15.0
         version: 10.15.0
@@ -384,11 +384,11 @@ importers:
         specifier: ^8.0.0
         version: 8.0.0
       yeoman-environment:
-        specifier: 8.5.1
-        version: 8.5.1(@types/node@24.19.4)(@yeoman/adapter@5.1.1(@types/node@24.19.4))(@yeoman/types@1.13.1(@types/node@24.19.4)(@yeoman/adapter@5.1.1(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12)))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12))
+        specifier: 8.9.0
+        version: 8.9.0(@types/node@24.19.4)(@yeoman/adapter@5.2.0(@types/node@24.19.4))(@yeoman/types@1.14.0(@types/node@24.19.4)(@yeoman/adapter@5.2.0(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12)))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12))
       yeoman-generator:
-        specifier: 10.3.0
-        version: 10.3.0(@types/node@24.19.4)(@yeoman/types@1.13.1(@types/node@24.19.4)(@yeoman/adapter@5.1.1(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12)))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12))
+        specifier: 10.3.1
+        version: 10.3.1(@types/node@24.19.4)(@yeoman/types@1.14.0(@types/node@24.19.4)(@yeoman/adapter@5.2.0(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12)))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12))
     devDependencies:
       '@pob/root':
         specifier: workspace:*
@@ -400,8 +400,8 @@ importers:
         specifier: npm:typescript@7.0.2
         version: typescript@7.0.2
       '@yeoman/types':
-        specifier: 1.13.1
-        version: 1.13.1(@types/node@24.19.4)(@yeoman/adapter@5.1.1(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12))
+        specifier: 1.14.0
+        version: 1.14.0(@types/node@24.19.4)(@yeoman/adapter@5.2.0(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12))
       tsrs:
         specifier: 7.1.0-beta.tsrs2
         version: 7.1.0-beta.tsrs2
@@ -949,8 +949,8 @@ packages:
     resolution: {integrity: sha512-EriSTlt5OC9/7SXkRSCAhfSxxoSUgBm33OH+IkwbdpgoqsSsUg7y3uh+IICI/Qg4BBWr3U2i39RpmycbxMq4ew==}
     engines: {node: ^12.0.0 || ^14.0.0 || >=16.0.0}
 
-  '@eslint-react/ast@5.30.2':
-    resolution: {integrity: sha512-FY6gkXhWNOHks920Z+wIPMA2ja3sa3bznk32CzcSuJFRhL+YhbZrAd1WG+VHqKXsfK5o5rt2b8x2XzPoaWUgQw==}
+  '@eslint-react/ast@5.30.8':
+    resolution: {integrity: sha512-Ld5758H3Lt4cBukxQ7siUOb0lLQIcprfa2qe/1zkKw+3H5GWd09A5Bw4bVOhM5V2V8TKmnzbSOn0zt0GCWK7Qg==}
     engines: {node: '>=20.19.0'}
     peerDependencies:
       eslint: '*'
@@ -959,8 +959,8 @@ packages:
       eslint:
         optional: true
 
-  '@eslint-react/core@5.30.2':
-    resolution: {integrity: sha512-TKDUcbW5cJafb1/ulUZSO9XD01IK8wVJLb2hOsyyC3OzzAUUSx2nVwiyiC4a4dGBi/U8DHeIUNABE3R+6KsWDQ==}
+  '@eslint-react/core@5.30.8':
+    resolution: {integrity: sha512-T/+4wqt2L/6YmG2gdyroEXGswAVRBvBgU+KfMwSTz54K3nVbCbsvH5hjjWiBEEaDp7AYzqKNoTqHjlAcAsUytQ==}
     engines: {node: '>=20.19.0'}
     peerDependencies:
       eslint: '*'
@@ -969,8 +969,8 @@ packages:
       eslint:
         optional: true
 
-  '@eslint-react/eslint@5.30.2':
-    resolution: {integrity: sha512-F99aikWhxm1lew+xlxknEZ7jPNpwbI2lNRiLG9RY3SLnYO5dvJUL0DPHGMN+BEFF/QXTjOBNSPdG5sKl05Lzig==}
+  '@eslint-react/eslint@5.30.8':
+    resolution: {integrity: sha512-BUbBJLUHB1nsbGzreJ9V8ZaYZls2Apgve9jFlF91gLRGjUgHXV5gWVRQbVmGz8HNudTou+gvYvO8Jzgx8pZAtg==}
     engines: {node: '>=20.19.0'}
     peerDependencies:
       eslint: '*'
@@ -979,8 +979,8 @@ packages:
       eslint:
         optional: true
 
-  '@eslint-react/jsx@5.30.2':
-    resolution: {integrity: sha512-BVHm40YuRk1WW7B12yWylMhXy4vgDReH7ispj+H8cprJKs5ltRRFp2KjHXhNI5W0r/LRJv9h5WscsUO1bWS4Yw==}
+  '@eslint-react/jsx@5.30.8':
+    resolution: {integrity: sha512-1k/3AUHhDQIafesmXjgxLHpalJaMLIf/tHKcY8nxCUmAnhUbzN7e1rGERz34+Tx3StVnFJBuWeFow+pBjFmccw==}
     engines: {node: '>=20.19.0'}
     peerDependencies:
       eslint: '*'
@@ -989,8 +989,8 @@ packages:
       eslint:
         optional: true
 
-  '@eslint-react/shared@5.30.2':
-    resolution: {integrity: sha512-BIVFaUfLRJP9roXzfn5SWJb+LoQcaDMnogB2TLo7hv2iljVpXpSmbSnvxT72kDjmDyM2Sp3trnceA3ktcjisPA==}
+  '@eslint-react/shared@5.30.8':
+    resolution: {integrity: sha512-6TAf8lhFK7OgnKQqjZGJSA2qKrMwJ1PFWv1ovdEYQjYd5t1Ldq7iMb3LBlSb7vS6Z/cj3CJYRDBjxibmQ2tyQg==}
     engines: {node: '>=20.19.0'}
     peerDependencies:
       eslint: '*'
@@ -999,8 +999,8 @@ packages:
       eslint:
         optional: true
 
-  '@eslint-react/var@5.30.2':
-    resolution: {integrity: sha512-xuh17JbQmzwhBvq0CHB8ZV66t8k0Rgs3HIZMyYhq9LJ0XBt2vy4+2378t+QQxYymeJMa1r3zy2s5ZXyMezEyFQ==}
+  '@eslint-react/var@5.30.8':
+    resolution: {integrity: sha512-tXGXhW8zaNj6a7nohCwj1itxsd0VROrUrdSuDQyoZY02evFmGygInEUU9WWGZv32AAxpEaEw82qAW07f6FSQ6Q==}
     engines: {node: '>=20.19.0'}
     peerDependencies:
       eslint: '*'
@@ -2116,8 +2116,8 @@ packages:
   '@types/picomatch@4.0.3':
     resolution: {integrity: sha512-iG0T6+nYJ9FAPmx9SsUlnwcq1ZVRuCXcVEvWnntoPlrOpwtSTKNDC9uVAxTsC3PUvJ+99n4RpAcNgBbHX3JSnQ==}
 
-  '@types/react@19.3.0':
-    resolution: {integrity: sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==}
+  '@types/react@19.3.3':
+    resolution: {integrity: sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==}
 
   '@types/resolve@1.20.2':
     resolution: {integrity: sha512-60BCwRFOZCQhDncwQdxxeOEEkbc5dIMccYLwbxsS4TUNeVECQ/pBJ0j09mrHOl/JJvpRPGwO9SvE4nR2Nb/a4Q==}
@@ -2464,30 +2464,34 @@ packages:
   '@vitest/spy@5.1.0':
     resolution: {integrity: sha512-2DPO5OMHWKrBngC+fCmTQqemNF0gidRhp3lxbBmRhW+M1XJrfgPpqNqWVevXtn2f2ufD5ZaR1B6B641aAlcX5A==}
 
-  '@yeoman/adapter@5.1.1':
-    resolution: {integrity: sha512-xOl4U9NUF+8FumkiVUr+NyhFyZAz4vpjRXaR2z7IClVOD5Q8wTv6LmjvuHqHDVKU/rIxqukpqD+DEyVrcYv+6w==}
+  '@yeoman/adapter@5.2.0':
+    resolution: {integrity: sha512-rHC1UMn9ReRfqTn2+PKSD1zAp/6pxQbsEyPJfmYoza7rq9ApN5LkSJs+N8fP17Ou3Rnx/FVyHbrLx5k6aVCSqQ==}
     engines: {node: ^22.18.0 || >=24.11.0}
 
-  '@yeoman/conflicter@4.2.0':
-    resolution: {integrity: sha512-3geaQoy4GjIh9GpefpvYFNJWnQVgTrKtC+NHOHIk5dPBM86hker0eKxbVbYly58oxXsHeGrdwdoHDwfWQLqqfA==}
+  '@yeoman/conflicter@4.4.0':
+    resolution: {integrity: sha512-WtltTrVEGzE9/M0jL16KywhFvF0Umm93vkS9h30C/kt60XlO2o3rYq/vhvKG/v2h3I58ajDNISJ4NNakPDYynw==}
     engines: {node: 20 || >=22}
     peerDependencies:
       '@types/node': '>=20.14.8'
       '@yeoman/types': ^1.0.0
       mem-fs: ^4.0.0 || ^6.0.0
 
+  '@yeoman/file-util@1.0.0':
+    resolution: {integrity: sha512-b0UaV0mOtyo/KsiQ4ljUpxhDYJ2LxTtpBFcgQiRhyrTUz0WniNuMYHUYIJpyMdM5bZ7c8pUcgE6BUU7ZDkuJCw==}
+    engines: {node: 20 || >=22}
+
   '@yeoman/namespace@2.1.0':
     resolution: {integrity: sha512-/BxsZlALPRp34juAzzh9QUr2hR9w9o+dBSw8sF/iv7NfUU/A/QI0xOyVtQJz2uCPuvtY6nkGDxYxZoKI/lnFQg==}
     engines: {node: ^16.13.0 || >=18.12.0}
 
-  '@yeoman/transform@2.1.2':
-    resolution: {integrity: sha512-LdPNm5Moc+Z8l2YeQ0IzsybXoV531o7RmGJB8lpFr8SjtqqGkT2bZYlS1LftPpCcPJ//yE0MbI/fPGh1WWlabg==}
-    engines: {node: '>=18.19.0'}
+  '@yeoman/transform@3.0.0':
+    resolution: {integrity: sha512-jOrnqYx7OugrrMUdPddDCU/DkLUcsMfgLuYqwN/ijrGifup9jw9rDB5ZoNUK+bPElv9tXgkXxLVk2jDS4VfrRg==}
+    engines: {node: 20 || >=22}
     peerDependencies:
       '@types/node': '>=18.19.44'
 
-  '@yeoman/types@1.13.1':
-    resolution: {integrity: sha512-HNwITXGjzxct9j3cvyHvCKUA/isuvtLHHGtEH5Com1vFOqYMTZZ16Skk+UM7GJDKqhTEJaIhF/xY7O2/ByQ/sA==}
+  '@yeoman/types@1.14.0':
+    resolution: {integrity: sha512-ph9sFYBRUznW+UstROQjLypAVwI82UWVmBMsuEqeSS6o4/sMUQIRIPyixwxb3Jpo3c5+0vkZD8hM/y6dLz89uw==}
     engines: {node: ^16.13.0 || >=18.12.0}
     peerDependencies:
       '@types/node': '>=16.18.26'
@@ -2576,9 +2580,6 @@ packages:
       react-native-b4a:
         optional: true
 
-  balanced-match@1.0.2:
-    resolution: {integrity: sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw==}
-
   balanced-match@4.0.4:
     resolution: {integrity: sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==}
     engines: {node: 18 || 20 || >=22}
@@ -2603,16 +2604,13 @@ packages:
     resolution: {integrity: sha512-lgxd7FtxW02eSuafotQOGEQf1iGfDExMz2BRaL+e1tU5xTLx+vvSVA5oHIO6B1tR91LDKcWqYGsktUHdFMtHHQ==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
 
-  binary-extensions@3.1.0:
-    resolution: {integrity: sha512-Jvvd9hy1w+xUad8+ckQsWA/V1AoyubOvqn0aygjMOVM4BfIaRav1NFS3LsTSDaV4n4FtcCtQXvzep1E6MboqwQ==}
+  binary-extensions@3.2.0:
+    resolution: {integrity: sha512-DjR9rgAOMQn9TrUHzijJUtvoKviDRvFxuIyqZrubxHqRpQN9OzfXrrLivm7xb3q8oJSKsiuBor4bAS2wafLnVQ==}
     engines: {node: '>=18.20'}
 
   binaryextensions@6.11.0:
     resolution: {integrity: sha512-sXnYK/Ij80TO3lcqZVV2YgfKN5QjUWIRk/XSm2J/4bd/lPko3lvk0O4ZppH6m+6hB2/GTu+ptNwVFe1xh+QLQw==}
     engines: {node: '>=4'}
-
-  brace-expansion@2.1.7:
-    resolution: {integrity: sha512-uZbew1NqdmPDTMJ8ah1y+b+9QEJrfkXFk3RcTQw3X0jW/xRUvFKsg1CfQdSYGdTbXZWExtU3J3ccxtnfw1Fi0g==}
 
   brace-expansion@5.0.12:
     resolution: {integrity: sha512-YovQ3rzhaLMIrDjNDMkNS01tea93qhEhG5xy8f6+R0l+dw3Ki+5sCoIoI942iuLZTHWogWktgwVDhU09iNEimQ==}
@@ -2647,10 +2645,6 @@ packages:
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
-
-  chalk@5.6.2:
-    resolution: {integrity: sha512-7NzBL0rN6fMUW+f7A6Io4h40qQlG+xGmtMxfbnH/K7TAtt8JQWVQK+6g0UXKMeVJoyV5EkkNsErQ8pVD3bLHbA==}
-    engines: {node: ^12.17.0 || ^14.13 || >=16.0.0}
 
   chalk@6.0.1:
     resolution: {integrity: sha512-/Ce6KNm3vIbWdMlNna6RVIZ/ICQxnJxCicet5LBKK9ZffBkqzDw0xh9EiKSljdRtiIQ1S1z4YgcscUUGzNCWrA==}
@@ -2946,8 +2940,8 @@ packages:
       typescript:
         optional: true
 
-  eslint-plugin-react-x@5.30.2:
-    resolution: {integrity: sha512-3B1NXU4iy2nSjplhsNfU9L2gueVhJHFj/4gT/ZfZWmCSuhC0XMudFG+88P3+BVyXa49TM3U6R2692lXzIC0GXw==}
+  eslint-plugin-react-x@5.30.8:
+    resolution: {integrity: sha512-aE6TIqvQCq1BLCyVnIVl9qnp0K1+Bw0aGhFSM26PYLCeESywZq0FzAnfR8MsgGfMiSA1aQKJhA7yxaSpqdu67Q==}
     engines: {node: '>=20.19.0'}
     peerDependencies:
       eslint: '*'
@@ -3540,8 +3534,8 @@ packages:
   linkify-it@5.0.2:
     resolution: {integrity: sha512-ONTm2jCMAVZjgQa/Fy1kScXsuOoF5NPTsoFBdE1KVIZ2vAh/r9+Bqo+0jINCBYnavTPQZz38QzFTme79ENoN3Q==}
 
-  lint-staged@17.6.0:
-    resolution: {integrity: sha512-nOhBfYkZEwkFtNzD5pK9s9LkcWoxJ+whLzEnhqi9nl7zTB5n7tg8+9iYgMGx2Wm3VlLu8cbNj0RACzY+nWi5iQ==}
+  lint-staged@17.6.3:
+    resolution: {integrity: sha512-MuBskhLFmGK37UlEVMRS5GrMEE3lDZsnCuI9jF0zlxJ+sTSeNiTKaPcx3ewVmAHYXQmrQZapeVuC1RMpDARWsQ==}
     engines: {node: '>=22.22.1'}
     hasBin: true
 
@@ -3719,10 +3713,6 @@ packages:
     resolution: {integrity: sha512-nFQuYSTVrGvysVBps5Ih+0BdnYFN/Cj3C816r6+p7yK+FHrVLGE4O4N9AFwykrlNlvM2HYt+Rad1Uiro6h88Ig==}
     engines: {node: 20 || >=22}
 
-  minimatch@9.0.9:
-    resolution: {integrity: sha512-OBwBN9AL4dqmETlpS2zasx+vTeWclWzkblfZk7KTA5j3jeOONz/tRCnZomUyvNg83wL5Zv9Ss6HMJXAgL8R2Yg==}
-    engines: {node: '>=16 || 14 >=14.17'}
-
   minimist@1.2.8:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
 
@@ -3867,9 +3857,9 @@ packages:
     resolution: {integrity: sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==}
     engines: {node: '>= 0.8.0'}
 
-  ora@9.4.0:
-    resolution: {integrity: sha512-84cglkRILFxdtA8hAvLNdMrtBpPNBTrQ9/ulg0FA7xLMnD6mifv+enAIeRmvtv+WgdCE+LPGOfQmtJRrVaIVhQ==}
-    engines: {node: '>=20'}
+  ora@10.0.0:
+    resolution: {integrity: sha512-jlxvSlLi1aKgPUnRf8NMjwyor1CM4K+faxuycHYTvygjjtkM596tQBXGEp/PQAVqzftrCBMRJlw6+RAJS5nOtQ==}
+    engines: {node: '>=22'}
 
   oxfmt@0.81.0:
     resolution: {integrity: sha512-EIuSGUDB9hoHgppuQzTKI3DI1UJzPFTUrf3GGPqSef1tbdY1UNHsy240cOsPDxHFdvW6PJLr3WHS2RG1qvnd8Q==}
@@ -3932,21 +3922,17 @@ packages:
     resolution: {integrity: sha512-tkAQEw8ysMzmkhgw8k+1U/iPhWNhykKnSk4Rd5zLoPJCuJaGRPo6YposrZgaxHKzDHdDWWZvE/Sk7hsL2X/CpQ==}
     engines: {node: '>=18'}
 
+  p-queue@10.0.0:
+    resolution: {integrity: sha512-P2wrCri3bhGLPo3kX7qYVXbo/5GvaVATU0DpO24CbeT53Y4z35t8JUWku04ERpXHUYB5rPMi3TkWE3fmJgx5rA==}
+    engines: {node: '>=22'}
+
   p-queue@8.1.1:
     resolution: {integrity: sha512-aNZ+VfjobsWryoiPnEApGGmf5WmNsCo9xu8dfaYamG5qaLP7ClhLN6NgsFe6SwJ2UbLEBK5dv9x8Mn5+RVhMWQ==}
     engines: {node: '>=18'}
 
-  p-queue@9.3.0:
-    resolution: {integrity: sha512-7NED7xhQ74Ngp4JP/2e0VZHp7vSWfJfqeiR92jPgxsz6m0Se4P03YoTKa9dDXyZ3r6P616gUXttrB6nnHYKang==}
-    engines: {node: '>=20'}
-
   p-timeout@6.1.4:
     resolution: {integrity: sha512-MyIV3ZA/PmyBN/ud8vV9XzwTrNtR4jFrObymZYnZqMmW0zA8Z17vnT0rBgFE/TlohB+YCHqXMgZzb3Csp49vqg==}
     engines: {node: '>=14.16'}
-
-  p-timeout@7.0.1:
-    resolution: {integrity: sha512-AxTM2wDGORHGEkPCt8yqxOTMgpfbEHqF51f/5fJCmwFC3C/zNcGT63SymH2ttOAaiIws2zVg4+izQCjrakcwHg==}
-    engines: {node: '>=20'}
 
   p-transform@5.0.1:
     resolution: {integrity: sha512-tb3/zIwbU6Z9RMDxZM3/UsyL5LpIUQj7Drq7iXWG9ilPpzyGG28EEFRRrGTsxHf3sOSOiQEiwevQH/VWtHbZfg==}
@@ -4328,15 +4314,15 @@ packages:
   streamx@2.25.0:
     resolution: {integrity: sha512-0nQuG6jf1w+wddNEEXCF4nTg3LtufWINB5eFEN+5TNZW7KWJp6x87+JFL43vaAUPyCfH1wID+mNVyW6OHtFamg==}
 
-  string-argv@0.3.2:
-    resolution: {integrity: sha512-aqD2Q0144Z+/RqG52NeHEkZauTAUWJO8c6yTftGJKO3Tja5tUgIfmIl6kExvhtxSDP7fXB6DvzkfMpCd/F3G+Q==}
-    engines: {node: '>=0.6.19'}
+  string-argv@0.4.0:
+    resolution: {integrity: sha512-UOtaksJ3SK3KLHba2i9I27fvuZNfBlImDP5wKsCOxCDMRDNxlipCe8rmnUAaDpqlQ93upnA0SzF2pjWhttozSA==}
+    engines: {node: '>=16.20.0'}
 
   string-ts@2.4.0:
     resolution: {integrity: sha512-JOrTlmqL2wGvXZI+4RLzSAAqvhQL3rXOmSCLoacd9MC5hIj20xoa7CfYBEApBDncf+hhvbGi6atCy7LyweWRKQ==}
 
-  string-width@8.2.1:
-    resolution: {integrity: sha512-IIaP0g3iy9Cyy18w3M9YcaDudujEAVHKt3a3QJg1+sr/oX96TbaGUubG0hJyCjCBThFH+tFpcIyoUHUn1ogaLA==}
+  string-width@8.3.0:
+    resolution: {integrity: sha512-ZbmZM0JCihQN91dWnxoipT2KOEyHqEyfRXUyjuRhW8b/xnqPDoq4gWEVApTVa9db2wN8mmoikgFBbjh71+cGeQ==}
     engines: {node: '>=20'}
 
   strip-ansi@7.2.0:
@@ -4385,6 +4371,10 @@ packages:
   text-decoder@1.2.7:
     resolution: {integrity: sha512-vlLytXkeP4xvEq2otHeJfSQIRyWxo/oZGEbXrtEEF9Hnmrdly59sUbzZ/QgyWuLYHctCHxFF4tRQZNQ9k60ExQ==}
 
+  text-extensions@3.1.0:
+    resolution: {integrity: sha512-anOjtXr8OT5w4vc/2mP4AYTCE0GWc/21icGmaHtBHnI7pN7o01a/oqG9m06/rGzoAsDm/WNzggBpqptuCmRlZQ==}
+    engines: {node: '>=18.20'}
+
   text-table@0.2.0:
     resolution: {integrity: sha512-N+8UisAXDGk8PFXP4HAzVR9nbfmVJ3zYLAWiTIoqC5v5isinhr+r5uaO8+7r3BMfuNIufIsA7RdpVgacC2cSpw==}
 
@@ -4399,8 +4389,8 @@ packages:
     resolution: {integrity: sha512-nIZ2N2dFpjBsg2hgitKu7mA+FvsIJuGJOwysRngmVRRmWgR/UyPjwJj8c/fT/dhm8EkHnF5EOogRf+0Z2qrimA==}
     engines: {node: '>=20.0.0'}
 
-  tinyexec@1.3.1:
-    resolution: {integrity: sha512-GCvB3aoys96IuDFBMcTB46JOR6mdMtAToqwiW8JlWhsoh1mhHi/xn9ss/Dg7N555GiJyEt2qzoG/NHCwM6h1EA==}
+  tinyexec@1.4.0:
+    resolution: {integrity: sha512-PV6lIcJQh57aFeJDwx16JNHmgFRh5xguzallrDW1qe8nAghYgr5MKz2K5k7wEyV/ygZhdnIAP8+HZSarHPBCsg==}
     engines: {node: '>=18'}
 
   tinyglobby@0.2.17:
@@ -4691,8 +4681,8 @@ packages:
     engines: {node: '>= 14.6'}
     hasBin: true
 
-  yeoman-environment@8.5.1:
-    resolution: {integrity: sha512-f9DUPogW5oGoYlWHA9ZGiPsnA5tbFQLWJKluZNsqBeEjPtjNXvUIhkbOCwMM2HGz+Vse1kFFL2LJ0fLYymz+Gg==}
+  yeoman-environment@8.9.0:
+    resolution: {integrity: sha512-8t6BzLoT/etx+ZT5x10kixqz5vxTGINbeDryoGbPUPAf7PYdM9zUce8tp7BBAp2nvnldPOtoKa1kDV0mXGBXoA==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
     hasBin: true
     peerDependencies:
@@ -4700,8 +4690,8 @@ packages:
       '@yeoman/types': ^1.10.3
       mem-fs: ^4.1.4 || ^6.0.0
 
-  yeoman-generator@10.3.0:
-    resolution: {integrity: sha512-ZBNnz2B9ugvsmURuEEGE4M6Iuqs4CPHfsuzKolR06PZph/+5nh/CP5PrtiUKJrmnpj31IKs/JQpps4cd7V1QQA==}
+  yeoman-generator@10.3.1:
+    resolution: {integrity: sha512-rb9sN/n6cS4MNbIDmuC1cxJwgDohN3EUQK17ApXJYxpCNOF7NFxcJn1Hyf3xHp4A9AcYkHMsZUrzmXnjj5aSow==}
     engines: {node: ^22.18.0 || >=24.11.0}
     peerDependencies:
       '@types/node': '>=20.19.35'
@@ -5131,7 +5121,7 @@ snapshots:
 
   '@eslint-community/regexpp@4.12.2': {}
 
-  '@eslint-react/ast@5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)':
+  '@eslint-react/ast@5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)':
     dependencies:
       '@typescript-eslint/types': 8.74.0
       '@typescript-eslint/utils': 8.74.0(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
@@ -5143,13 +5133,13 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@eslint-react/core@5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)':
+  '@eslint-react/core@5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)':
     dependencies:
-      '@eslint-react/ast': 5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
-      '@eslint-react/eslint': 5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
-      '@eslint-react/jsx': 5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
-      '@eslint-react/shared': 5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
-      '@eslint-react/var': 5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
+      '@eslint-react/ast': 5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
+      '@eslint-react/eslint': 5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
+      '@eslint-react/jsx': 5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
+      '@eslint-react/shared': 5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
+      '@eslint-react/var': 5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
       '@typescript-eslint/types': 8.74.0
       '@typescript-eslint/utils': 8.74.0(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
       ts-pattern: 5.9.2
@@ -5160,7 +5150,7 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@eslint-react/eslint@5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)':
+  '@eslint-react/eslint@5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)':
     dependencies:
       '@typescript-eslint/types': 8.74.0
       '@typescript-eslint/utils': 8.74.0(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
@@ -5171,10 +5161,10 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@eslint-react/jsx@5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)':
+  '@eslint-react/jsx@5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)':
     dependencies:
-      '@eslint-react/ast': 5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
-      '@eslint-react/eslint': 5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
+      '@eslint-react/ast': 5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
+      '@eslint-react/eslint': 5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
       '@typescript-eslint/types': 8.74.0
       '@typescript-eslint/utils': 8.74.0(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
       typescript: '@typescript/typescript6@6.0.2'
@@ -5184,9 +5174,9 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@eslint-react/shared@5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)':
+  '@eslint-react/shared@5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)':
     dependencies:
-      '@eslint-react/eslint': 5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
+      '@eslint-react/eslint': 5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
       '@typescript-eslint/utils': 8.74.0(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
       ts-pattern: 5.9.2
       typescript: '@typescript/typescript6@6.0.2'
@@ -5197,10 +5187,10 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@eslint-react/var@5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)':
+  '@eslint-react/var@5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)':
     dependencies:
-      '@eslint-react/ast': 5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
-      '@eslint-react/eslint': 5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
+      '@eslint-react/ast': 5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
+      '@eslint-react/eslint': 5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
       '@typescript-eslint/scope-manager': 8.74.0
       '@typescript-eslint/types': 8.74.0
       '@typescript-eslint/utils': 8.74.0(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
@@ -6100,7 +6090,7 @@ snapshots:
 
   '@types/picomatch@4.0.3': {}
 
-  '@types/react@19.3.0':
+  '@types/react@19.3.3':
     dependencies:
       csstype: 3.2.3
 
@@ -6384,52 +6374,56 @@ snapshots:
 
   '@vitest/spy@5.1.0': {}
 
-  '@yeoman/adapter@5.1.1(@types/node@24.19.4)':
+  '@yeoman/adapter@5.2.0(@types/node@24.19.4)':
     dependencies:
       '@inquirer/prompts': 8.7.5(@types/node@24.19.4)
       chalk: 6.0.1
       inquirer: 14.2.5(@types/node@24.19.4)
       log-symbols: 7.0.1
-      ora: 9.4.0
-      p-queue: 9.3.0
+      ora: 10.0.0
+      p-queue: 10.0.0
       text-table: 0.2.0
     transitivePeerDependencies:
       - '@types/node'
 
-  '@yeoman/conflicter@4.2.0(@types/node@24.19.4)(@yeoman/types@1.13.1(@types/node@24.19.4)(@yeoman/adapter@5.1.1(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12)))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12))':
+  '@yeoman/conflicter@4.4.0(@types/node@24.19.4)(@yeoman/types@1.14.0(@types/node@24.19.4)(@yeoman/adapter@5.2.0(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12)))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12))':
     dependencies:
       '@types/node': 24.19.4
-      '@yeoman/transform': 2.1.2(@types/node@24.19.4)
-      '@yeoman/types': 1.13.1(@types/node@24.19.4)(@yeoman/adapter@5.1.1(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12))
-      binary-extensions: 3.1.0
+      '@yeoman/file-util': 1.0.0
+      '@yeoman/transform': 3.0.0(@types/node@24.19.4)
+      '@yeoman/types': 1.14.0(@types/node@24.19.4)(@yeoman/adapter@5.2.0(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12))
       cli-table: 0.3.11
       dateformat: 5.0.3
       diff: 9.0.0
-      isbinaryfile: 5.0.7
       mem-fs: 6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12)
       mem-fs-editor: 12.1.0(@types/node@24.19.4)(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12))
-      minimatch: 10.2.6
+      minimatch: 11.0.8
       p-transform: 5.0.1
       pretty-bytes: 7.1.0
       slash: 5.1.0
-      textextensions: 6.11.0
     transitivePeerDependencies:
       - bare-abort-controller
       - react-native-b4a
       - supports-color
 
+  '@yeoman/file-util@1.0.0':
+    dependencies:
+      binary-extensions: 3.2.0
+      isbinaryfile: 5.0.7
+      text-extensions: 3.1.0
+
   '@yeoman/namespace@2.1.0': {}
 
-  '@yeoman/transform@2.1.2(@types/node@24.19.4)':
+  '@yeoman/transform@3.0.0(@types/node@24.19.4)':
     dependencies:
       '@types/node': 24.19.4
-      minimatch: 9.0.9
+      minimatch: 11.0.8
 
-  '@yeoman/types@1.13.1(@types/node@24.19.4)(@yeoman/adapter@5.1.1(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12))':
+  '@yeoman/types@1.14.0(@types/node@24.19.4)(@yeoman/adapter@5.2.0(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12))':
     dependencies:
       '@types/node': 24.19.4
     optionalDependencies:
-      '@yeoman/adapter': 5.1.1(@types/node@24.19.4)
+      '@yeoman/adapter': 5.2.0(@types/node@24.19.4)
       mem-fs: 6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12)
 
   abbrev@5.0.0: {}
@@ -6484,8 +6478,6 @@ snapshots:
 
   b4a@1.8.1: {}
 
-  balanced-match@1.0.2: {}
-
   balanced-match@4.0.4: {}
 
   bare-events@2.8.3: {}
@@ -6502,15 +6494,11 @@ snapshots:
       read-cmd-shim: 7.0.1
       write-file-atomic: 8.0.0
 
-  binary-extensions@3.1.0: {}
+  binary-extensions@3.2.0: {}
 
   binaryextensions@6.11.0:
     dependencies:
       editions: 6.22.0
-
-  brace-expansion@2.1.7:
-    dependencies:
-      balanced-match: 1.0.2
 
   brace-expansion@5.0.12:
     dependencies:
@@ -6556,8 +6544,6 @@ snapshots:
   caniuse-lite@1.0.30001814: {}
 
   chai@6.3.0: {}
-
-  chalk@5.6.2: {}
 
   chalk@6.0.1: {}
 
@@ -6814,14 +6800,14 @@ snapshots:
     optionalDependencies:
       typescript: '@typescript/typescript6@6.0.2'
 
-  eslint-plugin-react-x@5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2):
+  eslint-plugin-react-x@5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2):
     dependencies:
-      '@eslint-react/ast': 5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
-      '@eslint-react/core': 5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
-      '@eslint-react/eslint': 5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
-      '@eslint-react/jsx': 5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
-      '@eslint-react/shared': 5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
-      '@eslint-react/var': 5.30.2(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
+      '@eslint-react/ast': 5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
+      '@eslint-react/core': 5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
+      '@eslint-react/eslint': 5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
+      '@eslint-react/jsx': 5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
+      '@eslint-react/shared': 5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
+      '@eslint-react/var': 5.30.8(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
       '@typescript-eslint/scope-manager': 8.74.0
       '@typescript-eslint/types': 8.74.0
       '@typescript-eslint/utils': 8.74.0(@typescript/typescript6@6.0.2)(eslint@10.15.0)(typescript@7.0.2)
@@ -7422,11 +7408,11 @@ snapshots:
     dependencies:
       uc.micro: 2.1.0
 
-  lint-staged@17.6.0:
+  lint-staged@17.6.3:
     dependencies:
       picomatch: 4.0.7
-      string-argv: 0.3.2
-      tinyexec: 1.3.1
+      string-argv: 0.4.0
+      tinyexec: 1.4.0
     optionalDependencies:
       yaml: 2.9.1
 
@@ -7703,10 +7689,6 @@ snapshots:
       '@isaacs/nonrecursive-glob-match': 1.1.0
       brace-expansion: 5.0.12
 
-  minimatch@9.0.9:
-    dependencies:
-      brace-expansion: 2.1.7
-
   minimist@1.2.8: {}
 
   minipass-collect@2.0.1:
@@ -7868,16 +7850,16 @@ snapshots:
       type-check: 0.4.0
       word-wrap: 1.2.5
 
-  ora@9.4.0:
+  ora@10.0.0:
     dependencies:
-      chalk: 5.6.2
+      chalk: 6.0.1
       cli-cursor: 5.0.0
       cli-spinners: 3.4.0
       is-interactive: 2.0.0
       is-unicode-supported: 2.1.0
       log-symbols: 7.0.1
       stdin-discarder: 0.3.2
-      string-width: 8.2.1
+      string-width: 8.3.0
 
   oxfmt@0.81.0:
     dependencies:
@@ -7961,19 +7943,14 @@ snapshots:
 
   p-map@7.0.4: {}
 
+  p-queue@10.0.0: {}
+
   p-queue@8.1.1:
     dependencies:
       eventemitter3: 5.0.4
       p-timeout: 6.1.4
 
-  p-queue@9.3.0:
-    dependencies:
-      eventemitter3: 5.0.4
-      p-timeout: 7.0.1
-
   p-timeout@6.1.4: {}
-
-  p-timeout@7.0.1: {}
 
   p-transform@5.0.1:
     dependencies:
@@ -8373,11 +8350,11 @@ snapshots:
       - bare-abort-controller
       - react-native-b4a
 
-  string-argv@0.3.2: {}
+  string-argv@0.4.0: {}
 
   string-ts@2.4.0: {}
 
-  string-width@8.2.1:
+  string-width@8.3.0:
     dependencies:
       get-east-asian-width: 1.6.0
       strip-ansi: 7.2.0
@@ -8428,6 +8405,8 @@ snapshots:
     transitivePeerDependencies:
       - react-native-b4a
 
+  text-extensions@3.1.0: {}
+
   text-table@0.2.0: {}
 
   textextensions@6.11.0:
@@ -8438,7 +8417,7 @@ snapshots:
 
   tinybench@6.2.2: {}
 
-  tinyexec@1.3.1: {}
+  tinyexec@1.4.0: {}
 
   tinyglobby@0.2.17:
     dependencies:
@@ -8647,7 +8626,7 @@ snapshots:
       picomatch: 4.0.7
       std-env: 4.3.0
       tinybench: 6.2.2
-      tinyexec: 1.3.1
+      tinyexec: 1.4.0
       tinyglobby: 0.2.17
       vite: 8.3.8(@types/node@24.19.4)(esbuild@0.28.2)(yaml@2.9.1)
       why-is-node-running: 3.2.1
@@ -8699,13 +8678,13 @@ snapshots:
 
   yaml@2.9.1: {}
 
-  yeoman-environment@8.5.1(@types/node@24.19.4)(@yeoman/adapter@5.1.1(@types/node@24.19.4))(@yeoman/types@1.13.1(@types/node@24.19.4)(@yeoman/adapter@5.1.1(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12)))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12)):
+  yeoman-environment@8.9.0(@types/node@24.19.4)(@yeoman/adapter@5.2.0(@types/node@24.19.4))(@yeoman/types@1.14.0(@types/node@24.19.4)(@yeoman/adapter@5.2.0(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12)))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12)):
     dependencies:
-      '@yeoman/adapter': 5.1.1(@types/node@24.19.4)
-      '@yeoman/conflicter': 4.2.0(@types/node@24.19.4)(@yeoman/types@1.13.1(@types/node@24.19.4)(@yeoman/adapter@5.1.1(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12)))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12))
+      '@yeoman/adapter': 5.2.0(@types/node@24.19.4)
+      '@yeoman/conflicter': 4.4.0(@types/node@24.19.4)(@yeoman/types@1.14.0(@types/node@24.19.4)(@yeoman/adapter@5.2.0(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12)))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12))
       '@yeoman/namespace': 2.1.0
-      '@yeoman/transform': 2.1.2(@types/node@24.19.4)
-      '@yeoman/types': 1.13.1(@types/node@24.19.4)(@yeoman/adapter@5.1.1(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12))
+      '@yeoman/transform': 3.0.0(@types/node@24.19.4)
+      '@yeoman/types': 1.14.0(@types/node@24.19.4)(@yeoman/adapter@5.2.0(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12))
       arrify: 3.0.0
       chalk: 6.0.1
       commander: 15.1.0
@@ -8728,12 +8707,12 @@ snapshots:
       - react-native-b4a
       - supports-color
 
-  yeoman-generator@10.3.0(@types/node@24.19.4)(@yeoman/types@1.13.1(@types/node@24.19.4)(@yeoman/adapter@5.1.1(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12)))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12)):
+  yeoman-generator@10.3.1(@types/node@24.19.4)(@yeoman/types@1.14.0(@types/node@24.19.4)(@yeoman/adapter@5.2.0(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12)))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12)):
     dependencies:
       '@types/debug': 4.1.13
       '@types/lodash-es': 4.17.12
       '@yeoman/namespace': 2.1.0
-      '@yeoman/types': 1.13.1(@types/node@24.19.4)(@yeoman/adapter@5.1.1(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12))
+      '@yeoman/types': 1.14.0(@types/node@24.19.4)(@yeoman/adapter@5.2.0(@types/node@24.19.4))(mem-fs@6.0.0(@types/node@24.19.4)(@types/vinyl@2.0.12))
       chalk: 6.0.1
       debug: 4.4.3
       execa: 10.1.0
