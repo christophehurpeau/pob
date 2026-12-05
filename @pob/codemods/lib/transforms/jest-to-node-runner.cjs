@@ -27,13 +27,11 @@ const propertiesMap = {
 // };
 
 module.exports = (file, api, options) => {
-  if (
-    !(
-      file.path.endsWith(".test.js") ||
-      file.path.endsWith(".test.ts") ||
-      file.path.endsWith(".test.tsx")
-    )
-  ) {
+  if (!(
+    file.path.endsWith(".test.js") ||
+    file.path.endsWith(".test.ts") ||
+    file.path.endsWith(".test.tsx")
+  )) {
     throw new Error(`Invalid file: "${file.path}"`);
   }
 
