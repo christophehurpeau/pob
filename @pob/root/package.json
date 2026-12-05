@@ -78,8 +78,8 @@
     "json5": "^2.2.3",
     "lint-staged": "17.6.3",
     "oxfmt": "0.81.0",
-    "oxlint": "1.93.0",
-    "oxlint-tsgolint": "7.0.2007",
+    "oxlint": "1.96.0",
+    "oxlint-tsgolint": "7.0.2009",
     "picomatch": "^4.0.7",
     "pob-dependencies": "workspace:*",
     "semver": "^7.7.3"
