@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.20.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fcodemods%400.19.1...%40pob%2Fcodemods%400.20.0) (2026-12-05)
+
+### Features
+
+* **deps:** update dependency oxfmt to v0.81.0 ([#2947](https://github.com/christophehurpeau/pob/issues/2947))
+
+### Bug Fixes
+
+* **deps:** update dependency @babel/parser to v7.29.17 ([#2962](https://github.com/christophehurpeau/pob/issues/2962))
+
 ## [0.19.1](https://github.com/christophehurpeau/pob/compare/%40pob%2Fcodemods%400.19.0...%40pob%2Fcodemods%400.19.1) (2026-11-15)
 
 ### Bug Fixes

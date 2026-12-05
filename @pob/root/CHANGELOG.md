@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [28.10.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4028.9.0...%40pob%2Froot%4028.10.0) (2026-12-05)
+
+### Features
+
+* **deps:** update commitlint monorepo to v21.3.0 ([#2964](https://github.com/christophehurpeau/pob/issues/2964))
+* **deps:** update dependency oxfmt to v0.81.0 ([#2947](https://github.com/christophehurpeau/pob/issues/2947))
+* **deps:** update dependency oxlint to v1.96.0 ([#2948](https://github.com/christophehurpeau/pob/issues/2948))
+
+### Bug Fixes
+
+* **deps:** update dependency lint-staged to v17.6.3 ([#2944](https://github.com/christophehurpeau/pob/issues/2944))
+
+Version bump for dependency: @pob/version
+Version bump for dependency: pob-dependencies
+
+
 ## [28.9.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4028.8.1...%40pob%2Froot%4028.9.0) (2026-11-17)
 
 Version bump for dependency: @pob/version
