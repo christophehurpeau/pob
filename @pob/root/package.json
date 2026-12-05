@@ -76,10 +76,10 @@
     "conventional-changelog-writer": "^9.0.0",
     "conventional-commits-parser": "^7.0.0",
     "json5": "^2.2.3",
-    "lint-staged": "17.6.0",
-    "oxfmt": "0.78.0",
+    "lint-staged": "17.6.3",
+    "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
-    "oxlint-tsgolint": "7.0.2007",
+    "oxlint-tsgolint": "7.0.2009",
     "picomatch": "^4.0.7",
     "pob-dependencies": "workspace:*",
     "semver": "^7.7.3"
