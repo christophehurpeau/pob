@@ -7,7 +7,7 @@
  * cannot read statically is left as is.
  */
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { forEachChild, parse } from "unbash";
@@ -49,26 +49,7 @@ const KNOWN_TOOLS = new Set([
   "prettier",
 ]);
 
-/** eslint options that take a value as the next argument. */
-const ESLINT_OPTIONS_WITH_VALUE = new Set([
-  "-c",
-  "--config",
-  "-f",
-  "--format",
-  "-o",
-  "--output-file",
-  "--ext",
-  "--max-warnings",
-  "--ignore-pattern",
-  "--rule",
-  "--plugin",
-  "--parser",
-  "--env",
-  "--global",
-  "--cache-location",
-  "--stdin-filename",
-  "--fix-type",
-]);
+const LINT_SHARED_FLAGS = new Set(["--fix", "--quiet"]);
 
 /** tsc options for which the project's `tsc` script is equivalent. */
 const TSC_SCRIPT_EQUIVALENT_OPTIONS = new Set([
@@ -107,7 +88,12 @@ const TEST_RUNNER_OPTIONS_WITH_VALUE = new Set([
 const RUNS_TEST_RUNNER_REGEXP =
   /\b(?:vitest|jest|bun test)\b|\bnode\b.*--test\b/;
 
+/** `pnpm run --dir '../..' test -- 'packages/a'`, as pob writes it. */
+const DELEGATES_TEST_SCRIPT_REGEXP = /\b(?:pnpm|yarn|npm|bun)\s(?:.*\s)?test\b/;
+
 const VITEST_SUBCOMMANDS_TO_KEEP = new Set([
+  "watch",
+  "dev",
   "bench",
   "list",
   "typecheck",
@@ -206,15 +192,15 @@ const createProjectReader = () => {
       }
       return undefined;
     },
-    /** @param {string} dir @returns {string | undefined} */
-    testRunnerPackageDir: (dir) => {
+    /** @param {string} dir @returns {TestRunnerPackage | undefined} */
+    testRunnerPackage: (dir) => {
       for (const current of ancestors(dir)) {
         const testScript = readPackageJson(current)?.scripts?.test;
         if (
           typeof testScript === "string" &&
           RUNS_TEST_RUNNER_REGEXP.test(testScript)
         ) {
-          return current;
+          return { dir: current, script: testScript };
         }
       }
       return undefined;
@@ -438,6 +424,7 @@ const parseInvocation = (name, args, scripts) => {
 };
 
 /**
+ * @typedef {{ dir: string, script: string }} TestRunnerPackage
  * @typedef {{
  *   pm: PackageManager,
  *   dir: string,
@@ -445,9 +432,10 @@ const parseInvocation = (name, args, scripts) => {
  *   scripts: Record<string, string>,
  *   atPackageRoot: boolean,
  *   hasBin: (bin: string) => boolean,
- *   testRunnerPackageDir: () => string | undefined,
+ *   testRunnerPackage: () => TestRunnerPackage | undefined,
  * }} Project
- * `compound` replacements cannot follow prefix assignments (`FOO=1 { a; }`).
+ * `compound` replacements cannot follow prefix assignments (`FOO=1 { a; }`)
+ * nor wrappers (`env { a; }`).
  * @typedef {{ to: string, compound?: boolean } | { ask: string } | undefined} Resolution
  */
 
@@ -491,42 +479,85 @@ const resolveGenericExec = (invocation, project) => {
   return undefined;
 };
 
-/** @param {Extract<Invocation, { kind: "exec" }>} invocation @param {Project} project @returns {Resolution} */
+/** Same check as createLintStagedConfig.js. @param {string} value */
+const isOxlintSupportedFile = (value) =>
+  /\.[cm]?[jt]sx?$/.test(value) && !value.endsWith(".d.ts");
+
+/** @param {string} dir @param {string} value */
+const isDirectory = (dir, value) => {
+  try {
+    return statSync(path.resolve(dir, value)).isDirectory();
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Options eslint and oxlint read the same way: with any other option, eslint
+ * runs alone.
+ *
+ * @param {Arg[]} args
+ */
+const hasOnlySharedLintOptions = (args) => {
+  for (let index = 0; index < args.length; index++) {
+    const value = args[index].value;
+    if (value === undefined || !value.startsWith("-")) continue;
+    if (/^--max-warnings=\d+$/.test(value)) continue;
+    if (value === "--max-warnings") {
+      if (!/^\d+$/.test(args[index + 1]?.value ?? "")) return false;
+      index++;
+      continue;
+    }
+    if (!LINT_SHARED_FLAGS.has(value)) return false;
+  }
+  return true;
+};
+
+/**
+ * eslint runs on every file it got, oxlint only on the files it supports,
+ * like createLintStagedConfig.js: eslint keeps the rules oxlint does not have.
+ *
+ * @param {Extract<Invocation, { kind: "exec" }>} invocation
+ * @param {Project} project
+ * @returns {Resolution}
+ */
 const resolveEslint = (invocation, project) => {
   const { args } = invocation;
-  if (args.some((arg) => arg.value === undefined)) return undefined;
-  if (!project.hasBin("oxlint")) {
-    return resolveGenericExec({ ...invocation, tool: "eslint" }, project);
-  }
-  const pathIndexes = splitPaths(args, ESLINT_OPTIONS_WITH_VALUE);
+  const canAddOxlint =
+    project.hasBin("oxlint") &&
+    args.every((arg) => arg.value !== undefined) &&
+    hasOnlySharedLintOptions(args);
+  if (!canAddOxlint) return resolveGenericExec(invocation, project);
+
+  const { pm, scripts } = project;
+  const pathIndexes = new Set(splitPaths(args, new Set(["--max-warnings"])));
+  const paths = args.filter((_, index) => pathIndexes.has(index));
+  const options = args.filter((_, index) => !pathIndexes.has(index));
+
   const wholePackage =
     args.length === 0 ||
-    (project.atPackageRoot && args.every((arg) => arg.value === "."));
+    (project.atPackageRoot &&
+      options.length === 0 &&
+      paths.every((arg) => arg.value === "."));
   if (wholePackage) {
-    return {
-      to: project.scripts["lint:oxlint"]
-        ? runScript(project.pm, "lint:oxlint", [])
-        : execBin(project.pm, "oxlint", []),
-    };
+    const oxlint = scripts["lint:oxlint"]
+      ? runScript(pm, "lint:oxlint", [])
+      : execBin(pm, "oxlint", []);
+    const eslint = scripts["lint:eslint"]
+      ? runScript(pm, "lint:eslint", [])
+      : execBin(pm, "eslint", []);
+    return { to: `{ ${oxlint} && ${eslint}; }`, compound: true };
   }
-  const packageJsonIndexes = new Set(
-    pathIndexes.filter(
-      (index) => path.basename(args[index].value ?? "") === "package.json",
-    ),
+
+  const oxlintPaths = paths.filter(
+    (arg) =>
+      isOxlintSupportedFile(arg.value ?? "") ||
+      isDirectory(project.dir, arg.value ?? ""),
   );
-  const otherPathIndexes = new Set(
-    pathIndexes.filter((index) => !packageJsonIndexes.has(index)),
-  );
-  const eslintArgs = args.filter((_, index) => !otherPathIndexes.has(index));
-  const oxlintArgs = args.filter((_, index) => !packageJsonIndexes.has(index));
-  if (packageJsonIndexes.size === 0) {
-    return { to: execBin(project.pm, "oxlint", oxlintArgs) };
-  }
-  if (otherPathIndexes.size === 0) {
-    return { to: execBin(project.pm, "eslint", eslintArgs) };
-  }
+  const eslint = execBin(pm, "eslint", args);
+  if (paths.length > 0 && oxlintPaths.length === 0) return { to: eslint };
   return {
-    to: `{ ${execBin(project.pm, "eslint", eslintArgs)} && ${execBin(project.pm, "oxlint", oxlintArgs)}; }`,
+    to: `{ ${execBin(pm, "oxlint", [...options, ...oxlintPaths])} && ${eslint}; }`,
     compound: true,
   };
 };
@@ -546,13 +577,14 @@ const resolveOxlint = (invocation, project) => {
  *
  * @param {Arg[]} args
  * @param {Project} project
+ * @param {TestRunnerPackage} runnerPackage
  * @returns {Resolution | null} null when the package test script fits
  */
-const resolveDelegatedTestPaths = (args, project) => {
+const resolveDelegatedTestPaths = (args, project, runnerPackage) => {
   const pathIndexes = splitPaths(args, TEST_RUNNER_OPTIONS_WITH_VALUE);
   if (pathIndexes.length === 0) return null;
-  const runnerDir = project.testRunnerPackageDir();
-  if (!runnerDir || runnerDir === project.packageDir) return null;
+  const runnerDir = runnerPackage.dir;
+  if (runnerDir === project.packageDir) return null;
 
   const rebased = [...args];
   for (const index of pathIndexes) {
@@ -574,9 +606,32 @@ const resolveDelegatedTestPaths = (args, project) => {
   };
 };
 
+/**
+ * The test script runs the same runner as the command, itself or by
+ * delegating to the test script of a parent package.
+ *
+ * @param {string} tool
+ * @param {Project} project
+ */
+const findTestRunnerPackage = (tool, project) => {
+  const packageScript = project.scripts.test;
+  if (!packageScript) return undefined;
+  const runnerPackage = project.testRunnerPackage();
+  if (!runnerPackage) return undefined;
+  if (!new RegExp(`\\b${tool}\\b`).test(runnerPackage.script)) return undefined;
+  if (
+    runnerPackage.dir !== project.packageDir &&
+    !DELEGATES_TEST_SCRIPT_REGEXP.test(packageScript)
+  ) {
+    return undefined;
+  }
+  return runnerPackage;
+};
+
 /** @param {Extract<Invocation, { kind: "exec" }>} invocation @param {Project} project @returns {Resolution} */
 const resolveTestRunner = (invocation, project) => {
-  if (!project.scripts.test) return resolveGenericExec(invocation, project);
+  const runnerPackage = findTestRunnerPackage(invocation.tool, project);
+  if (!runnerPackage) return resolveGenericExec(invocation, project);
   let { args } = invocation;
   if (invocation.tool === "vitest") {
     const subcommand = args[0]?.value;
@@ -586,7 +641,7 @@ const resolveTestRunner = (invocation, project) => {
     }
     if (subcommand === "run") args = args.slice(1);
   }
-  const delegated = resolveDelegatedTestPaths(args, project);
+  const delegated = resolveDelegatedTestPaths(args, project, runnerPackage);
   if (delegated !== null) return delegated;
   return { to: runScript(project.pm, "test", args) };
 };
@@ -609,13 +664,17 @@ const resolvePrettier = (invocation, project) => {
     return resolveGenericExec(invocation, project);
   }
   const { args } = invocation;
-  if (args.some((arg) => arg.value === undefined)) return undefined;
+  if (args.some((arg) => arg.value === undefined)) {
+    return resolveGenericExec(invocation, project);
+  }
   const isWrite = (/** @type {Arg} */ arg) =>
     arg.value === "--write" || arg.value === "-w";
   const isCheck = (/** @type {Arg} */ arg) =>
     arg.value === "--check" || arg.value === "-c";
   const flags = args.filter((arg) => arg.value?.startsWith("-"));
-  if (flags.some((arg) => !isWrite(arg) && !isCheck(arg))) return undefined;
+  if (flags.some((arg) => !isWrite(arg) && !isCheck(arg))) {
+    return resolveGenericExec(invocation, project);
+  }
   const paths = args.filter((arg) => !arg.value?.startsWith("-"));
   const wholePackage =
     paths.length === 0 ||
@@ -684,6 +743,88 @@ const leadingArguments = (node) => {
   return args;
 };
 
+/** @typedef {Word | import("unbash").Assignment} ArgNode */
+
+const TIMEOUT_FLAGS = new Set([
+  "--foreground",
+  "--preserve-status",
+  "-v",
+  "--verbose",
+]);
+const TIMEOUT_OPTIONS_WITH_VALUE = new Set([
+  "-s",
+  "--signal",
+  "-k",
+  "--kill-after",
+]);
+
+/**
+ * Index of the command run by `env`, `timeout` or `command`, or undefined when
+ * an option makes it unclear.
+ *
+ * @param {string} wrapper
+ * @param {ArgNode[]} args
+ * @returns {number | undefined}
+ */
+const wrappedCommandIndex = (wrapper, args) => {
+  let index = 0;
+  /** @param {ArgNode | undefined} arg */
+  const valueOf = (arg) => (arg && isStatic(arg) ? arg.value : undefined);
+  switch (wrapper) {
+    case "env":
+      while (
+        args[index]?.type === "Assignment" ||
+        /^[a-z_]\w*=/i.test(valueOf(args[index]) ?? "")
+      ) {
+        index++;
+      }
+      break;
+    case "timeout": {
+      while (valueOf(args[index])?.startsWith("-")) {
+        const option = valueOf(args[index]) ?? "";
+        const isFlag =
+          TIMEOUT_FLAGS.has(option) || /^--(?:signal|kill-after)=/.test(option);
+        if (TIMEOUT_OPTIONS_WITH_VALUE.has(option)) index += 2;
+        else if (isFlag) index++;
+        else return undefined;
+      }
+      if (!/^\d+(?:\.\d+)?[smhd]?$/.test(valueOf(args[index]) ?? "")) {
+        return undefined;
+      }
+      index++;
+      break;
+    }
+    default:
+      break;
+  }
+  const commandValue = valueOf(args[index]);
+  if (commandValue === undefined || commandValue.startsWith("-")) {
+    return undefined;
+  }
+  return index;
+};
+
+const WRAPPERS = new Set(["env", "timeout", "command"]);
+
+/**
+ * @param {Word} name
+ * @param {ArgNode[]} args
+ * @returns {{ name: Word, args: ArgNode[], wrapped: boolean } | undefined}
+ */
+const unwrapCommand = (name, args) => {
+  let current = { name, args, wrapped: false };
+  while (WRAPPERS.has(current.name.value)) {
+    const index = wrappedCommandIndex(current.name.value, current.args);
+    if (index === undefined) return undefined;
+    current = {
+      name: /** @type {Word} */ (current.args[index]),
+      args: current.args.slice(index + 1),
+      wrapped: true,
+    };
+  }
+  return current;
+};
+
 /**
  * @param {string} command
  * @param {{ cwd: string, home?: string }} options
@@ -738,8 +879,11 @@ export function rewriteBashCommand(command, { cwd, home = os.homedir() }) {
     if (followDirectoryChange(node, nameValue, state)) return;
     if (state.dir === undefined || nameValue === undefined) return;
 
-    const argNodes = leadingArguments(node);
-    if (!argNodes) return;
+    const leading = leadingArguments(node);
+    if (!leading) return;
+    const unwrapped = unwrapCommand(name, leading);
+    if (!unwrapped) return;
+    const { name: commandName, args: argNodes, wrapped } = unwrapped;
 
     const nearestPackage = reader.nearestPackage(state.dir);
     const pm = reader.packageManager(state.dir);
@@ -747,7 +891,7 @@ export function rewriteBashCommand(command, { cwd, home = os.homedir() }) {
     const { scripts } = nearestPackage;
 
     const args = argNodes.map(toArg);
-    const invocation = parseInvocation(toArg(name), args, scripts);
+    const invocation = parseInvocation(toArg(commandName), args, scripts);
     if (!invocation) return;
 
     const dir = state.dir;
@@ -758,19 +902,19 @@ export function rewriteBashCommand(command, { cwd, home = os.homedir() }) {
       scripts,
       atPackageRoot: nearestPackage.dir === dir,
       hasBin: (bin) => reader.hasBin(dir, bin),
-      testRunnerPackageDir: () => reader.testRunnerPackageDir(dir),
+      testRunnerPackage: () => reader.testRunnerPackage(dir),
     });
     if (!resolution) return;
     if ("ask" in resolution) {
       askReasons.push(resolution.ask);
       return;
     }
-    if (resolution.compound && node.prefix.length > 0) return;
+    if (resolution.compound && (node.prefix.length > 0 || wrapped)) return;
 
-    const end = argNodes.length > 0 ? argNodes.at(-1).end : name.end;
-    const from = command.slice(name.pos, end);
+    const end = argNodes.length > 0 ? argNodes.at(-1).end : commandName.end;
+    const from = command.slice(commandName.pos, end);
     if (from === resolution.to) return;
-    edits.push({ pos: name.pos, end, from, to: resolution.to });
+    edits.push({ pos: commandName.pos, end, from, to: resolution.to });
   };
 
   /** @param {SyntaxNode} node @param {DirState} state */

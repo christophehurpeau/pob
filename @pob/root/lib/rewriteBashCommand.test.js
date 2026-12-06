@@ -44,6 +44,7 @@ const project = (dir, lockfile, scripts = pobScripts) =>
 beforeAll(() => {
   root = mkdtempSync(path.join(os.tmpdir(), "pob-rewrite-bash-"));
   project("pnpm", "pnpm-lock.yaml");
+  writeFiles("pnpm", { "src/.keep": "" });
   project("yarn", "yarn.lock");
   project("npm", "package-lock.json");
   project("bun", "bun.lock");
@@ -77,6 +78,16 @@ beforeAll(() => {
     "packages/a/src/a.test.ts": "",
     "packages/a/src/a b.test.ts": "",
     "packages/b/package.json": JSON.stringify({ scripts: {} }),
+    "packages/c/package.json": JSON.stringify({
+      scripts: { test: "echo no tests" },
+    }),
+  });
+  writeFiles("npm-init", {
+    "package.json": JSON.stringify({
+      scripts: { test: 'echo "Error: no test specified" && exit 1' },
+    }),
+    "pnpm-lock.yaml": "",
+    ...bins("vitest"),
   });
 });
 
@@ -95,67 +106,110 @@ const rewrite = (command, dir = "pnpm") =>
 const rewritten = (command, dir) => rewrite(command, dir).command;
 
 describe("eslint", () => {
+  const wholePackage = "{ pnpm run lint:oxlint && pnpm run lint:eslint; }";
+
   it.each([
-    ["npx eslint", "pnpm run lint:oxlint"],
-    ["npx eslint .", "pnpm run lint:oxlint"],
-    ["pnpm exec eslint", "pnpm run lint:oxlint"],
-    ["pnpm dlx eslint", "pnpm run lint:oxlint"],
-    ["pnpx eslint", "pnpm run lint:oxlint"],
-    ["pnpm eslint", "pnpm run lint:oxlint"],
-    ["eslint", "pnpm run lint:oxlint"],
-    ["./node_modules/.bin/eslint", "pnpm run lint:oxlint"],
-    ["node_modules/.bin/eslint", "pnpm run lint:oxlint"],
-    ["npx --yes eslint", "pnpm run lint:oxlint"],
-    ["npx eslint src/a.ts --fix", "pnpm exec oxlint src/a.ts --fix"],
-    ["npx eslint --fix", "pnpm exec oxlint --fix"],
+    ["npx eslint", wholePackage],
+    ["npx eslint .", wholePackage],
+    ["pnpm exec eslint", wholePackage],
+    ["pnpm dlx eslint", wholePackage],
+    ["pnpx eslint", wholePackage],
+    ["pnpm eslint", wholePackage],
+    ["eslint", wholePackage],
+    ["./node_modules/.bin/eslint", wholePackage],
+    ["node_modules/.bin/eslint", wholePackage],
+    ["npx --yes eslint", wholePackage],
     [
-      "npx eslint -c eslint.config.js src",
-      "pnpm exec oxlint -c eslint.config.js src",
+      "npx eslint src/a.ts --fix",
+      "{ pnpm exec oxlint --fix src/a.ts && pnpm exec eslint src/a.ts --fix; }",
+    ],
+    [
+      "npx eslint --fix",
+      "{ pnpm exec oxlint --fix && pnpm exec eslint --fix; }",
+    ],
+    ["npx eslint src", "{ pnpm exec oxlint src && pnpm exec eslint src; }"],
+    [
+      "npx eslint --max-warnings 0 src/a.mts",
+      "{ pnpm exec oxlint --max-warnings 0 src/a.mts && pnpm exec eslint --max-warnings 0 src/a.mts; }",
     ],
     ["npx eslint package.json", "pnpm exec eslint package.json"],
     [
-      "npx eslint --fix packages/a/package.json",
-      "pnpm exec eslint --fix packages/a/package.json",
+      "npx eslint --fix packages/a/package.json tsconfig.json",
+      "pnpm exec eslint --fix packages/a/package.json tsconfig.json",
     ],
+    ["npx eslint src/a.d.ts", "pnpm exec eslint src/a.d.ts"],
     [
       "npx eslint --fix package.json src/a.ts",
-      "{ pnpm exec eslint --fix package.json && pnpm exec oxlint --fix src/a.ts; }",
+      "{ pnpm exec oxlint --fix src/a.ts && pnpm exec eslint --fix package.json src/a.ts; }",
     ],
   ])("pnpm: %s → %s", (command, expected) => {
     expect(rewritten(command)).toBe(expected);
   });
 
+  it.each([
+    [
+      "npx eslint -c eslint.config.js src",
+      "pnpm exec eslint -c eslint.config.js src",
+    ],
+    [
+      "npx eslint --print-config src/a.ts",
+      "pnpm exec eslint --print-config src/a.ts",
+    ],
+    [
+      'npx eslint --rule "import-x/no-cycle: error" src/a.ts',
+      'pnpm exec eslint --rule "import-x/no-cycle: error" src/a.ts',
+    ],
+    [
+      "npx eslint --max-warnings x src",
+      "pnpm exec eslint --max-warnings x src",
+    ],
+    ['npx eslint "$FILE"', 'pnpm exec eslint "$FILE"'],
+    ["pnpm exec eslint --ext .ts src", "pnpm exec eslint --ext .ts src"],
+    ["eslint --version", "eslint --version"],
+  ])("runs eslint alone with its own options: %s", (command, expected) => {
+    expect(rewritten(command)).toBe(expected);
+  });
+
   it("keeps `.` as a path below the package root", () => {
-    writeFiles("pnpm", { "src/.keep": "" });
     expect(rewritten("cd src && npx eslint .")).toBe(
-      "cd src && pnpm exec oxlint .",
+      "cd src && { pnpm exec oxlint . && pnpm exec eslint .; }",
     );
   });
 
   it.each([
-    ["yarn", "yarn run lint:oxlint", "yarn oxlint src"],
-    ["npm", "npm run lint:oxlint", "npx --no-install oxlint src"],
-    ["bun", "bun run lint:oxlint", "bun run oxlint src"],
+    [
+      "yarn",
+      "{ yarn run lint:oxlint && yarn run lint:eslint; }",
+      "{ yarn oxlint src/a.ts && yarn eslint src/a.ts; }",
+    ],
+    [
+      "npm",
+      "{ npm run lint:oxlint && npm run lint:eslint; }",
+      "{ npx --no-install oxlint src/a.ts && npx --no-install eslint src/a.ts; }",
+    ],
+    [
+      "bun",
+      "{ bun run lint:oxlint && bun run lint:eslint; }",
+      "{ bun run oxlint src/a.ts && bun run eslint src/a.ts; }",
+    ],
   ])("%s", (dir, wholeProject, withPaths) => {
     expect(rewritten("npx eslint", dir)).toBe(wholeProject);
-    expect(rewritten("npx eslint src", dir)).toBe(withPaths);
+    expect(rewritten("npx eslint src/a.ts", dir)).toBe(withPaths);
   });
 
-  it("runs oxlint without the script", () => {
-    expect(rewritten("npx eslint", "no-scripts")).toBe("pnpm exec oxlint");
+  it("runs the binaries without the scripts", () => {
+    expect(rewritten("npx eslint", "no-scripts")).toBe(
+      "{ pnpm exec oxlint && pnpm exec eslint; }",
+    );
   });
 
-  it("keeps eslint when oxlint is not installed", () => {
+  it("keeps eslint alone when oxlint is not installed", () => {
     expect(rewritten("npx eslint src", "no-oxlint")).toBe(
       "pnpm exec eslint src",
     );
     expect(rewritten("pnpm exec eslint src", "no-oxlint")).toBe(
       "pnpm exec eslint src",
     );
-  });
-
-  it("leaves dynamic paths", () => {
-    expect(rewritten('npx eslint "$FILE"')).toBe('npx eslint "$FILE"');
   });
 });
 
@@ -177,10 +231,11 @@ describe("test runners", () => {
     ["npx vitest run src/a.test.ts", "pnpm test src/a.test.ts"],
     ["npx vitest src/a.test.ts -t name", "pnpm test src/a.test.ts -t name"],
     ['npx vitest run "src/a b.test.ts"', 'pnpm test "src/a b.test.ts"'],
-    ["npx jest src/a.test.ts", "pnpm test src/a.test.ts"],
+
     ["pnpm exec vitest run", "pnpm test"],
     ["vitest run", "pnpm test"],
     ["npx vitest bench", "pnpm exec vitest bench"],
+    ["npx vitest watch", "pnpm exec vitest watch"],
   ])("pnpm: %s → %s", (command, expected) => {
     expect(rewritten(command)).toBe(expected);
   });
@@ -191,6 +246,22 @@ describe("test runners", () => {
     ["bun", "bun run test src/a.test.ts"],
   ])("%s", (dir, expected) => {
     expect(rewritten("npx vitest run src/a.test.ts", dir)).toBe(expected);
+  });
+
+  it("only uses a test script that runs the same runner", () => {
+    expect(rewritten("npx jest src/a.test.ts", "no-oxlint")).toBe(
+      "pnpm test src/a.test.ts",
+    );
+    expect(rewritten("pnpm exec jest --runInBand", "no-oxlint")).toBe(
+      "pnpm test --runInBand",
+    );
+    expect(rewritten("npx jest --runInBand")).toBe("npx jest --runInBand");
+    expect(rewritten("npx vitest run src/a.test.ts", "npm-init")).toBe(
+      "pnpm exec vitest run src/a.test.ts",
+    );
+    expect(rewritten("cd packages/c && npx vitest run", "monorepo")).toBe(
+      "cd packages/c && pnpm exec vitest run",
+    );
   });
 
   it("uses the package test script in a monorepo", () => {
@@ -336,12 +407,12 @@ describe("shell structure", () => {
   });
 
   it("rewrites each command of a list", () => {
-    const result = rewrite("npx eslint src; npm test && npx tsc");
+    const result = rewrite("npx oxlint src; npm test && npx tsc");
     expect(result.command).toBe(
       "pnpm exec oxlint src; pnpm test && pnpm run tsc",
     );
     expect(result.rewrites).toEqual([
-      { from: "npx eslint src", to: "pnpm exec oxlint src" },
+      { from: "npx oxlint src", to: "pnpm exec oxlint src" },
       { from: "npm test", to: "pnpm test" },
       { from: "npx tsc", to: "pnpm run tsc" },
     ]);
@@ -360,11 +431,33 @@ describe("shell structure", () => {
 
   it("groups a split command", () => {
     expect(rewritten("npx eslint package.json a.ts | head")).toBe(
-      "{ pnpm exec eslint package.json && pnpm exec oxlint a.ts; } | head",
+      "{ pnpm exec oxlint a.ts && pnpm exec eslint package.json a.ts; } | head",
     );
     expect(rewritten("FOO=1 npx eslint package.json a.ts")).toBe(
       "FOO=1 npx eslint package.json a.ts",
     );
+  });
+
+  it("rewrites commands run by env, timeout and command", () => {
+    expect(rewritten("env CI=1 npx vitest run")).toBe("env CI=1 pnpm test");
+    expect(rewritten("timeout 120 npx vitest run src/a.test.ts")).toBe(
+      "timeout 120 pnpm test src/a.test.ts",
+    );
+    expect(rewritten("timeout -s KILL 5m npx tsc")).toBe(
+      "timeout -s KILL 5m pnpm run tsc",
+    );
+    expect(rewritten("command npx tsc")).toBe("command pnpm run tsc");
+    expect(rewritten("env CI=1 timeout 5 npm test")).toBe(
+      "env CI=1 timeout 5 pnpm test",
+    );
+  });
+
+  it("leaves wrappers it cannot read", () => {
+    expect(rewritten("env -i npx tsc")).toBe("env -i npx tsc");
+    expect(rewritten("timeout --unknown 5 npx tsc")).toBe(
+      "timeout --unknown 5 npx tsc",
+    );
+    expect(rewritten("env npx eslint")).toBe("env npx eslint");
   });
 
   it("leaves redirections between arguments", () => {
