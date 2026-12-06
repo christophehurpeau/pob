@@ -335,9 +335,9 @@ export default createLintStagedConfig();
     "postinstall": "pob-root-postinstall"
   },
   "devDependencies": {
-    "@pob/eslint-config": "68.5.0",
-    "@pob/root": "28.8.1",
-    "eslint": "10.14.0"
+    "@pob/eslint-config": "68.7.0",
+    "@pob/root": "28.10.0",
+    "eslint": "10.16.0"
   },
   "commitlint": {
     "extends": [
