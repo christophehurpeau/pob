@@ -62,8 +62,29 @@ describe("monorepo package", () => {
   });
 });
 
+const lintStagedHook = {
+  type: "command",
+  command: '"$CLAUDE_PROJECT_DIR"/node_modules/.bin/pob-claude-run-lint-staged',
+};
+const rewriteBashHook = {
+  type: "command",
+  command: '"$CLAUDE_PROJECT_DIR"/node_modules/.bin/pob-claude-rewrite-bash',
+};
+
 describe("claude", () => {
-  test("adds the hook to existing settings", async () => {
+  const planSettings = async (
+    settings: Record<string, unknown>,
+  ): Promise<unknown> => {
+    const plan = await runTestSteps(
+      createTestContext({
+        files: { ...libFiles(), ".claude/settings.json": json(settings) },
+      }),
+      [claudeStep],
+    );
+    return JSON.parse(plannedContent(plan, ".claude/settings.json") ?? "");
+  };
+
+  test("adds the hooks to existing settings", async () => {
     const plan = await runTestSteps(
       createTestContext({
         files: {
@@ -71,6 +92,12 @@ describe("claude", () => {
           ".claude/settings.json": json({
             permissions: { allow: ["Bash(ls)"] },
             hooks: {
+              PreToolUse: [
+                {
+                  matcher: "Bash",
+                  hooks: [{ type: "command", command: "check-bash" }],
+                },
+              ],
               PostToolUse: [
                 {
                   matcher: "Edit|Write|MultiEdit",
@@ -88,16 +115,19 @@ describe("claude", () => {
     ).toEqual({
       permissions: { allow: ["Bash(ls)"] },
       hooks: {
+        PreToolUse: [
+          {
+            matcher: "Bash",
+            hooks: [
+              { type: "command", command: "check-bash" },
+              rewriteBashHook,
+            ],
+          },
+        ],
         PostToolUse: [
           {
             matcher: "Edit|Write|MultiEdit",
-            hooks: [
-              { type: "command", command: "echo" },
-              {
-                type: "command",
-                command: "./node_modules/.bin/pob-claude-run-lint-staged",
-              },
-            ],
+            hooks: [{ type: "command", command: "echo" }, lintStagedHook],
           },
         ],
       },
@@ -105,9 +135,59 @@ describe("claude", () => {
     expect(plannedContent(plan, ".claude/.gitignore")).toContain(
       "/settings.local.json",
     );
+    expect(plannedContent(plan, ".claude/.gitignore")).toContain("/worktrees/");
   });
 
-  test("runs the hook from sources in pob-monorepo", async () => {
+  test("creates the hooks", async () => {
+    expect(await planSettings({})).toEqual({
+      hooks: {
+        PreToolUse: [{ matcher: "Bash", hooks: [rewriteBashHook] }],
+        PostToolUse: [
+          { matcher: "Edit|Write|MultiEdit", hooks: [lintStagedHook] },
+        ],
+      },
+    });
+  });
+
+  test("replaces the relative lint-staged hook command", async () => {
+    expect(
+      await planSettings({
+        hooks: {
+          PostToolUse: [
+            {
+              matcher: "Edit|Write|MultiEdit",
+              hooks: [
+                {
+                  type: "command",
+                  command: "./node_modules/.bin/pob-claude-run-lint-staged",
+                },
+              ],
+            },
+            {
+              matcher: "Write",
+              hooks: [
+                { type: "command", command: "echo" },
+                {
+                  type: "command",
+                  command: "./node_modules/.bin/pob-claude-run-lint-staged",
+                },
+              ],
+            },
+          ],
+        },
+      }),
+    ).toEqual({
+      hooks: {
+        PreToolUse: [{ matcher: "Bash", hooks: [rewriteBashHook] }],
+        PostToolUse: [
+          { matcher: "Write", hooks: [{ type: "command", command: "echo" }] },
+          { matcher: "Edit|Write|MultiEdit", hooks: [lintStagedHook] },
+        ],
+      },
+    });
+  });
+
+  test("runs the hooks from sources in pob-monorepo", async () => {
     const plan = await runTestSteps(
       createTestContext({
         files: {
@@ -118,8 +198,12 @@ describe("claude", () => {
       }),
       [claudeStep],
     );
-    expect(plannedContent(plan, ".claude/settings.json")).toContain(
-      "node ./@pob/root/bin/pob-claude-run-lint-staged.js",
+    const settings = plannedContent(plan, ".claude/settings.json");
+    expect(settings).toContain(
+      String.raw`node \"$CLAUDE_PROJECT_DIR\"/@pob/root/bin/pob-claude-rewrite-bash.js`,
+    );
+    expect(settings).toContain(
+      String.raw`node \"$CLAUDE_PROJECT_DIR\"/@pob/root/bin/pob-claude-run-lint-staged.js`,
     );
   });
 });

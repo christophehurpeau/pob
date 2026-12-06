@@ -18,6 +18,7 @@
     "oxfmt": "./bin/oxfmt.cjs",
     "oxlint": "./bin/oxlint.js",
     "pob-check-commit-msg": "./bin/pob-check-commit-msg.js",
+    "pob-claude-rewrite-bash": "./bin/pob-claude-rewrite-bash.js",
     "pob-claude-run-lint-staged": "./bin/pob-claude-run-lint-staged.js",
     "pob-root-lint-staged": "./bin/pob-root-lint-staged.js",
     "pob-root-postinstall": "./bin/pob-root-postinstall.js",
@@ -27,6 +28,7 @@
   },
   "files": [
     "lib",
+    "!lib/**/*.test.js",
     "bin",
     "createLintStagedConfig.js",
     "oxfmt.js",
@@ -84,7 +86,8 @@
     "oxlint-tsgolint": "7.0.2009",
     "picomatch": "^4.0.7",
     "pob-dependencies": "workspace:*",
-    "semver": "^7.7.3"
+    "semver": "^7.7.3",
+    "unbash": "6.0.5"
   },
   "engines": {
     "node": "^22.23.4 || ^24.22.1 || >=26.13.0"

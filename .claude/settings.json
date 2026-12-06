@@ -6,7 +6,18 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node ./@pob/root/bin/pob-claude-run-lint-staged.js"
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/@pob/root/bin/pob-claude-run-lint-staged.js"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/@pob/root/bin/pob-claude-rewrite-bash.js"
           }
         ]
       }

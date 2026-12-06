@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
-function detectFromLockfiles(cwd) {
+export function detectFromLockfiles(cwd) {
   if (existsSync(path.join(cwd, "yarn.lock"))) {
     return { name: "yarn", version: "unknown" };
   }
