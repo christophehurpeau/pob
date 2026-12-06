@@ -32,17 +32,17 @@ pob registers these hooks in `.claude/settings.json`:
 - `pob-claude-run-lint-staged` (PostToolUse on `Edit|Write|MultiEdit`) runs the lint-staged commands on the edited file.
 - `pob-claude-rewrite-bash` (PreToolUse on `Bash`) rewrites commands to use the project's package manager and scripts. In a pnpm project, for example:
 
-| Command                             | Runs as                                                                     |
-| ----------------------------------- | --------------------------------------------------------------------------- |
-| `npx eslint`                        | `{ pnpm run lint:oxlint && pnpm run lint:eslint; }`                         |
-| `npx eslint src/a.ts tsconfig.json` | `{ pnpm exec oxlint src/a.ts && pnpm exec eslint src/a.ts tsconfig.json; }` |
-| `npx eslint package.json`           | `pnpm exec eslint package.json`                                             |
-| `npx eslint --print-config a.ts`    | `pnpm exec eslint --print-config a.ts`                                      |
-| `npx vitest run src/a.test.ts`      | `pnpm test src/a.test.ts`                                                   |
-| `npx tsc --noEmit`                  | `pnpm run tsc`                                                              |
-| `npx prettier --write .`            | `pnpm run format` (when it runs oxfmt)                                      |
-| `npm test`, `yarn run build`        | `pnpm test`, `pnpm run build`                                               |
-| `npx rollup -c`                     | `pnpm exec rollup -c` (when it is installed)                                |
+| Command                             | Runs as                                                                                                     |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `npx eslint`                        | `{ pnpm run lint:oxlint && pnpm run lint:eslint; }`                                                         |
+| `npx eslint src/a.ts tsconfig.json` | `{ pnpm exec oxlint --no-error-on-unmatched-pattern src/a.ts && pnpm exec eslint src/a.ts tsconfig.json; }` |
+| `npx eslint package.json`           | `pnpm exec eslint package.json`                                                                             |
+| `npx eslint --print-config a.ts`    | `pnpm exec eslint --print-config a.ts`                                                                      |
+| `npx vitest run src/a.test.ts`      | `pnpm test src/a.test.ts`                                                                                   |
+| `npx tsc --noEmit`                  | `pnpm run tsc`                                                                                              |
+| `npx prettier --write .`            | `pnpm run format` (when it runs oxfmt)                                                                      |
+| `npm test`, `yarn run build`        | `pnpm test`, `pnpm run build`                                                                               |
+| `npx rollup -c`                     | `pnpm exec rollup -c` (when it is installed)                                                                |
 
 Like the lint-staged config, eslint runs on every file it is given, and oxlint is added for the files it supports (`.js`, `.ts`, `.jsx`, `.tsx` and their `c`/`m` variants, not `.d.ts`). With an option other than `--fix`, `--quiet` or `--max-warnings`, or with a quoted glob, which oxlint does not expand, eslint runs alone. To run eslint alone on a file otherwise, disable the hook.
 

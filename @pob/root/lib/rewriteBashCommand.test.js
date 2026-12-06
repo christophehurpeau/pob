@@ -101,6 +101,13 @@ beforeAll(() => {
     "pnpm-lock.yaml": "",
     ...bins("vitest"),
   });
+  writeFiles("test-pipe", {
+    "package.json": JSON.stringify({
+      scripts: { test: "vitest run | tee out.log" },
+    }),
+    "pnpm-lock.yaml": "",
+    ...bins("vitest"),
+  });
   writeFiles("npm-init", {
     "package.json": JSON.stringify({
       scripts: { test: 'echo "Error: no test specified" && exit 1' },
@@ -140,16 +147,19 @@ describe("eslint", () => {
     ["npx --yes eslint", wholePackage],
     [
       "npx eslint src/a.ts --fix",
-      "{ pnpm exec oxlint --fix src/a.ts && pnpm exec eslint src/a.ts --fix; }",
+      "{ pnpm exec oxlint --no-error-on-unmatched-pattern --fix src/a.ts && pnpm exec eslint src/a.ts --fix; }",
     ],
     [
       "npx eslint --fix",
-      "{ pnpm exec oxlint --fix && pnpm exec eslint --fix; }",
+      "{ pnpm exec oxlint --no-error-on-unmatched-pattern --fix && pnpm exec eslint --fix; }",
     ],
-    ["npx eslint src", "{ pnpm exec oxlint src && pnpm exec eslint src; }"],
+    [
+      "npx eslint src",
+      "{ pnpm exec oxlint --no-error-on-unmatched-pattern src && pnpm exec eslint src; }",
+    ],
     [
       "npx eslint --max-warnings 0 src/a.mts",
-      "{ pnpm exec oxlint --max-warnings 0 src/a.mts && pnpm exec eslint --max-warnings 0 src/a.mts; }",
+      "{ pnpm exec oxlint --no-error-on-unmatched-pattern --max-warnings 0 src/a.mts && pnpm exec eslint --max-warnings 0 src/a.mts; }",
     ],
     ["npx eslint package.json", "pnpm exec eslint package.json"],
     [
@@ -159,7 +169,7 @@ describe("eslint", () => {
     ["npx eslint src/a.d.ts", "pnpm exec eslint src/a.d.ts"],
     [
       "npx eslint --fix package.json src/a.ts",
-      "{ pnpm exec oxlint --fix src/a.ts && pnpm exec eslint --fix package.json src/a.ts; }",
+      "{ pnpm exec oxlint --no-error-on-unmatched-pattern --fix src/a.ts && pnpm exec eslint --fix package.json src/a.ts; }",
     ],
   ])("pnpm: %s → %s", (command, expected) => {
     expect(rewritten(command)).toBe(expected);
@@ -192,10 +202,10 @@ describe("eslint", () => {
 
   it("lints the current directory below the package root", () => {
     expect(rewritten("cd src && npx eslint .")).toBe(
-      "cd src && { pnpm exec oxlint . && pnpm exec eslint .; }",
+      "cd src && { pnpm exec oxlint --no-error-on-unmatched-pattern . && pnpm exec eslint .; }",
     );
     expect(rewritten("cd src && npx eslint")).toBe(
-      "cd src && { pnpm exec oxlint && pnpm exec eslint; }",
+      "cd src && { pnpm exec oxlint --no-error-on-unmatched-pattern && pnpm exec eslint; }",
     );
   });
 
@@ -223,17 +233,17 @@ describe("eslint", () => {
     [
       "yarn",
       "{ yarn run lint:oxlint && yarn run lint:eslint; }",
-      "{ yarn oxlint src/a.ts && yarn eslint src/a.ts; }",
+      "{ yarn oxlint --no-error-on-unmatched-pattern src/a.ts && yarn eslint src/a.ts; }",
     ],
     [
       "npm",
       "{ npm run lint:oxlint && npm run lint:eslint; }",
-      "{ npx --no-install oxlint src/a.ts && npx --no-install eslint src/a.ts; }",
+      "{ npx --no-install oxlint --no-error-on-unmatched-pattern src/a.ts && npx --no-install eslint src/a.ts; }",
     ],
     [
       "bun",
       "{ bun run lint:oxlint && bun run lint:eslint; }",
-      "{ bun run oxlint src/a.ts && bun run eslint src/a.ts; }",
+      "{ bun run oxlint --no-error-on-unmatched-pattern src/a.ts && bun run eslint src/a.ts; }",
     ],
   ])("%s", (dir, wholeProject, withPaths) => {
     expect(rewritten("npx eslint", dir)).toBe(wholeProject);
@@ -242,7 +252,7 @@ describe("eslint", () => {
 
   it("runs the binaries without the scripts", () => {
     expect(rewritten("npx eslint", "no-scripts")).toBe(
-      "{ pnpm exec oxlint && pnpm exec eslint; }",
+      "{ pnpm exec oxlint --no-error-on-unmatched-pattern && pnpm exec eslint; }",
     );
   });
 
@@ -304,6 +314,9 @@ describe("test runners", () => {
     );
     expect(rewritten("cd packages/c && npx vitest run", "monorepo")).toBe(
       "cd packages/c && pnpm exec vitest run",
+    );
+    expect(rewritten("npx vitest run src/a.test.ts", "test-pipe")).toBe(
+      "pnpm exec vitest run src/a.test.ts",
     );
     expect(rewritten("npx vitest run src/a.test.ts", "test-chain")).toBe(
       "pnpm exec vitest run src/a.test.ts",
@@ -486,7 +499,7 @@ describe("shell structure", () => {
 
   it("groups a split command", () => {
     expect(rewritten("npx eslint package.json a.ts | head")).toBe(
-      "{ pnpm exec oxlint a.ts && pnpm exec eslint package.json a.ts; } | head",
+      "{ pnpm exec oxlint --no-error-on-unmatched-pattern a.ts && pnpm exec eslint package.json a.ts; } | head",
     );
     expect(rewritten("FOO=1 npx eslint package.json a.ts")).toBe(
       "FOO=1 pnpm exec eslint package.json a.ts",

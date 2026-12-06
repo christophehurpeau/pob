@@ -53,6 +53,16 @@ const LINT_SHARED_FLAGS = new Set(["--fix", "--quiet"]);
 
 const GLOB_REGEXP = /[*?[\]{}]/;
 
+/**
+ * A directory without a file oxlint supports would make it fail, and `&&`
+ * would skip eslint: createLintStagedConfig.js passes it too.
+ * @type {Arg}
+ */
+const OXLINT_NO_ERROR_ON_UNMATCHED = {
+  text: "--no-error-on-unmatched-pattern",
+  value: "--no-error-on-unmatched-pattern",
+};
+
 /** tsc options for which the project's `tsc` script is equivalent. */
 const TSC_SCRIPT_EQUIVALENT_OPTIONS = new Set([
   "--noEmit",
@@ -87,7 +97,7 @@ const TEST_RUNNER_OPTIONS_WITH_VALUE = new Set([
 ]);
 
 /** A test script that runs the test runner itself, not another package's test script. */
-const SCRIPT_COMMAND_SEPARATOR_REGEXP = /&&|\|\||;/;
+const SCRIPT_COMMAND_SEPARATOR_REGEXP = /[;&|]/;
 
 /**
  * The test runner of a script that runs only it: the arguments appended by
@@ -569,7 +579,7 @@ const resolveEslint = (invocation, project) => {
   if (wholePackage) {
     const oxlint = scripts["lint:oxlint"]
       ? runScript(pm, "lint:oxlint", [])
-      : execBin(pm, "oxlint", []);
+      : execBin(pm, "oxlint", [OXLINT_NO_ERROR_ON_UNMATCHED]);
     const eslint = scripts["lint:eslint"]
       ? runScript(pm, "lint:eslint", [])
       : execBin(pm, "eslint", []);
@@ -586,7 +596,7 @@ const resolveEslint = (invocation, project) => {
   const eslint = execBin(pm, "eslint", args);
   if (paths.length > 0 && oxlintPaths.length === 0) return { to: eslint };
   return {
-    to: `{ ${execBin(pm, "oxlint", [...options, ...oxlintPaths])} && ${eslint}; }`,
+    to: `{ ${execBin(pm, "oxlint", [OXLINT_NO_ERROR_ON_UNMATCHED, ...options, ...oxlintPaths])} && ${eslint}; }`,
     compound: true,
   };
 };
