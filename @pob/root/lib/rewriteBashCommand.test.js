@@ -1,0 +1,476 @@
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { rewriteBashCommand } from "./rewriteBashCommand.js";
+
+const binPath = fileURLToPath(
+  new URL("../bin/pob-claude-rewrite-bash.js", import.meta.url),
+);
+
+let root;
+
+/** @param {string} dir @param {Record<string, string>} files */
+const writeFiles = (dir, files) => {
+  for (const [file, content] of Object.entries(files)) {
+    const filePath = path.join(root, dir, file);
+    mkdirSync(path.dirname(filePath), { recursive: true });
+    writeFileSync(filePath, content);
+  }
+};
+
+const pobScripts = {
+  "lint:oxlint": "oxlint --quiet",
+  "lint:eslint": "eslint --quiet .",
+  format: "oxfmt",
+  "format:check": "oxfmt --check .",
+  test: "TZ=UTC vitest",
+  tsc: "tsrs",
+};
+
+const bins = (...names) =>
+  Object.fromEntries(names.map((name) => [`node_modules/.bin/${name}`, ""]));
+
+/** @param {string} dir @param {string} lockfile @param {Record<string, string>} [scripts] */
+const project = (dir, lockfile, scripts = pobScripts) =>
+  writeFiles(dir, {
+    "package.json": JSON.stringify({ name: dir, scripts }),
+    [lockfile]: "",
+    ...bins("eslint", "oxlint", "vitest", "tsc", "oxfmt", "rollup"),
+  });
+
+beforeAll(() => {
+  root = mkdtempSync(path.join(os.tmpdir(), "pob-rewrite-bash-"));
+  project("pnpm", "pnpm-lock.yaml");
+  project("yarn", "yarn.lock");
+  project("npm", "package-lock.json");
+  project("bun", "bun.lock");
+  project("no-scripts", "pnpm-lock.yaml", {});
+  writeFiles("no-oxlint", {
+    "package.json": JSON.stringify({ scripts: { test: "jest" } }),
+    "pnpm-lock.yaml": "",
+    ...bins("eslint", "jest"),
+  });
+  writeFiles("corepack", {
+    "package.json": JSON.stringify({
+      packageManager: "yarn@4.9.0",
+      scripts: pobScripts,
+    }),
+    "pnpm-lock.yaml": "",
+  });
+  writeFiles("prettier", {
+    "package.json": JSON.stringify({
+      scripts: { format: "prettier --write ." },
+    }),
+    "pnpm-lock.yaml": "",
+    ...bins("prettier"),
+  });
+  writeFiles("monorepo", {
+    "package.json": JSON.stringify({ scripts: pobScripts }),
+    "pnpm-lock.yaml": "",
+    ...bins("eslint", "oxlint", "vitest"),
+    "packages/a/package.json": JSON.stringify({
+      scripts: { test: "pnpm run --dir '../..' test -- 'packages/a'" },
+    }),
+    "packages/a/src/a.test.ts": "",
+    "packages/a/src/a b.test.ts": "",
+    "packages/b/package.json": JSON.stringify({ scripts: {} }),
+  });
+});
+
+afterAll(() => {
+  rmSync(root, { recursive: true, force: true });
+});
+
+/** @param {string} command @param {string} [dir] */
+const rewrite = (command, dir = "pnpm") =>
+  rewriteBashCommand(command, {
+    cwd: path.join(root, dir),
+    home: path.join(root, "home"),
+  });
+
+/** @param {string} command @param {string} [dir] */
+const rewritten = (command, dir) => rewrite(command, dir).command;
+
+describe("eslint", () => {
+  it.each([
+    ["npx eslint", "pnpm run lint:oxlint"],
+    ["npx eslint .", "pnpm run lint:oxlint"],
+    ["pnpm exec eslint", "pnpm run lint:oxlint"],
+    ["pnpm dlx eslint", "pnpm run lint:oxlint"],
+    ["pnpx eslint", "pnpm run lint:oxlint"],
+    ["pnpm eslint", "pnpm run lint:oxlint"],
+    ["eslint", "pnpm run lint:oxlint"],
+    ["./node_modules/.bin/eslint", "pnpm run lint:oxlint"],
+    ["node_modules/.bin/eslint", "pnpm run lint:oxlint"],
+    ["npx --yes eslint", "pnpm run lint:oxlint"],
+    ["npx eslint src/a.ts --fix", "pnpm exec oxlint src/a.ts --fix"],
+    ["npx eslint --fix", "pnpm exec oxlint --fix"],
+    [
+      "npx eslint -c eslint.config.js src",
+      "pnpm exec oxlint -c eslint.config.js src",
+    ],
+    ["npx eslint package.json", "pnpm exec eslint package.json"],
+    [
+      "npx eslint --fix packages/a/package.json",
+      "pnpm exec eslint --fix packages/a/package.json",
+    ],
+    [
+      "npx eslint --fix package.json src/a.ts",
+      "{ pnpm exec eslint --fix package.json && pnpm exec oxlint --fix src/a.ts; }",
+    ],
+  ])("pnpm: %s → %s", (command, expected) => {
+    expect(rewritten(command)).toBe(expected);
+  });
+
+  it("keeps `.` as a path below the package root", () => {
+    writeFiles("pnpm", { "src/.keep": "" });
+    expect(rewritten("cd src && npx eslint .")).toBe(
+      "cd src && pnpm exec oxlint .",
+    );
+  });
+
+  it.each([
+    ["yarn", "yarn run lint:oxlint", "yarn oxlint src"],
+    ["npm", "npm run lint:oxlint", "npx --no-install oxlint src"],
+    ["bun", "bun run lint:oxlint", "bun run oxlint src"],
+  ])("%s", (dir, wholeProject, withPaths) => {
+    expect(rewritten("npx eslint", dir)).toBe(wholeProject);
+    expect(rewritten("npx eslint src", dir)).toBe(withPaths);
+  });
+
+  it("runs oxlint without the script", () => {
+    expect(rewritten("npx eslint", "no-scripts")).toBe("pnpm exec oxlint");
+  });
+
+  it("keeps eslint when oxlint is not installed", () => {
+    expect(rewritten("npx eslint src", "no-oxlint")).toBe(
+      "pnpm exec eslint src",
+    );
+    expect(rewritten("pnpm exec eslint src", "no-oxlint")).toBe(
+      "pnpm exec eslint src",
+    );
+  });
+
+  it("leaves dynamic paths", () => {
+    expect(rewritten('npx eslint "$FILE"')).toBe('npx eslint "$FILE"');
+  });
+});
+
+describe("oxlint", () => {
+  it.each([
+    ["npx oxlint", "pnpm run lint:oxlint"],
+    ["npx oxlint src", "pnpm exec oxlint src"],
+    ["pnpm exec oxlint src", "pnpm exec oxlint src"],
+    ["oxlint src", "oxlint src"],
+  ])("%s → %s", (command, expected) => {
+    expect(rewritten(command)).toBe(expected);
+  });
+});
+
+describe("test runners", () => {
+  it.each([
+    ["npx vitest", "pnpm test"],
+    ["npx vitest run", "pnpm test"],
+    ["npx vitest run src/a.test.ts", "pnpm test src/a.test.ts"],
+    ["npx vitest src/a.test.ts -t name", "pnpm test src/a.test.ts -t name"],
+    ['npx vitest run "src/a b.test.ts"', 'pnpm test "src/a b.test.ts"'],
+    ["npx jest src/a.test.ts", "pnpm test src/a.test.ts"],
+    ["pnpm exec vitest run", "pnpm test"],
+    ["vitest run", "pnpm test"],
+    ["npx vitest bench", "pnpm exec vitest bench"],
+  ])("pnpm: %s → %s", (command, expected) => {
+    expect(rewritten(command)).toBe(expected);
+  });
+
+  it.each([
+    ["npm", "npm test -- src/a.test.ts"],
+    ["yarn", "yarn test src/a.test.ts"],
+    ["bun", "bun run test src/a.test.ts"],
+  ])("%s", (dir, expected) => {
+    expect(rewritten("npx vitest run src/a.test.ts", dir)).toBe(expected);
+  });
+
+  it("uses the package test script in a monorepo", () => {
+    expect(rewritten("cd packages/a && npx vitest run", "monorepo")).toBe(
+      "cd packages/a && pnpm test",
+    );
+    expect(rewritten("cd packages/a && npx vitest -t name", "monorepo")).toBe(
+      "cd packages/a && pnpm test -t name",
+    );
+  });
+
+  it("runs paths from the root when the package script delegates to it", () => {
+    expect(
+      rewritten("cd packages/a && npx vitest run src/a.test.ts", "monorepo"),
+    ).toBe("cd packages/a && (cd ../.. && pnpm test packages/a/src/a.test.ts)");
+    expect(
+      rewritten(
+        'npx vitest run "src/a b.test.ts" -t name',
+        "monorepo/packages/a",
+      ),
+    ).toBe("(cd ../.. && pnpm test 'packages/a/src/a b.test.ts' -t name)");
+    expect(rewritten("npx vitest run src", "monorepo/packages/a")).toBe(
+      "(cd ../.. && pnpm test packages/a/src)",
+    );
+  });
+
+  it("leaves filters that are not paths in a delegating package", () => {
+    expect(rewritten("npx vitest run claude", "monorepo/packages/a")).toBe(
+      "npx vitest run claude",
+    );
+    expect(
+      rewritten("FOO=1 npx vitest run src/a.test.ts", "monorepo/packages/a"),
+    ).toBe("FOO=1 npx vitest run src/a.test.ts");
+  });
+
+  it("runs the binary without a test script", () => {
+    expect(rewritten("cd packages/b && npx vitest run", "monorepo")).toBe(
+      "cd packages/b && pnpm exec vitest run",
+    );
+  });
+});
+
+describe("tsc", () => {
+  it.each([
+    ["npx tsc", "pnpm run tsc"],
+    ["npx tsc --noEmit", "pnpm run tsc"],
+    ["npx tsc -b", "pnpm run tsc"],
+    ["npx tsc --init", "pnpm exec tsc --init"],
+    ["tsc --showConfig", "tsc --showConfig"],
+  ])("%s → %s", (command, expected) => {
+    expect(rewritten(command)).toBe(expected);
+  });
+});
+
+describe("prettier", () => {
+  it.each([
+    ["npx prettier --write .", "pnpm run format"],
+    ["npx prettier --check .", "pnpm run format:check"],
+    ["npx prettier --write src/a.ts", "pnpm exec oxfmt src/a.ts"],
+    ["npx prettier --check src/a.ts", "pnpm exec oxfmt --check src/a.ts"],
+    ["npx prettier --list-different .", "npx prettier --list-different ."],
+  ])("%s → %s", (command, expected) => {
+    expect(rewritten(command)).toBe(expected);
+  });
+
+  it("keeps prettier when the project formats with it", () => {
+    expect(rewritten("npx prettier --write .", "prettier")).toBe(
+      "pnpm exec prettier --write .",
+    );
+  });
+});
+
+describe("package manager", () => {
+  it.each([
+    ["npm test", "pnpm test"],
+    ["npm t", "pnpm test"],
+    ["npm run lint:oxlint", "pnpm run lint:oxlint"],
+    ["npm run test -- src/a.test.ts", "pnpm test src/a.test.ts"],
+    ["yarn test", "pnpm test"],
+    ["yarn tsc", "pnpm run tsc"],
+    ["yarn run format", "pnpm run format"],
+    ["bun run format", "pnpm run format"],
+    ["pnpm run format", "pnpm run format"],
+    ["npm install", "npm install"],
+    ["yarn add foo", "yarn add foo"],
+    ["npm run unknown", "npm run unknown"],
+  ])("pnpm: %s → %s", (command, expected) => {
+    expect(rewritten(command)).toBe(expected);
+  });
+
+  it("adds `--` for npm", () => {
+    expect(rewritten("pnpm run format src", "npm")).toBe(
+      "npm run format -- src",
+    );
+  });
+
+  it("reads packageManager before lockfiles", () => {
+    expect(rewritten("npm test", "corepack")).toBe("yarn test");
+  });
+});
+
+describe("other binaries", () => {
+  it("execs installed binaries", () => {
+    expect(rewritten("npx rollup -c")).toBe("pnpm exec rollup -c");
+    expect(rewritten("pnpm dlx rollup -c")).toBe("pnpm exec rollup -c");
+    expect(rewritten("pnpm exec rollup -c")).toBe("pnpm exec rollup -c");
+    expect(rewritten("npx rollup -c", "npm")).toBe("npx rollup -c");
+  });
+
+  it("asks before downloading a binary", () => {
+    const result = rewrite("npx cowsay hello");
+    expect(result.command).toBe("npx cowsay hello");
+    expect(result.askReasons).toEqual([
+      "`cowsay` is not installed in the project: the command downloads and runs it.",
+    ]);
+  });
+
+  it("asks before downloading a pinned version", () => {
+    const result = rewrite("npx eslint@8 .");
+    expect(result.command).toBe("npx eslint@8 .");
+    expect(result.askReasons).toHaveLength(1);
+  });
+
+  it("leaves npx --package alone", () => {
+    expect(rewrite("npx -p foo bar")).toEqual({
+      command: "npx -p foo bar",
+      rewrites: [],
+      askReasons: [],
+    });
+  });
+});
+
+describe("shell structure", () => {
+  it("keeps assignments, redirections and pipes", () => {
+    expect(
+      rewritten(
+        'cd packages/a && FOO=1 npx vitest run "src/a b.test.ts" 2>&1 | head -20',
+        "pnpm",
+      ),
+    ).toBe(
+      'cd packages/a && FOO=1 pnpm test "src/a b.test.ts" 2>&1 | head -20',
+    );
+  });
+
+  it("rewrites each command of a list", () => {
+    const result = rewrite("npx eslint src; npm test && npx tsc");
+    expect(result.command).toBe(
+      "pnpm exec oxlint src; pnpm test && pnpm run tsc",
+    );
+    expect(result.rewrites).toEqual([
+      { from: "npx eslint src", to: "pnpm exec oxlint src" },
+      { from: "npm test", to: "pnpm test" },
+      { from: "npx tsc", to: "pnpm run tsc" },
+    ]);
+  });
+
+  it("rewrites command substitutions", () => {
+    expect(rewritten("echo $(npx tsc)")).toBe("echo $(pnpm run tsc)");
+    expect(rewritten("echo `npx tsc`")).toBe("echo `pnpm run tsc`");
+  });
+
+  it("leaves strings and heredocs", () => {
+    expect(rewritten('echo "npx vitest"')).toBe('echo "npx vitest"');
+    const heredoc = "cat <<'EOF'\nnpx vitest\nEOF";
+    expect(rewritten(heredoc)).toBe(heredoc);
+  });
+
+  it("groups a split command", () => {
+    expect(rewritten("npx eslint package.json a.ts | head")).toBe(
+      "{ pnpm exec eslint package.json && pnpm exec oxlint a.ts; } | head",
+    );
+    expect(rewritten("FOO=1 npx eslint package.json a.ts")).toBe(
+      "FOO=1 npx eslint package.json a.ts",
+    );
+  });
+
+  it("leaves redirections between arguments", () => {
+    expect(rewritten("npx vitest 2>&1 src")).toBe("npx vitest 2>&1 src");
+  });
+
+  it("follows cd", () => {
+    expect(rewritten("cd ../yarn && npm test")).toBe("cd ../yarn && yarn test");
+    expect(rewritten("(cd ../yarn && npm test) && npm test")).toBe(
+      "(cd ../yarn && yarn test) && pnpm test",
+    );
+    expect(rewritten("cd ../yarn | true; npm test")).toBe(
+      "cd ../yarn | true; pnpm test",
+    );
+  });
+
+  it("stops after a dynamic cd", () => {
+    expect(rewritten('cd "$DIR" && npm test')).toBe('cd "$DIR" && npm test');
+    expect(rewritten("cd - && npm test")).toBe("cd - && npm test");
+    expect(rewritten("if true; then cd ../yarn; fi; npm test")).toBe(
+      "if true; then cd ../yarn; fi; npm test",
+    );
+  });
+
+  it("does nothing outside a project", () => {
+    expect(rewritten("npm test", "home")).toBe("npm test");
+  });
+
+  it("leaves commands that do not parse", () => {
+    expect(rewritten("npm test && (")).toBe("npm test && (");
+  });
+
+  it("skips commands without a keyword", () => {
+    expect(rewrite("ls -la")).toEqual({
+      command: "ls -la",
+      rewrites: [],
+      askReasons: [],
+    });
+  });
+});
+
+describe("bin", () => {
+  /** @param {object} input @param {Record<string, string>} [env] */
+  const runBin = (input, env = {}) => {
+    const result = spawnSync(process.execPath, [binPath], {
+      input: JSON.stringify(input),
+      encoding: "utf8",
+      env: { ...process.env, ...env },
+    });
+    expect(result.status).toBe(0);
+    return result.stdout ? JSON.parse(result.stdout) : undefined;
+  };
+
+  // Claude Code hook input uses snake_case keys.
+  /* oxlint-disable eslint-js/camelcase */
+  const bashInput = (command) => ({
+    tool_name: "Bash",
+    tool_input: { command, description: "Run tests" },
+    cwd: path.join(root, "pnpm"),
+  });
+
+  it("returns the rewritten input", () => {
+    expect(runBin(bashInput("npx vitest run src/a.test.ts"))).toEqual({
+      hookSpecificOutput: {
+        hookEventName: "PreToolUse",
+        updatedInput: {
+          command: "pnpm test src/a.test.ts",
+          description: "Run tests",
+        },
+        additionalContext:
+          "pob rewrote this command to use the project's package manager and scripts:\n- `npx vitest run src/a.test.ts` → `pnpm test src/a.test.ts`",
+      },
+    });
+  });
+
+  it("asks before downloading", () => {
+    expect(runBin(bashInput("npx cowsay hello"))).toEqual({
+      hookSpecificOutput: {
+        hookEventName: "PreToolUse",
+        permissionDecision: "ask",
+        permissionDecisionReason:
+          "`cowsay` is not installed in the project: the command downloads and runs it.",
+      },
+    });
+  });
+
+  it("outputs nothing when there is nothing to rewrite", () => {
+    expect(runBin(bashInput("ls"))).toBeUndefined();
+    expect(
+      runBin({ tool_name: "Read", tool_input: {}, cwd: root }),
+      /* oxlint-enable eslint-js/camelcase */
+    ).toBeUndefined();
+  });
+
+  it("can be disabled", () => {
+    expect(
+      runBin(bashInput("npm test"), { POB_CLAUDE_REWRITE_BASH: "0" }),
+    ).toBeUndefined();
+  });
+
+  it("never fails", () => {
+    const result = spawnSync(process.execPath, [binPath], {
+      input: "not json",
+      encoding: "utf8",
+    });
+    expect(result.status).toBe(0);
+    expect(result.stdout).toBe("");
+  });
+});
