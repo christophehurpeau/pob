@@ -120,5 +120,6 @@ export default async function installVscodeTasks({ pkg }) {
 `,
     { printWidth: 80 },
   );
+  fs.mkdirSync(".vscode", { recursive: true });
   fs.writeFileSync(".vscode/tasks.json", formattedTasksFile);
 }
