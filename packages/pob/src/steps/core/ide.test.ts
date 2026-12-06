@@ -135,6 +135,7 @@ describe("claude", () => {
     expect(plannedContent(plan, ".claude/.gitignore")).toContain(
       "/settings.local.json",
     );
+    expect(plannedContent(plan, ".claude/.gitignore")).toContain("/worktrees/");
   });
 
   test("creates the hooks", async () => {
