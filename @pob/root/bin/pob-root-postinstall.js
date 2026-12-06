@@ -48,8 +48,6 @@ if (
 });
 (await import("./postinstall/install-scripts.js")).default({ pkg, pm });
 
-if (process.env.POB_EXPERIMENTAL_VSCODE_TASKS) {
-  await (
-    await import("./postinstall/install-vscode-tasks.js")
-  ).default({ pkg, pm });
-}
+await (
+  await import("./postinstall/install-vscode-tasks.js")
+).default({ pkg, pm });
