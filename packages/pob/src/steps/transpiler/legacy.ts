@@ -62,11 +62,9 @@ export const babelLegacyPart: LegacyPart = {
       "@rollup/plugin-run",
     ]);
     // rollup plugins may use @babel/preset-env themselves
-    if (
-      !(
-        name.includes("rollup-plugin") && devDependencies?.["@babel/preset-env"]
-      )
-    ) {
+    if (!(
+      name.includes("rollup-plugin") && devDependencies?.["@babel/preset-env"]
+    )) {
       pkg.removeDevDependencies(["@babel/preset-env"]);
     }
 
