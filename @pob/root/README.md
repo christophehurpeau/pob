@@ -44,13 +44,13 @@ pob registers these hooks in `.claude/settings.json`:
 | `npm test`, `yarn run build`        | `pnpm test`, `pnpm run build`                                               |
 | `npx rollup -c`                     | `pnpm exec rollup -c` (when it is installed)                                |
 
-Like the lint-staged config, eslint runs on every file it is given, and oxlint is added for the files it supports (`.js`, `.ts`, `.jsx`, `.tsx` and their `c`/`m` variants, not `.d.ts`). With an option other than `--fix`, `--quiet` or `--max-warnings`, eslint runs alone.
+Like the lint-staged config, eslint runs on every file it is given, and oxlint is added for the files it supports (`.js`, `.ts`, `.jsx`, `.tsx` and their `c`/`m` variants, not `.d.ts`). With an option other than `--fix`, `--quiet` or `--max-warnings`, or with a quoted glob, which oxlint does not expand, eslint runs alone. To run eslint alone on a file otherwise, disable the hook.
 
-`npx vitest` and `npx jest` run the `test` script only when it runs the same test runner. In a monorepo package whose test script delegates to the root, test paths run from the root package: `npx vitest run src/a.test.ts` in `packages/a` runs as `(cd ../.. && pnpm test packages/a/src/a.test.ts)`, so that the package filter of the script does not add the whole package.
+`npx vitest` and `npx jest` run the `test` script only when its only command is the same test runner, so that the arguments reach it and nothing else runs. In a monorepo package whose test script delegates to the root, test paths run from the root package: `npx vitest run src/a.test.ts` in `packages/a` runs as `(cd ../.. && pnpm test packages/a/src/a.test.ts)`, so that the package filter of the script does not add the whole package.
 
-Commands run through `env`, `timeout` or `command` are rewritten too. The package manager comes from `packageManager` or `devEngines.packageManager` in package.json, then from the lockfile. A command is left as is when the rewrite could change its meaning (dynamic arguments, a `cd` to a dynamic path, a command that does not parse).
+Commands run through `env`, `timeout` or `command` are rewritten too; there, and after prefix assignments, a rewrite that needs `{ …; }` only changes the package manager. The package manager comes from `packageManager` or `devEngines.packageManager` in package.json, then from the lockfile. Apart from adding oxlint before eslint, a rewrite keeps the meaning of the command: it is left as is when that is unclear (a `cd` to a dynamic path, a command that does not parse).
 
-`npx` of a package that is not installed asks for confirmation. This is a hint, not a guard: it misses commands it does not parse, such as `bash -c "npx …"` or `npx $PKG`.
+`npx` of a package that is not installed asks for confirmation. This is a hint, not a guard: it misses commands it does not parse, such as `bash -c "npx …"` or `npx $PKG`, and skips `npx -p` and package manager global options such as `pnpm --silent dlx`.
 
 To disable the rewrite, set `POB_CLAUDE_REWRITE_BASH=0` in the `env` of `.claude/settings.local.json`.
 

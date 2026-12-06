@@ -81,6 +81,25 @@ beforeAll(() => {
     "packages/c/package.json": JSON.stringify({
       scripts: { test: "echo no tests" },
     }),
+    "packages/d/package.json": JSON.stringify({
+      scripts: {
+        test: "pnpm run lint && pnpm run test:unit",
+        "test:unit": "vitest -c vitest.unit.ts",
+      },
+    }),
+    "packages/d/src/a.test.ts": "",
+  });
+  writeFiles("oxlint-only", {
+    "package.json": JSON.stringify({ scripts: pobScripts }),
+    "pnpm-lock.yaml": "",
+    ...bins("oxlint"),
+  });
+  writeFiles("test-chain", {
+    "package.json": JSON.stringify({
+      scripts: { test: "vitest run && tsc --noEmit" },
+    }),
+    "pnpm-lock.yaml": "",
+    ...bins("vitest"),
   });
   writeFiles("npm-init", {
     "package.json": JSON.stringify({
@@ -164,15 +183,39 @@ describe("eslint", () => {
       "pnpm exec eslint --max-warnings x src",
     ],
     ['npx eslint "$FILE"', 'pnpm exec eslint "$FILE"'],
+    ['npx eslint "src/**/*.ts"', 'pnpm exec eslint "src/**/*.ts"'],
     ["pnpm exec eslint --ext .ts src", "pnpm exec eslint --ext .ts src"],
     ["eslint --version", "eslint --version"],
   ])("runs eslint alone with its own options: %s", (command, expected) => {
     expect(rewritten(command)).toBe(expected);
   });
 
-  it("keeps `.` as a path below the package root", () => {
+  it("lints the current directory below the package root", () => {
     expect(rewritten("cd src && npx eslint .")).toBe(
       "cd src && { pnpm exec oxlint . && pnpm exec eslint .; }",
+    );
+    expect(rewritten("cd src && npx eslint")).toBe(
+      "cd src && { pnpm exec oxlint && pnpm exec eslint; }",
+    );
+  });
+
+  it("asks when eslint is not installed", () => {
+    const result = rewrite("npx eslint src/a.ts", "oxlint-only");
+    expect(result.command).toBe("npx eslint src/a.ts");
+    expect(result.askReasons).toHaveLength(1);
+    expect(rewrite("npx eslint", "oxlint-only").askReasons).toHaveLength(1);
+  });
+
+  it("only changes the runner after assignments and wrappers", () => {
+    expect(rewritten("CI=1 npx eslint src/a.ts")).toBe(
+      "CI=1 pnpm exec eslint src/a.ts",
+    );
+    expect(rewritten("CI=1 npx eslint")).toBe("CI=1 pnpm exec eslint");
+    expect(rewritten("timeout 60 npx eslint src/a.ts")).toBe(
+      "timeout 60 pnpm exec eslint src/a.ts",
+    );
+    expect(rewritten("command npx eslint src/a.ts")).toBe(
+      "command pnpm exec eslint src/a.ts",
     );
   });
 
@@ -262,6 +305,12 @@ describe("test runners", () => {
     expect(rewritten("cd packages/c && npx vitest run", "monorepo")).toBe(
       "cd packages/c && pnpm exec vitest run",
     );
+    expect(rewritten("npx vitest run src/a.test.ts", "test-chain")).toBe(
+      "pnpm exec vitest run src/a.test.ts",
+    );
+    expect(
+      rewritten("npx vitest run src/a.test.ts", "monorepo/packages/d"),
+    ).toBe("pnpm exec vitest run src/a.test.ts");
   });
 
   it("uses the package test script in a monorepo", () => {
@@ -294,7 +343,13 @@ describe("test runners", () => {
     );
     expect(
       rewritten("FOO=1 npx vitest run src/a.test.ts", "monorepo/packages/a"),
-    ).toBe("FOO=1 npx vitest run src/a.test.ts");
+    ).toBe("FOO=1 pnpm exec vitest run src/a.test.ts");
+    expect(
+      rewritten(
+        "timeout 120 npx vitest run src/a.test.ts",
+        "monorepo/packages/a",
+      ),
+    ).toBe("timeout 120 pnpm exec vitest run src/a.test.ts");
   });
 
   it("runs the binary without a test script", () => {
@@ -434,7 +489,7 @@ describe("shell structure", () => {
       "{ pnpm exec oxlint a.ts && pnpm exec eslint package.json a.ts; } | head",
     );
     expect(rewritten("FOO=1 npx eslint package.json a.ts")).toBe(
-      "FOO=1 npx eslint package.json a.ts",
+      "FOO=1 pnpm exec eslint package.json a.ts",
     );
   });
 
@@ -457,7 +512,6 @@ describe("shell structure", () => {
     expect(rewritten("timeout --unknown 5 npx tsc")).toBe(
       "timeout --unknown 5 npx tsc",
     );
-    expect(rewritten("env npx eslint")).toBe("env npx eslint");
   });
 
   it("leaves redirections between arguments", () => {
@@ -502,10 +556,12 @@ describe("shell structure", () => {
 describe("bin", () => {
   /** @param {object} input @param {Record<string, string>} [env] */
   const runBin = (input, env = {}) => {
+    const baseEnv = { ...process.env };
+    delete baseEnv.POB_CLAUDE_REWRITE_BASH;
     const result = spawnSync(process.execPath, [binPath], {
       input: JSON.stringify(input),
       encoding: "utf8",
-      env: { ...process.env, ...env },
+      env: { ...baseEnv, ...env },
     });
     expect(result.status).toBe(0);
     return result.stdout ? JSON.parse(result.stdout) : undefined;

@@ -51,6 +51,8 @@ const KNOWN_TOOLS = new Set([
 
 const LINT_SHARED_FLAGS = new Set(["--fix", "--quiet"]);
 
+const GLOB_REGEXP = /[*?[\]{}]/;
+
 /** tsc options for which the project's `tsc` script is equivalent. */
 const TSC_SCRIPT_EQUIVALENT_OPTIONS = new Set([
   "--noEmit",
@@ -85,11 +87,37 @@ const TEST_RUNNER_OPTIONS_WITH_VALUE = new Set([
 ]);
 
 /** A test script that runs the test runner itself, not another package's test script. */
-const RUNS_TEST_RUNNER_REGEXP =
-  /\b(?:vitest|jest|bun test)\b|\bnode\b.*--test\b/;
+const SCRIPT_COMMAND_SEPARATOR_REGEXP = /&&|\|\||;/;
 
-/** `pnpm run --dir '../..' test -- 'packages/a'`, as pob writes it. */
-const DELEGATES_TEST_SCRIPT_REGEXP = /\b(?:pnpm|yarn|npm|bun)\s(?:.*\s)?test\b/;
+/**
+ * The test runner of a script that runs only it: the arguments appended by
+ * `pnpm test <args>` reach it, and nothing else runs before it.
+ *
+ * @param {string} script
+ * @returns {string | undefined}
+ */
+const testScriptRunner = (script) => {
+  if (SCRIPT_COMMAND_SEPARATOR_REGEXP.test(script)) return undefined;
+  const words = script
+    .trim()
+    .split(/\s+/)
+    .filter((word) => !/^\w+=/.test(word));
+  const [bin, first] = words;
+  if (bin === "vitest" || bin === "jest") return bin;
+  if (bin === "node" && words.includes("--test")) return "node";
+  if (bin === "bun" && first === "test") return "bun";
+  return undefined;
+};
+
+/**
+ * `pnpm run --dir '../..' test -- 'packages/a'`, as pob writes it: a single
+ * command running another package's test script.
+ *
+ * @param {string} script
+ */
+const delegatesTestScript = (script) =>
+  !SCRIPT_COMMAND_SEPARATOR_REGEXP.test(script) &&
+  /^(?:pnpm|yarn|npm|bun)\s(?:\S+\s)*test(?:\s|$)/.test(script.trim());
 
 const VITEST_SUBCOMMANDS_TO_KEEP = new Set([
   "watch",
@@ -196,12 +224,11 @@ const createProjectReader = () => {
     testRunnerPackage: (dir) => {
       for (const current of ancestors(dir)) {
         const testScript = readPackageJson(current)?.scripts?.test;
-        if (
-          typeof testScript === "string" &&
-          RUNS_TEST_RUNNER_REGEXP.test(testScript)
-        ) {
-          return { dir: current, script: testScript };
-        }
+        const runner =
+          typeof testScript === "string"
+            ? testScriptRunner(testScript)
+            : undefined;
+        if (runner) return { dir: current, runner };
       }
       return undefined;
     },
@@ -424,7 +451,7 @@ const parseInvocation = (name, args, scripts) => {
 };
 
 /**
- * @typedef {{ dir: string, script: string }} TestRunnerPackage
+ * @typedef {{ dir: string, runner: string }} TestRunnerPackage
  * @typedef {{
  *   pm: PackageManager,
  *   dir: string,
@@ -525,6 +552,7 @@ const resolveEslint = (invocation, project) => {
   const { args } = invocation;
   const canAddOxlint =
     project.hasBin("oxlint") &&
+    project.hasBin("eslint") &&
     args.every((arg) => arg.value !== undefined) &&
     hasOnlySharedLintOptions(args);
   if (!canAddOxlint) return resolveGenericExec(invocation, project);
@@ -535,10 +563,9 @@ const resolveEslint = (invocation, project) => {
   const options = args.filter((_, index) => !pathIndexes.has(index));
 
   const wholePackage =
-    args.length === 0 ||
-    (project.atPackageRoot &&
-      options.length === 0 &&
-      paths.every((arg) => arg.value === "."));
+    project.atPackageRoot &&
+    options.length === 0 &&
+    paths.every((arg) => arg.value === ".");
   if (wholePackage) {
     const oxlint = scripts["lint:oxlint"]
       ? runScript(pm, "lint:oxlint", [])
@@ -549,10 +576,12 @@ const resolveEslint = (invocation, project) => {
     return { to: `{ ${oxlint} && ${eslint}; }`, compound: true };
   }
 
+  // oxlint does not expand quoted globs, eslint does.
   const oxlintPaths = paths.filter(
     (arg) =>
-      isOxlintSupportedFile(arg.value ?? "") ||
-      isDirectory(project.dir, arg.value ?? ""),
+      !GLOB_REGEXP.test(arg.value ?? "") &&
+      (isOxlintSupportedFile(arg.value ?? "") ||
+        isDirectory(project.dir, arg.value ?? "")),
   );
   const eslint = execBin(pm, "eslint", args);
   if (paths.length > 0 && oxlintPaths.length === 0) return { to: eslint };
@@ -618,10 +647,10 @@ const findTestRunnerPackage = (tool, project) => {
   if (!packageScript) return undefined;
   const runnerPackage = project.testRunnerPackage();
   if (!runnerPackage) return undefined;
-  if (!new RegExp(`\\b${tool}\\b`).test(runnerPackage.script)) return undefined;
+  if (runnerPackage.runner !== tool) return undefined;
   if (
     runnerPackage.dir !== project.packageDir &&
-    !DELEGATES_TEST_SCRIPT_REGEXP.test(packageScript)
+    !delegatesTestScript(packageScript)
   ) {
     return undefined;
   }
@@ -741,6 +770,30 @@ const leadingArguments = (node) => {
     }
   }
   return args;
+};
+
+/**
+ * After prefix assignments or a wrapper, a `{ …; }` replacement is not valid
+ * shell: only the runner changes there.
+ *
+ * @param {Invocation} invocation
+ * @param {Project} project
+ * @param {boolean} cannotBeCompound
+ * @returns {Resolution}
+ */
+const resolveAt = (invocation, project, cannotBeCompound) => {
+  const resolution = resolveInvocation(invocation, project);
+  if (
+    !cannotBeCompound ||
+    !resolution ||
+    !("to" in resolution) ||
+    !resolution.compound
+  ) {
+    return resolution;
+  }
+  return invocation.kind === "exec"
+    ? resolveGenericExec(invocation, project)
+    : undefined;
 };
 
 /** @typedef {Word | import("unbash").Assignment} ArgNode */
@@ -895,7 +948,8 @@ export function rewriteBashCommand(command, { cwd, home = os.homedir() }) {
     if (!invocation) return;
 
     const dir = state.dir;
-    const resolution = resolveInvocation(invocation, {
+    /** @type {Project} */
+    const project = {
       pm,
       dir,
       packageDir: nearestPackage.dir,
@@ -903,13 +957,17 @@ export function rewriteBashCommand(command, { cwd, home = os.homedir() }) {
       atPackageRoot: nearestPackage.dir === dir,
       hasBin: (bin) => reader.hasBin(dir, bin),
       testRunnerPackage: () => reader.testRunnerPackage(dir),
-    });
+    };
+    const resolution = resolveAt(
+      invocation,
+      project,
+      node.prefix.length > 0 || wrapped,
+    );
     if (!resolution) return;
     if ("ask" in resolution) {
       askReasons.push(resolution.ask);
       return;
     }
-    if (resolution.compound && (node.prefix.length > 0 || wrapped)) return;
 
     const end = argNodes.length > 0 ? argNodes.at(-1).end : commandName.end;
     const from = command.slice(commandName.pos, end);
