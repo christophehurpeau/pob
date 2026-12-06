@@ -1,6 +1,6 @@
 {
   "name": "@pob/codemods",
-  "version": "0.19.1",
+  "version": "0.20.0",
   "description": "codemods for pob",
   "keywords": [],
   "homepage": "https://github.com/christophehurpeau/pob",
@@ -39,12 +39,12 @@
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet '@pob/codemods'"
   },
   "dependencies": {
-    "@babel/parser": "7.29.14",
+    "@babel/parser": "7.29.17",
     "jscodeshift": "17.4.0"
   },
   "devDependencies": {
     "@types/jscodeshift": "17.3.0",
-    "@types/node": "24.19.1"
+    "@types/node": "24.19.4"
   },
   "engines": {
     "node": "^24.22.1 || >=26.13.0"

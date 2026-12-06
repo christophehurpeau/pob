@@ -1,6 +1,6 @@
 {
   "name": "@pob/rollup",
-  "version": "8.8.0",
+  "version": "8.9.0",
   "description": "rollup configuration for pob",
   "keywords": [],
   "homepage": "https://github.com/christophehurpeau/pob",
@@ -39,7 +39,7 @@
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet '@pob/rollup'"
   },
   "dependencies": {
-    "rollup": "4.68.3"
+    "rollup": "4.69.3"
   },
   "engines": {
     "node": "^22.23.4 || ^24.22.1 || >=26.13.0"

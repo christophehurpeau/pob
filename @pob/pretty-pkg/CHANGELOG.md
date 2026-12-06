@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [14.8.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fpretty-pkg%4014.7.0...%40pob%2Fpretty-pkg%4014.8.0) (2026-12-05)
+
+### Features
+
+* **deps:** update dependency oxfmt to v0.81.0 ([#2947](https://github.com/christophehurpeau/pob/issues/2947))
+
 ## [14.7.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fpretty-pkg%4014.6.0...%40pob%2Fpretty-pkg%4014.7.0) (2026-11-13)
 
 ### Features

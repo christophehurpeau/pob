@@ -1,6 +1,6 @@
 {
   "name": "@pob/eslint-plugin",
-  "version": "67.3.1",
+  "version": "67.5.0",
   "description": "eslint plugin for react",
   "keywords": [],
   "homepage": "https://github.com/christophehurpeau/pob",
@@ -33,11 +33,11 @@
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet '@pob/eslint-plugin'"
   },
   "devDependencies": {
-    "@types/node": "24.19.1",
-    "@typescript-eslint/rule-tester": "8.72.2",
-    "eslint": "10.15.0",
+    "@types/node": "24.19.4",
+    "@typescript-eslint/rule-tester": "8.74.0",
+    "eslint": "10.16.0",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "typescript-eslint": "8.72.2"
+    "typescript-eslint": "8.74.0"
   },
   "peerDependencies": {
     "eslint": "^10.0.2",

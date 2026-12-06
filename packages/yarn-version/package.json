@@ -1,6 +1,6 @@
 {
   "name": "yarn-version",
-  "version": "14.6.0",
+  "version": "14.7.0",
   "description": "yarn berry versioning using conventional commits",
   "keywords": [
     "conventional-commits",
@@ -47,7 +47,7 @@
     "@pob/version": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "24.19.1"
+    "@types/node": "24.19.4"
   },
   "engines": {
     "node": "^24.22.1 || >=26.13.0"

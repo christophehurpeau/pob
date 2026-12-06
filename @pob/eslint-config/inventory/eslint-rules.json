@@ -153,6 +153,7 @@
   "n/prefer-promises/dns": "unset",
   "n/prefer-promises/fs": "unset",
   "n/process-exit-as-throw": "unset",
+  "n/require-child-process-timeout": "unset",
   "new-cap": "unset",
   "no-alert": "unset",
   "no-array-constructor": "unset",

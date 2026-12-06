@@ -54,6 +54,7 @@
   "node-js/prefer-promises/dns": "evaluate",
   "node-js/prefer-promises/fs": "evaluate",
   "node-js/process-exit-as-throw": "evaluate",
+  "node-js/require-child-process-timeout": "evaluate",
   "react-x/error-boundaries": "native",
   "react-x/exhaustive-deps": "native",
   "react-x/globals": "native",
