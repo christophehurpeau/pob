@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.21.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fcodemods%400.20.0...%40pob%2Fcodemods%400.21.0) (2026-12-06)
+
+### ⚠ BREAKING CHANGES
+
+* **pob:** pob runs the pipeline engine, built to dist/. The config moves to pob.json: pob update migrates .yo-rc.json and package.json[#pob](https://github.com/christophehurpeau/pob/issues/pob) into it, then removes them. There are no conflict prompts, --force is accepted and ignored.
+
+### Features
+
+* **pob:** replace yeoman with a pipeline engine ([#2939](https://github.com/christophehurpeau/pob/issues/2939))
+
 ## [0.20.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fcodemods%400.19.1...%40pob%2Fcodemods%400.20.0) (2026-12-05)
 
 ### Features

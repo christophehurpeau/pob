@@ -3,6 +3,11 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [9.0.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fversion%408.7.0...%40pob%2Fversion%409.0.0) (2026-12-06)
+
+Version bump for dependency: @pob/rollup-esbuild
+
+
 ## [8.7.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fversion%408.6.1...%40pob%2Fversion%408.7.0) (2026-12-05)
 
 Version bump for dependency: @pob/rollup-esbuild

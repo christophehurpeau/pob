@@ -16,7 +16,7 @@ interface Dependencies {
   rollup: "4.69.3";
   semver: "7.8.6";
   tslib: "2.9.1";
-  tsrs: "7.1.0-beta.tsrs8";
+  tsrs: "7.1.0-beta.tsrs9";
   typedoc: "0.28.20";
   typescript: "npm:@typescript/typescript6@6.0.2";
   vite: "8.4.1";

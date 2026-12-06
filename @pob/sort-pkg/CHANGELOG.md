@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [14.0.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fsort-pkg%4013.4.0...%40pob%2Fsort-pkg%4014.0.0) (2026-12-06)
+
+### ⚠ BREAKING CHANGES
+
+* **pob:** pob runs the pipeline engine, built to dist/. The config moves to pob.json: pob update migrates .yo-rc.json and package.json[#pob](https://github.com/christophehurpeau/pob/issues/pob) into it, then removes them. There are no conflict prompts, --force is accepted and ignored.
+
+### Features
+
+* **pob:** replace yeoman with a pipeline engine ([#2939](https://github.com/christophehurpeau/pob/issues/2939))
+
+Version bump for dependency: @pob/sort-object
+
+
 ## [13.4.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fsort-pkg%4013.3.1...%40pob%2Fsort-pkg%4013.4.0) (2026-11-13)
 
 Version bump for dependency: @pob/sort-object
