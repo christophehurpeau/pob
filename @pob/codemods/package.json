@@ -19,8 +19,11 @@
     "pob-remove-unused-oxlint-directives": "./bin/remove-unused-oxlint-directives.mjs"
   },
   "files": [
+    "src",
+    "build",
     "bin",
-    "lib",
+    "lib/index.js",
+    "!**/*.test.*",
     "!lib/**/*.test.js"
   ],
   "type": "module",
@@ -44,10 +47,12 @@
   },
   "devDependencies": {
     "@types/jscodeshift": "17.3.0",
-    "@types/node": "24.19.4"
+    "@types/node": "24.19.4",
+    "@typescript/native": "npm:typescript@7.0.2",
+    "tsrs": "7.1.0-beta.tsrs9",
+    "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "engines": {
     "node": "^24.22.1 || >=26.13.0"
-  },
-  "pob": {}
+  }
 }

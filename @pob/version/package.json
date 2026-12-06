@@ -27,7 +27,8 @@
   "files": [
     "src",
     "dist",
-    "bin"
+    "bin",
+    "!**/*.test.*"
   ],
   "type": "module",
   "main": "./dist/index-node.mjs",
@@ -75,20 +76,5 @@
   },
   "engines": {
     "node": "^24.22.1 || >=26.13.0"
-  },
-  "pob": {
-    "bundler": "rollup-esbuild",
-    "entries": [
-      "index"
-    ],
-    "envs": [
-      {
-        "target": "node",
-        "version": "24",
-        "omitVersionInFileName": true,
-        "executable": true
-      }
-    ],
-    "typescript": true
   }
 }

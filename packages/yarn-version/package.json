@@ -24,7 +24,8 @@
   "files": [
     "src",
     "dist",
-    "bin"
+    "bin",
+    "!**/*.test.*"
   ],
   "type": "module",
   "main": "./lib/index.js",
@@ -51,6 +52,5 @@
   },
   "engines": {
     "node": "^24.22.1 || >=26.13.0"
-  },
-  "pob": {}
+  }
 }
