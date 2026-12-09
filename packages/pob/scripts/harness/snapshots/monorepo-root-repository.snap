@@ -249,8 +249,7 @@ insert_final_newline = true
     "directory": "packages/lib"
   },
   "files": [
-    "lib",
-    "!**/*.test.*"
+    "lib"
   ],
   "type": "module",
   "sideEffects": false,

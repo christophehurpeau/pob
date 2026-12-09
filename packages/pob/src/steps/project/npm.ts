@@ -1,6 +1,10 @@
 import type { PackageContext } from "../../engine/context.ts";
 import type { JsonObject } from "../../engine/model.ts";
 import { defineStep } from "../../engine/step.ts";
+import {
+  getRootMonorepoConfig,
+  getTestingOptions,
+} from "../quality/settings.ts";
 import { getProjectKind } from "../settings.ts";
 import { getProjectAppSettings, getProjectLibSettings } from "./settings.ts";
 
@@ -31,11 +35,11 @@ const getNpmOptions = (ctx: PackageContext): NpmOptions => {
 /** the sources and the type definitions of the built tests */
 const testFilesExclusion = "!**/*.test.*";
 
-const computeFiles = (
-  ctx: PackageContext,
-  options: NpmOptions,
-  currentFiles: string[] | undefined,
-): string[] => {
+/** a monorepo package runs its tests from the root, its own testing is off */
+const hasTests = (ctx: PackageContext): boolean =>
+  getTestingOptions(ctx).enable || !!getRootMonorepoConfig(ctx)?.testing;
+
+const computeFiles = (ctx: PackageContext, options: NpmOptions): string[] => {
   const { pkg } = ctx;
   const files = new Set([options.srcDirectory, options.distDirectory]);
   if (pkg.get("bin")) files.add("bin");
@@ -61,10 +65,7 @@ const computeFiles = (
     if (extraEntry.directory) files.add(extraEntry.directory);
   }
 
-  const exclusions = (currentFiles ?? []).filter((file) =>
-    file.startsWith("!"),
-  );
-  return [...files, ...new Set([testFilesExclusion, ...exclusions])].filter(
+  return [...files, ...(hasTests(ctx) ? [testFilesExclusion] : [])].filter(
     Boolean,
   );
 };
@@ -88,6 +89,6 @@ export const npmStep = defineStep<PackageContext>({
     if (currentFiles?.length === 1 && currentFiles[0] === "lib/index.js") {
       return;
     }
-    pkg.set("files", computeFiles(ctx, getNpmOptions(ctx), currentFiles));
+    pkg.set("files", computeFiles(ctx, getNpmOptions(ctx)));
   },
 });
