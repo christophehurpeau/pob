@@ -87,7 +87,7 @@
     "picomatch": "^4.0.7",
     "pob-dependencies": "workspace:*",
     "semver": "^7.7.3",
-    "unbash": "6.0.5"
+    "unbash": "6.0.6"
   },
   "engines": {
     "node": "^22.23.4 || ^24.22.1 || >=26.13.0"
