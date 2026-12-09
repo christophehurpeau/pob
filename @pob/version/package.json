@@ -69,7 +69,7 @@
     "@types/node": "24.19.4",
     "@types/semver": "7.8.0",
     "@typescript/native": "npm:typescript@7.0.2",
-    "tsrs": "7.1.0-beta.tsrs9",
+    "tsrs": "7.1.0-rc.1",
     "type-fest": "5.10.0",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
