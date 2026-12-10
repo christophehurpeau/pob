@@ -1,5 +1,5 @@
 /* oxlint-disable no-unused-vars */
-/* eslint-disable no-undef */
+/* oxlint-disable no-undef */
 
 if (test) {
   function doSomething() {}

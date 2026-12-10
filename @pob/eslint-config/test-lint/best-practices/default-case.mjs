@@ -1,4 +1,4 @@
-/* eslint-disable no-undef */
+/* oxlint-disable no-undef */
 
 switch (foo) {
   case 1:

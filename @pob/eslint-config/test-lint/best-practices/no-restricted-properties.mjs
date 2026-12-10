@@ -1,2 +1,2 @@
-/* eslint-disable-next-line no-undef */ // oxlint-disable-next-line no-restricted-properties
+// oxlint-disable-next-line no-undef, no-restricted-properties
 window.isNaN(0);

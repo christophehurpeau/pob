@@ -547,6 +547,7 @@
     "no-this-before-super": "error",
     "no-throw-literal": "error",
     "no-unassigned-vars": "error",
+    "no-undef": "error",
     "no-unexpected-multiline": "error",
     "no-unneeded-ternary": [
       "error",
@@ -1007,6 +1008,7 @@
         "emptyDefaultCase": "no-default-comment"
       }
     ],
+    "unicode-bom": ["error", "never"],
     "use-isnan": [
       "error",
       {
@@ -1065,6 +1067,7 @@
         "no-setter-return": "off",
         "no-this-before-super": "off",
         "no-throw-literal": "off",
+        "no-undef": "off",
         "no-unreachable": "off",
         "no-unsafe-negation": "off",
         "no-with": "off",
@@ -1087,6 +1090,12 @@
         "unicorn/prefer-array-find": "off",
         "unicorn/prefer-string-slice": "off",
         "unicorn/prefer-string-starts-ends-with": "off"
+      }
+    },
+    {
+      "files": ["**/*.{cjs,cts}"],
+      "rules": {
+        "eslint-js/strict": ["error", "safe"]
       }
     },
     {

@@ -50,10 +50,17 @@ const fixturesDirectiveRules = await Promise.all(
 );
 const directiveRules = new Set(fixturesDirectiveRules.flat());
 
+// reported at offset 0, before any comment: tested in oxlint.test.js
+const rulesWithoutDirective = new Set(["eslint/unicode-bom"]);
+
 describe("oxlint rules fixtures", () => {
   // with P1 directive options, `pnpm lint:oxlint` fails if the rule stops
   // reporting on the fixture
-  it.each(getEnabledOxlintConfigRules())(
+  it.each(
+    getEnabledOxlintConfigRules().filter(
+      (oxlintRule) => !rulesWithoutDirective.has(oxlintRule),
+    ),
+  )(
     "%s has a test-lint fixture with an oxlint-disable directive",
     (oxlintRule) => {
       expect(directiveRules.has(oxlintRule)).toBe(true);

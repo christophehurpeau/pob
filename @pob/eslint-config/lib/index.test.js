@@ -53,22 +53,14 @@ describe("configs.node", () => {
   });
 
   it.each([
-    ["src/file.js", [...importRules, "n/hashbang", "no-undef", "unicode-bom"]],
-    [
-      "src/file.cjs",
-      [...importRules, "n/hashbang", "no-undef", "strict", "unicode-bom"],
-    ],
-    ["src/file.ts", [...importRules, "n/hashbang", "unicode-bom"]],
-    ["src/file.tsx", [...importRules, "n/hashbang", "unicode-bom"]],
-    ["scripts/file.js", [...importRules, "no-undef", "unicode-bom"]],
-  ])(
-    "enables only the rules oxlint cannot check in %s",
-    async (filePath, expected) => {
-      expect(await getEnabledRules(configs.node, filePath)).toEqual(
-        expected.toSorted(),
-      );
-    },
-  );
+    "src/file.js",
+    "src/file.cjs",
+    "src/file.ts",
+    "src/file.tsx",
+    "scripts/file.js",
+  ])("enables only the rules oxlint cannot check in %s", async (filePath) => {
+    expect(await getEnabledRules(configs.node, filePath)).toEqual(importRules);
+  });
 
   it("parses TypeScript files without the TypeScript program", async () => {
     const config = await calculateConfig(configs.node, "src/file.ts");
@@ -113,16 +105,11 @@ describe("configs.vscodeExtension", () => {
 describe("configs.baseModule", () => {
   const { configs } = pobConfig;
 
-  it.each([
-    ["src/file.js", [...importRules, "no-undef", "unicode-bom"]],
-    ["src/file.cjs", [...importRules, "no-undef", "strict", "unicode-bom"]],
-    ["src/file.ts", [...importRules, "unicode-bom"]],
-    ["scripts/file.js", [...importRules, "no-undef", "unicode-bom"]],
-  ])(
+  it.each(["src/file.js", "src/file.cjs", "src/file.ts", "scripts/file.js"])(
     "enables only the rules oxlint cannot check in %s",
-    async (filePath, expected) => {
+    async (filePath) => {
       expect(await getEnabledRules(configs.baseModule, filePath)).toEqual(
-        expected.toSorted(),
+        importRules,
       );
     },
   );

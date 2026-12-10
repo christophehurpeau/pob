@@ -4,6 +4,7 @@
       "files": ["**/*.js"],
       "rules": {
         "unicorn/prefer-module": "off",
+        "eslint-js/strict": ["error", "safe"],
         "import/extensions": "off",
         "node/no-new-require": "error",
         "node/no-path-concat": "error",

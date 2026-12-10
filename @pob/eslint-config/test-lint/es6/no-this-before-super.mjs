@@ -1,4 +1,4 @@
-/* eslint-disable no-undef */
+/* oxlint-disable no-undef */
 export class A1 extends B {
   // oxlint-disable-next-line no-this-before-super
   constructor() {

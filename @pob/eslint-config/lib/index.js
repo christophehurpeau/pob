@@ -10,9 +10,9 @@ import importConfigs from "./plugins/import.js";
 import typescriptConfigs, { tsExtensions } from "./typescript.js";
 import { apply } from "./utils/apply.js";
 
-// eslint only runs what oxlint cannot: JSON files, import-x rules (resolver
-// settings), no-undef, unicode-bom, strict and n/hashbang. Every other rule is
-// in oxlint/*.json, extended by the project's .oxlintrc.json.
+// eslint only runs what oxlint cannot: JSON files and import-x rules (resolver
+// settings). Every other rule is in oxlint/*.json, extended by the project's
+// .oxlintrc.json.
 
 export { apply } from "./utils/apply.js";
 export { tsExtensions } from "./typescript.js";
@@ -66,11 +66,7 @@ const baseModule = [
     files: commonjsFiles,
     languageOptions: {
       ecmaVersion: "latest",
-      sourceType: "script",
-    },
-    rules: {
-      // https://eslint.org/docs/rules/strict
-      strict: ["error", "safe"],
+      sourceType: "commonjs",
     },
   },
   ...typescriptConfigs,

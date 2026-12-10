@@ -1,4 +1,4 @@
-/* eslint-disable no-undef */
+/* oxlint-disable no-undef */
 export const bar =
   // oxlint-disable-next-line prefer-arrow-callback
   foo(function b(a) {

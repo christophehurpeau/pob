@@ -1,4 +1,4 @@
-/* eslint-disable no-undef */
+/* oxlint-disable no-undef */
 /* oxlint-disable eqeqeq */
 
 // oxlint-disable-next-line use-isnan

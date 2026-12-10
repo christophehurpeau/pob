@@ -203,7 +203,7 @@ Phases 1–3 kept every moved rule in eslint for projects without `.oxlintrc.jso
 
 - JSON: `@eslint/json`, `check-package-dependencies`.
 - `import-x`: `no-unresolved`, `export`, `no-extraneous-dependencies`, `no-useless-path-segments`, `no-import-module-exports`, `no-relative-packages`, `order`, with the resolver settings and the per-file overrides (tests, `scripts/`, dev-only files).
-- Core: `no-undef` (JS files, with the node globals of the `eslint-plugin-n` presets' `languageOptions`), `unicode-bom`, `strict` (CommonJS files). `n/hashbang`.
+- Core: `no-undef` (JS files, with the node globals of the `eslint-plugin-n` presets' `languageOptions`), `unicode-bom`, `strict` (CommonJS files). `n/hashbang`. Moved to oxlint in K1.
 - The TypeScript parser for TS files: `@typescript-eslint/parser` (also loaded by name by `import-x/parsers` to parse TS dependencies).
 
 Dropped: `no-octal`, `no-octal-escape`, `no-dupe-args` (parse errors in ES modules and TS), `unicorn/no-abusive-eslint-disable` (only kept in eslint because of [oxc#27364](https://github.com/oxc-project/oxc/issues/27364); after D1 no `eslint-disable` comment names a moved rule), `import-x/consistent-type-specifier-style` (not effectively enabled, see I1).
@@ -256,6 +256,18 @@ Breaking changes:
 - [x] **G3.** D3. Checked on a copy of `pob-examples/simple-lib` outside the monorepo with `@pob/eslint-config` 67: `eslint.config.js` and `.oxlintrc.json` updated by `writing()`, comments and config by `end()`.
 
 To do: measure eslint run time on one app.
+
+## Phase 6 — last core rules and import-x (oxlint 1.96)
+
+Blockers of J2 checked again with oxlint 1.96.
+
+- [x] **K1. `unicode-bom`, `no-undef`, `strict`, `n/hashbang`:** eslint only runs the `import-x` rules on JS/TS files ([lib/index.test.js](../@pob/eslint-config/lib/index.test.js)), and no longer loads `eslint-plugin-n` (kept as dependency for the `node-js` JS plugin, its globals were only used by `no-undef`).
+  - `unicode-bom` (native, `base.json`): reported at offset 0, before any comment, so no directive can disable it: tested in [lib/oxlint.test.js](../@pob/eslint-config/lib/oxlint.test.js) instead of a fixture (exception in the fixture coverage test).
+  - `no-undef` (native, `base.json`, off for TS files): ignores `/* global */` comments (accepted: the `test-lint` fixtures use `oxlint-disable no-undef` instead). Laxer than eslint: oxlint's node env (every file, see C2) declares `require`, `module`, `exports`, `__dirname` in ES modules, already reported by `unicorn/prefer-module`.
+  - `strict` (`eslint-js/strict`): oxlint parses `.js` files as ES modules even with `"type": "commonjs"`, where `strict` only reports useless directives. The `eslint-js` rule sees every file as CommonJS (`languageOptions.sourceType` and `Program.sourceType` replaced), and is only enabled on CommonJS files: `**/*.{cjs,cts}` in `base.json`, `**/*.js` in `commonjs.json` (extended by the generator for `"type": "commonjs"` packages, like eslint read the cwd's `package.json`). `"safe"` is always the global form, like eslint's `commonjs` source type (before, `baseModule` projects used the function form outside `scripts/`).
+  - `n/hashbang` (`node-js/hashbang`, `node.json`, off in `scripts/` JS files): reports without fix, oxlint still rejects the fix inserting the shebang at offset 0. `report` is a non-configurable property of oxlint's context: the rule gets `Object.create(context, { report })`, not a Proxy.
+  - D1: the map gets the 4 rules (`strict` → `eslint-js/strict`, `n/hashbang` → `node-js/hashbang`), and `n/` joins the removed plugins. D3 still only runs when upgrading from < 68: `eslint-disable` comments of these rules in projects already on 68 are reported by eslint as unused.
+- [ ] **K2. `import-x` as JS plugin:** `import-x/export` gives the same reports as eslint in 1.96 (`parser.parse` works, with `import-x/parsers` set explicitly); native `import/export` still reports "No named exports found" on every `export * from "<package>"`. Resolver settings: settings are serialized to JSON, also from `oxlint.config.mjs` (`createNodeResolver()` loses `resolve`), but a wrapper plugin (`import-js`, `import-x` is reserved) can give the rules a context whose `settings` include the resolvers: verified on this repo, same reports as eslint. Left to design: oxlint `overrides` have no `settings`, while projects set import-x settings per file (`import-x/core-modules` for tests and configs, react-native resolvers): the wrapper would compute them from the file name, with a JSON way for projects to customize them. After K2, eslint only lints JSON files.
 
 ## Not migrated
 

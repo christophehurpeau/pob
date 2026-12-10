@@ -11,6 +11,7 @@ const removedEslintPluginPrefixes = [
   "@pob/",
   "@typescript-eslint/",
   "jsx-a11y/",
+  "n/",
   "react-hooks/",
   "react/",
   "regexp/",

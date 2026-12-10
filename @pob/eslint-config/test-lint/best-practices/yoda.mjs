@@ -1,4 +1,4 @@
-/* eslint-disable-next-line no-undef */ // oxlint-disable-next-line yoda
+// oxlint-disable-next-line no-undef, yoda
 if ("red" === color) {
   // ...
 }

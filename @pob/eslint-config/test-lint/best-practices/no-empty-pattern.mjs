@@ -2,5 +2,5 @@
 let {
   // oxlint-disable-next-line no-empty-pattern
   a: {},
-  // eslint-disable-next-line no-undef
+  // oxlint-disable-next-line no-undef
 } = foo;

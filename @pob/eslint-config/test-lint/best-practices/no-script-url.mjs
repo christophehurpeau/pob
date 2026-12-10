@@ -1,2 +1,2 @@
-/* eslint-disable-next-line no-undef */ // oxlint-disable-next-line no-script-url
+// oxlint-disable-next-line no-undef, no-script-url
 window.location.href = "javascript:void(0)";

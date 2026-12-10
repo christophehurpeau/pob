@@ -1,6 +1,6 @@
 "use strict";
 
-// eslint-disable-next-line no-undef
+// oxlint-disable-next-line no-undef
 define(["a", "b"], (a, b) => {
   /* ... */
 });

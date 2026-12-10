@@ -1,5 +1,5 @@
 /* prettier-ignore */
-/* eslint-disable no-undef */
+/* oxlint-disable no-undef */
 
 // oxlint-disable-next-line no-unsafe-negation
 if (!key in object) {

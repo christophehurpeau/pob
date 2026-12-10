@@ -86,6 +86,19 @@ describe("oxlint-directives", () => {
         "// eslint-disable-next-line react/display-name, no-console\nconsole.log();\n",
       ),
     ).toBe("// oxlint-disable-next-line no-console\nconsole.log();\n");
+    expect(run("// eslint-disable-next-line n/no-sync\nf();\n")).toBe("f();\n");
+  });
+
+  // no-undef, unicode-bom, strict and n/hashbang moved after the major
+  it("rewrites the rules moved from the last eslint core rules", () => {
+    expect(
+      run("// eslint-disable-next-line no-undef, strict\nexports.a = b;\n"),
+    ).toBe(
+      "// oxlint-disable-next-line no-undef, eslint-js/strict\nexports.a = b;\n",
+    );
+    expect(run("f(); // eslint-disable-line n/hashbang\n")).toBe(
+      "f(); // oxlint-disable-line node-js/hashbang\n",
+    );
   });
 
   it("keeps other eslint directives", () => {

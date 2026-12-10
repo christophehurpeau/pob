@@ -98,6 +98,14 @@ describe("oxlint/base.json", () => {
       labels: [{ span: { line: 1 } }],
     });
   });
+
+  // reported at offset 0, before any comment: no test-lint fixture can have a
+  // directive for it
+  it("reports a BOM", async () => {
+    expect(
+      summarize(await lint(project.cwd, "\uFEFFexport const a = 1;\n")),
+    ).toEqual([{ line: 1, rule: "eslint(unicode-bom)" }]);
+  });
 });
 
 describe("oxlint/module.json", () => {
@@ -113,7 +121,9 @@ describe("oxlint/module.json", () => {
   // like the eslint configs, which apply commonjs rules to .cjs files
   it("allows CommonJS in .cjs files", async () => {
     await rm(path.join(project.cwd, "file.js"));
-    expect(await lint(project.cwd, commonjs, "file.cjs")).toEqual([]);
+    expect(
+      await lint(project.cwd, `"use strict";\n\n${commonjs}`, "file.cjs"),
+    ).toEqual([]);
   });
 });
 
@@ -180,6 +190,14 @@ describe("oxlint/commonjs.json", () => {
         ),
       ),
     ).toEqual([{ line: 3, rule: "node(no-path-concat)" }]);
+  });
+
+  // oxlint parses .js files as ES modules, eslint-js/strict sees them as
+  // CommonJS
+  it("requires the global use strict directive in .js files", async () => {
+    expect(
+      summarize(await lint(project.cwd, "module.exports = 1;\n", "file.js")),
+    ).toEqual([{ line: 1, rule: "eslint-js(strict)" }]);
   });
 });
 

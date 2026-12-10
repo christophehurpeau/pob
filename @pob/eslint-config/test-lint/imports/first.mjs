@@ -1,6 +1,6 @@
 import "./foo.mjs";
 
-// eslint-disable-next-line no-undef
+// oxlint-disable-next-line no-undef
 initWith();
 
 // oxlint-disable-next-line import/first

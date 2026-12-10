@@ -1,2 +1,2 @@
-/* eslint-disable-next-line no-undef */ // oxlint-disable-next-line no-alert
+// oxlint-disable-next-line no-undef, no-alert
 alert("here!");

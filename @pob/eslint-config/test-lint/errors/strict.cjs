@@ -1,2 +1,2 @@
-// eslint-disable-next-line strict
+// oxlint-disable-next-line eslint-js/strict
 exports.value = "value";

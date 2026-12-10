@@ -1,4 +1,4 @@
-/* eslint-disable no-undef */
+/* oxlint-disable no-undef */
 
 switch (foo) {
   // oxlint-disable-next-line default-case-last

@@ -7,6 +7,7 @@
   "rules": {
     "@pob/forbid-non-native-node-imports": "error",
     "node/no-exports-assign": "error",
+    "node-js/hashbang": "error",
     "node-js/no-deprecated-api": "error",
     "node-js/no-unpublished-bin": "error",
     "node-js/no-unsupported-features/es-builtins": "error",
@@ -51,6 +52,12 @@
       "files": ["**/scripts/**/*.cjs"],
       "rules": {
         "import/extensions": "off"
+      }
+    },
+    {
+      "files": ["**/scripts/**/*.{js,cjs,mjs}"],
+      "rules": {
+        "node-js/hashbang": "off"
       }
     }
   ]

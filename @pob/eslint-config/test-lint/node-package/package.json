@@ -1,7 +1,10 @@
 {
   "name": "test-lint-node-package",
   "version": "1.0.0",
-  "bin": "./bin.js",
+  "bin": {
+    "test-lint-no-shebang": "./no-shebang.js",
+    "test-lint-node-package": "./bin.js"
+  },
   "files": [
     "lib"
   ],
