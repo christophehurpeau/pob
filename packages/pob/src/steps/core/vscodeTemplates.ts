@@ -141,6 +141,13 @@ export const renderSettingsJson = (options: SettingsTemplateOptions): string =>
   // format config
   "eslint.format.enable": false,
   "editor.defaultFormatter": "oxc.oxc-vscode",
+
+  // inline completions send the file to a model: never on env files, which
+  // hold secrets
+  "github.copilot.enable": { "dotenv": false },
+  "[dotenv]": {
+    "editor.inlineSuggest.enabled": false
+  },
 `,
     options.tailwind &&
       `
