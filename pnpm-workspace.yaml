@@ -14,9 +14,6 @@ minimumReleaseAgeExclude:
   - nightingale-logger
   - nightingale-levels
   - nightingale-types
-  - js-yaml@5.4.1
-  - vitest@4.1.11
-  - yeoman-generator@10.0.1
 nodeLinker: hoisted
 packages:
   - packages/*
