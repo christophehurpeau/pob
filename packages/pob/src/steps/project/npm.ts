@@ -74,6 +74,13 @@ const computeFiles = (ctx: PackageContext, options: NpmOptions): string[] => {
 };
 
 /**
+ * The registries show them on the page of the extension. Besides "files",
+ * vsce only packages package.json and the readme, and refuses a pattern
+ * matching no file.
+ */
+const vscodeExtensionRegistryFiles = ["CHANGELOG.md", "LICENSE"];
+
+/**
  * vsce packages the "files" of the extension, completed by hand (icon,
  * themes...). An allowlist rather than .vscodeignore, which would have to
  * exclude every file pob generates.
@@ -82,7 +89,15 @@ const writeVscodeExtensionFiles = (ctx: PackageContext): void => {
   const { pkg, output } = ctx;
   output.removed(".npmignore");
   output.removed(".vscodeignore");
-  if (!pkg.get("files")) pkg.set("files", [vscodeExtensionBuildDirectory]);
+  const files = pkg.get<string[]>("files") ?? [vscodeExtensionBuildDirectory];
+  pkg.set("files", [
+    ...new Set([
+      ...files,
+      ...vscodeExtensionRegistryFiles.filter((file) =>
+        ctx.initial.exists(file),
+      ),
+    ]),
+  ]);
 };
 
 /** pob:core:npm: published files of libs and apps */

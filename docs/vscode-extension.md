@@ -21,7 +21,7 @@
 
   `package.json` has `"type": "module"` like every app: a CommonJS bundle needs the `.cjs` extension, and `main` points to it.
 
-- `files` in `package.json`: what the extension ships besides `package.json`, the readme, the changelog and the license (`dist`, the icon, themes...). pob sets `["dist"]` when it is missing and removes `.vscodeignore`: a denylist would have to exclude every file pob generates, and vsce refuses both together. Check with `vsce ls --no-dependencies`.
+- `files` in `package.json`: what the extension ships besides `package.json` and the readme (`dist`, the icon, themes...). vsce refuses a pattern matching no file. pob sets `["dist"]` when it is missing, adds `CHANGELOG.md` and `LICENSE` once they exist, and removes `.vscodeignore`: a denylist would have to exclude every file pob generates, and vsce refuses both together. Check with `vsce ls --no-dependencies`.
 - `@types/vscode`, at the version of `engines.vscode`.
 
 ## What pob generates

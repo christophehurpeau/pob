@@ -121,6 +121,23 @@ describe("vscode-extension app", () => {
     expect(parse(plannedContent(plan, "package.json")).files).toEqual(["dist"]);
   });
 
+  test("files: the changelog and the license once they exist", async () => {
+    const plan = await runTestSteps(
+      createTestContext({
+        files: extensionFiles({
+          pkg: { files: ["themes", "LICENSE"] },
+          files: { "CHANGELOG.md": "", LICENSE: "" },
+        }),
+      }),
+      [npmStep],
+    );
+    expect(parse(plannedContent(plan, "package.json")).files).toEqual([
+      "themes",
+      "LICENSE",
+      "CHANGELOG.md",
+    ]);
+  });
+
   test("ignores the build outputs, the test host and the packages", async () => {
     const plan = await runTestSteps(
       createTestContext({ files: extensionFiles() }),
