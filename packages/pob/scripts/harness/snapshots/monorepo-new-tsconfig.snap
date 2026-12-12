@@ -237,14 +237,14 @@ export default createLintStagedConfig();
     "watch": "pnpm run clean:build && rollup --config rollup.config.mjs --watch"
   },
   "devDependencies": {
-    "@pob/eslint-config": "68.8.0",
-    "@pob/rollup-esbuild": "12.1.0",
-    "@pob/root": "29.1.0",
-    "@typescript/native": "npm:typescript@7.0.2",
-    "eslint": "10.16.0",
-    "tsrs": "7.1.0-rc.2",
-    "typedoc": "0.28.20",
-    "typescript": "npm:@typescript/typescript6@6.0.2"
+    "@pob/eslint-config": "<pob-dependencies>",
+    "@pob/rollup-esbuild": "<pob-dependencies>",
+    "@pob/root": "<pob-dependencies>",
+    "@typescript/native": "<pob-dependencies>",
+    "eslint": "<pob-dependencies>",
+    "tsrs": "<pob-dependencies>",
+    "typedoc": "<pob-dependencies>",
+    "typescript": "<pob-dependencies>"
   },
   "commitlint": {
     "extends": [
@@ -330,10 +330,10 @@ insert_final_newline = true
     "tsc:go": "tsc"
   },
   "devDependencies": {
-    "@pob/rollup-esbuild": "12.1.0",
-    "@typescript/native": "npm:typescript@7.0.2",
-    "tsrs": "7.1.0-rc.2",
-    "typescript": "npm:@typescript/typescript6@6.0.2"
+    "@pob/rollup-esbuild": "<pob-dependencies>",
+    "@typescript/native": "<pob-dependencies>",
+    "tsrs": "<pob-dependencies>",
+    "typescript": "<pob-dependencies>"
   },
   "engines": {
     "node": "^24.22.1 || >=26.13.0"
@@ -491,10 +491,10 @@ insert_final_newline = true
     "monorepo-new-tsconfig-a": "workspace:*"
   },
   "devDependencies": {
-    "@pob/rollup-esbuild": "12.1.0",
-    "@typescript/native": "npm:typescript@7.0.2",
-    "tsrs": "7.1.0-rc.2",
-    "typescript": "npm:@typescript/typescript6@6.0.2"
+    "@pob/rollup-esbuild": "<pob-dependencies>",
+    "@typescript/native": "<pob-dependencies>",
+    "tsrs": "<pob-dependencies>",
+    "typescript": "<pob-dependencies>"
   },
   "engines": {
     "node": "^24.22.1 || >=26.13.0"

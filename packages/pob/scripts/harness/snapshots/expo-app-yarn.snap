@@ -377,13 +377,13 @@ export default createLintStagedConfig();
     "react-native": "0.83.0"
   },
   "devDependencies": {
-    "@pob/eslint-config": "68.8.0",
-    "@pob/eslint-config-typescript-react": "69.1.0",
-    "@pob/root": "29.1.0",
-    "@typescript/native": "npm:typescript@7.0.2",
-    "eslint": "10.16.0",
-    "tsrs": "7.1.0-rc.2",
-    "typescript": "npm:@typescript/typescript6@6.0.2"
+    "@pob/eslint-config": "<pob-dependencies>",
+    "@pob/eslint-config-typescript-react": "<pob-dependencies>",
+    "@pob/root": "<pob-dependencies>",
+    "@typescript/native": "<pob-dependencies>",
+    "eslint": "<pob-dependencies>",
+    "tsrs": "<pob-dependencies>",
+    "typescript": "<pob-dependencies>"
   },
   "commitlint": {
     "extends": [

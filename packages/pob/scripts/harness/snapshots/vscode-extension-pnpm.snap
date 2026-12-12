@@ -505,14 +505,14 @@ export default createLintStagedConfig();
     "vscode:prepublish": "pnpm run build"
   },
   "devDependencies": {
-    "@pob/eslint-config": "68.8.0",
-    "@pob/root": "29.1.0",
-    "@typescript/native": "npm:typescript@7.0.2",
-    "@vscode/vsce": "4.1.1",
-    "eslint": "10.16.0",
-    "ovsx": "1.4.0",
-    "tsrs": "7.1.0-rc.2",
-    "typescript": "npm:@typescript/typescript6@6.0.2"
+    "@pob/eslint-config": "<pob-dependencies>",
+    "@pob/root": "<pob-dependencies>",
+    "@typescript/native": "<pob-dependencies>",
+    "@vscode/vsce": "<pob-dependencies>",
+    "eslint": "<pob-dependencies>",
+    "ovsx": "<pob-dependencies>",
+    "tsrs": "<pob-dependencies>",
+    "typescript": "<pob-dependencies>"
   },
   "commitlint": {
     "extends": [

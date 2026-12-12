@@ -410,9 +410,9 @@ jobs:
   "devDependencies": {
     "@types/node": "24.19.1",
     "@types/react": "19.3.0",
-    "@typescript/native": "npm:typescript@7.0.2",
+    "@typescript/native": "<pob-dependencies>",
     "react": "19.3.1",
-    "tsrs": "7.1.0-rc.2",
+    "tsrs": "<pob-dependencies>",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "peerDependencies": {
@@ -532,13 +532,13 @@ jobs:
   },
   "devDependencies": {
     "@types/node": "24.19.1",
-    "@typescript/native": "npm:typescript@7.0.2",
+    "@typescript/native": "<pob-dependencies>",
     "eslint": "10.14.0",
     "eslint-plugin-import-x": "4.18.1",
     "eslint-plugin-n": "18.5.0",
     "eslint-plugin-regexp": "3.3.3",
     "eslint-plugin-unicorn": "79.0.0",
-    "tsrs": "7.1.0-rc.2",
+    "tsrs": "<pob-dependencies>",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "peerDependencies": {
@@ -631,9 +631,9 @@ jobs:
   "devDependencies": {
     "@types/node": "24.19.1",
     "@typescript-eslint/rule-tester": "8.72.2",
-    "@typescript/native": "npm:typescript@7.0.2",
+    "@typescript/native": "<pob-dependencies>",
     "eslint": "10.14.0",
-    "tsrs": "7.1.0-rc.2",
+    "tsrs": "<pob-dependencies>",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "typescript-eslint": "8.72.2"
   },
@@ -1257,7 +1257,7 @@ jobs:
     "@types/node": "24.19.1",
     "@types/semver": "7.8.0",
     "@typescript/native": "npm:typescript@7.0.2",
-    "tsrs": "7.1.0-rc.2",
+    "tsrs": "<pob-dependencies>",
     "type-fest": "5.10.0",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
@@ -1368,14 +1368,14 @@ jobs:
     "@pob/version": "workspace:*",
     "@types/node": "24.19.1",
     "@typescript/native": "npm:typescript@7.0.2",
-    "@vitest/coverage-v8": "5.1.2",
-    "eslint": "10.16.0",
+    "@vitest/coverage-v8": "<pob-dependencies>",
+    "eslint": "<pob-dependencies>",
     "oxfmt": "0.78.0",
     "react": "19.3.1",
-    "tsrs": "7.1.0-rc.2",
+    "tsrs": "<pob-dependencies>",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "vite": "8.4.2",
-    "vitest": "5.1.2"
+    "vite": "<pob-dependencies>",
+    "vitest": "<pob-dependencies>"
   },
   "commitlint": {
     "extends": [
@@ -1509,7 +1509,7 @@ jobs:
     "rollup": "4.68.2",
     "semver": "7.8.6",
     "tslib": "2.9.1",
-    "tsrs": "7.1.0-rc.2",
+    "tsrs": "<pob-dependencies>",
     "typedoc": "0.28.20",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "vite": "8.3.8",
@@ -1606,7 +1606,7 @@ jobs:
     "@types/node": "24.19.1",
     "@typescript/native": "npm:typescript@7.0.2",
     "@yeoman/types": "1.13.1",
-    "tsrs": "7.1.0-rc.2"
+    "tsrs": "<pob-dependencies>"
   },
   "engines": {
     "node": "^24.22.1 || >=26.13.0"
@@ -1908,7 +1908,7 @@ trustPolicyExcludePrune: true
     "@pob/rollup-esbuild": "workspace:*",
     "@types/node": "24.19.1",
     "@typescript/native": "npm:typescript@7.0.2",
-    "tsrs": "7.1.0-rc.2",
+    "tsrs": "<pob-dependencies>",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "browserslist": {
@@ -1996,12 +1996,12 @@ trustPolicyExcludePrune: true
     "watch": "yarn clean:build && rollup --config rollup.config.mjs --watch"
   },
   "dependencies": {
-    "tslib": "^2.9.1"
+    "tslib": "^<pob-dependencies>"
   },
   "devDependencies": {
     "@types/node": "24.19.1",
     "@typescript/native": "npm:typescript@7.0.2",
-    "tsrs": "7.1.0-rc.2",
+    "tsrs": "<pob-dependencies>",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "engines": {
@@ -2060,9 +2060,9 @@ trustPolicyExcludePrune: true
   },
   "devDependencies": {
     "@typescript/native": "npm:typescript@7.0.2",
-    "tsrs": "7.1.0-rc.2",
+    "tsrs": "<pob-dependencies>",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "vite": "8.4.2"
+    "vite": "<pob-dependencies>"
   },
   "engines": {
     "node": "^22.23.4 || ^24.22.1 || >=26.13.0"

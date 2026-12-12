@@ -10,8 +10,8 @@
  * second run with --check plans nothing. --converge runs the pipeline engine
  * with --check on the output of a snapshot instead: nothing may change.
  * --update rewrites the snapshots with the output of the pipeline engine,
- * for deliberate changes only (also when the versions of pob-dependencies
- * changed). Snapshots of the old engine still parse (secondRun, config in
+ * for deliberate changes only: the versions of pob-dependencies are a
+ * placeholder in the snapshots (versionPlaceholders.ts). Snapshots of the old engine still parse (secondRun, config in
  * .yo-rc.json), and known-differences.ts lists the accepted differences with
  * them.
  */
@@ -20,6 +20,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { createDependencyVersions } from "../../src/engine/versions.ts";
 import {
   applyResult,
   comparePobJson,
@@ -35,6 +36,15 @@ import {
   parseSnapshot,
   serializeSnapshot,
 } from "./snapshot.ts";
+import { replaceVersions, restoreVersions } from "./versionPlaceholders.ts";
+
+const dependencyVersions = createDependencyVersions();
+
+const readSnapshot = (snapshotPath: string): HarnessResult =>
+  restoreVersions(
+    parseSnapshot(fs.readFileSync(snapshotPath, "utf8")),
+    dependencyVersions,
+  );
 
 const harnessDirectory = import.meta.dirname;
 const pobDirectory = path.resolve(harnessDirectory, "../..");
@@ -294,7 +304,7 @@ const runConverge = (
   steps: string | undefined,
 ): string[] | undefined => {
   const snapshotPath = path.join(snapshotsDirectory, `${fixture.name}.snap`);
-  const snapshot = parseSnapshot(fs.readFileSync(snapshotPath, "utf8"));
+  const snapshot = readSnapshot(snapshotPath);
   if (snapshot.exitCode !== 0) return undefined;
   applySnapshot(directory, snapshot);
   const result = spawnSync(
@@ -497,7 +507,9 @@ const main = async (): Promise<void> => {
     }
     const initialTree = readTree(directory);
     const result = runEngine(fixture, directory);
-    const serialized = serializeSnapshot(result);
+    const serialized = serializeSnapshot(
+      replaceVersions(result, dependencyVersions, initialTree),
+    );
     const snapshotPath = path.join(snapshotsDirectory, `${fixture.name}.snap`);
 
     if (values.update) {
@@ -518,7 +530,7 @@ const main = async (): Promise<void> => {
       console.log(`${fixture.name}: missing snapshot`);
       continue;
     }
-    const snapshot = parseSnapshot(fs.readFileSync(snapshotPath, "utf8"));
+    const snapshot = readSnapshot(snapshotPath);
     const differences = [
       ...(await compareNext(fixture, snapshot, result, initialTree)),
       ...checkSecondRun(fixture, directory, result),
