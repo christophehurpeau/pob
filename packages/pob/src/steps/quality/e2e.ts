@@ -15,6 +15,15 @@ const getE2eCommand = (ctx: PackageContext, initialPkg: JsonObject): string =>
     : `playwright test -c ${playwrightConfigPath}`;
 
 /**
+ * The playwright library without the e2e runner pob installs with it: the
+ * project uses it for something else (a screenshots script).
+ */
+const usesPlaywrightOutsideE2e = (pkg: JsonObject): boolean => {
+  const devDependencies = (pkg.devDependencies ?? {}) as JsonObject;
+  return !!devDependencies.playwright && !devDependencies["@playwright/test"];
+};
+
+/**
  * Playwright e2e tests. The .gitignore entries are written by the gitignore
  * step, gated on the same e2e flag.
  */
@@ -31,10 +40,11 @@ export const e2eStep = defineStep<PackageContext>({
     const { pkg } = ctx;
     const initialPkg = ctx.initial.readJson<JsonObject>("package.json") ?? {};
     pkg.addOrRemoveDevDependencies(enable, ["@playwright/test"]);
-    pkg.addOrRemoveDevDependencies(
-      enable || hasVitestBrowserPlaywright(initialPkg),
-      ["playwright"],
-    );
+    if (enable || hasVitestBrowserPlaywright(initialPkg)) {
+      pkg.addDevDependencies(["playwright"]);
+    } else if (!usesPlaywrightOutsideE2e(initialPkg)) {
+      pkg.removeDevDependencies(["playwright"]);
+    }
     const currentPrepare = pkg.get<string>(["scripts", e2ePrepareScript]);
     pkg.addOrRemoveScripts(enable, {
       // keeps the browsers added by hand, like webkit for iPhone projects
