@@ -465,3 +465,27 @@ export const renderDocumentationWorkflow = (
     "          publish_dir: ./generated-docs",
   ]);
 };
+
+/**
+ * Fails a pull request that adds a known vulnerability in any scope: update
+ * PRs of dev dependencies can be merged without a human review. Skipped on
+ * private repositories, where the dependency review needs GitHub Advanced
+ * Security.
+ */
+export const renderDependencyReviewWorkflow = (): string =>
+  lines([
+    ...header,
+    "name: Dependency review",
+    "permissions:",
+    "  contents: read",
+    "on: [pull_request]",
+    "",
+    "jobs:",
+    "  dependency-review:",
+    "    if: ${{ !github.event.repository.private }}",
+    "    runs-on: ubuntu-latest",
+    "    steps:",
+    "      - uses: actions/dependency-review-action@v5",
+    "        with:",
+    "          fail-on-scopes: runtime, development, unknown",
+  ]);

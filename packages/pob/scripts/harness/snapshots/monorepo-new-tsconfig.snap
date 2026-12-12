@@ -235,7 +235,7 @@ export default createLintStagedConfig();
     "@pob/root": "29.0.0",
     "@typescript/native": "npm:typescript@7.0.2",
     "eslint": "10.16.0",
-    "tsrs": "7.1.0-rc.1",
+    "tsrs": "7.1.0-rc.2",
     "typedoc": "0.28.20",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
@@ -325,7 +325,7 @@ insert_final_newline = true
   "devDependencies": {
     "@pob/rollup-esbuild": "12.0.0",
     "@typescript/native": "npm:typescript@7.0.2",
-    "tsrs": "7.1.0-rc.1",
+    "tsrs": "7.1.0-rc.2",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "engines": {
@@ -486,7 +486,7 @@ insert_final_newline = true
   "devDependencies": {
     "@pob/rollup-esbuild": "12.0.0",
     "@typescript/native": "npm:typescript@7.0.2",
-    "tsrs": "7.1.0-rc.1",
+    "tsrs": "7.1.0-rc.2",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "engines": {
@@ -698,6 +698,8 @@ nodeLinker: hoisted
 packages:
   - packages/*
 savePrefix: ^
+trustPolicy: no-downgrade
+trustPolicyExcludePrune: true
 >>>>> pob-harness created: pob.json
 {
   "$schema": "./node_modules/@pob/root/pob.schema.json",

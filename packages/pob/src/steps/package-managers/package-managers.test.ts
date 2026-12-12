@@ -350,7 +350,7 @@ describe("pnpm", () => {
       files: {
         ...pnpmFiles,
         "pnpm-workspace.yaml":
-          "allowBuilds:\n  esbuild: false\n  sharp: set this to true or false\nminimumReleaseAgeExclude:\n  - foo@1.0.0\ncatalog:\n  react: 19.0.0\n",
+          "allowBuilds:\n  esbuild: false\n  sharp: set this to true or false\nminimumReleaseAgeExclude:\n  - foo@1.0.0\ntrustPolicyExclude:\n  - bar@1.0.0\ncatalog:\n  react: 19.0.0\n",
         "pnpm-lock.yaml":
           "---\nimporters:\n  .:\n    packageManagerDependencies:\n      pnpm: 12.0.0\n---\nlockfileVersion: '9.0'\n",
       },
@@ -376,6 +376,10 @@ minimumReleaseAgeExclude:
   - foo@1.0.0
 nodeLinker: hoisted
 savePrefix: ^
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  - bar@1.0.0
+trustPolicyExcludePrune: true
 `);
     expect(plannedContent(plan, "pnpm-lock.yaml")).toBe(
       "lockfileVersion: '9.0'\n",

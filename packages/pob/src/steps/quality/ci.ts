@@ -7,6 +7,7 @@ import {
   packageManagerRun,
 } from "../../utils/packageManager.ts";
 import {
+  renderDependencyReviewWorkflow,
   renderDocumentationWorkflow,
   renderPushWorkflow,
   renderPushWorkflowSplit,
@@ -20,6 +21,12 @@ import { getCiOptions } from "./settings.ts";
 
 const pushWorkflowPath = ".github/workflows/push.yml";
 const documentationWorkflowPath = ".github/workflows/gh-pages.yml";
+const dependencyReviewWorkflowPath = ".github/workflows/dependency-review.yml";
+const dependencyReviewCheck = "dependency-review";
+
+// the dependency graph reads npm, pnpm and yarn lockfiles, not bun.lock
+const hasDependencyReview = (options: CiOptions): boolean =>
+  options.enable && options.packageManager !== "bun";
 
 const writePushWorkflow = (
   ctx: PackageContext,
@@ -71,7 +78,8 @@ const writePushWorkflow = (
 
 /**
  * Github actions workflows of a root. Publishes the status checks the push
- * workflow reports in `ci.contexts`, required by the branch protection.
+ * and dependency review workflows report in `ci.contexts`, required by the
+ * branch protection.
  */
 export const ciStep = defineStep<PackageContext>({
   name: "ci",
@@ -80,15 +88,33 @@ export const ciStep = defineStep<PackageContext>({
     "ci.contexts",
     `files:${pushWorkflowPath}`,
     `files:${documentationWorkflowPath}`,
+    `files:${dependencyReviewWorkflowPath}`,
   ],
   run: (ctx) => {
     const options = getCiOptions(ctx);
-    const contexts =
+    const pushContexts =
       options.enable && !options.disablePushWorkflow
         ? writePushWorkflow(ctx, options, !!ctx.pkg.get("scripts.checks"))
         : [];
-    if (contexts.length === 0) ctx.output.removed(pushWorkflowPath);
-    ctx.model("ci").set("contexts", contexts);
+    if (pushContexts.length === 0) ctx.output.removed(pushWorkflowPath);
+
+    const dependencyReview = hasDependencyReview(options);
+    if (dependencyReview) {
+      ctx.output.owned(
+        dependencyReviewWorkflowPath,
+        renderDependencyReviewWorkflow(),
+        { format: "oxfmt" },
+      );
+    } else {
+      ctx.output.removed(dependencyReviewWorkflowPath);
+    }
+
+    ctx
+      .model("ci")
+      .set("contexts", [
+        ...pushContexts,
+        ...(dependencyReview ? [dependencyReviewCheck] : []),
+      ]);
 
     if (options.enable && !options.isApp && options.documentation) {
       ctx.output.owned(
