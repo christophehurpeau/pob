@@ -86,6 +86,7 @@
   "import-x/no-rename-default": "unset",
   "import-x/no-restricted-paths": "unset",
   "import-x/no-self-import": "unset",
+  "import-x/no-self-package-import": "unset",
   "import-x/no-unassigned-import": "unset",
   "import-x/no-unresolved": "enabled",
   "import-x/no-unused-modules": "unset",
