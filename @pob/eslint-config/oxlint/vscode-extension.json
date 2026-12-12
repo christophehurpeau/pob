@@ -1,0 +1,5 @@
+{
+  "rules": {
+    "unicorn/require-post-message-target-origin": "off"
+  }
+}

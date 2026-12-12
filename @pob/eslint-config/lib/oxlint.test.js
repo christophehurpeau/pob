@@ -283,6 +283,25 @@ describe.each([
   });
 });
 
+// the messaging api of a webview takes a message only, not a target origin
+describe.each([
+  { fileNames: [], expected: ["unicorn(require-post-message-target-origin)"] },
+  { fileNames: ["vscode-extension.json"], expected: [] },
+])("oxlint/$fileNames for a VS Code extension", ({ fileNames, expected }) => {
+  const project = useProject({}, [
+    baseConfigPath,
+    ...fileNames.map((fileName) => path.join(oxlintConfigsDir, fileName)),
+  ]);
+
+  it("lints a message posted to a webview", async () => {
+    const diagnostics = await lint(
+      project.cwd,
+      "export const notify = (webview) => webview.postMessage({});\n",
+    );
+    expect(diagnostics.map(({ code }) => code)).toEqual(expected);
+  });
+});
+
 // React projects extend them after node.json: their import/extensions options
 // win, and their plugins do not replace the import plugin of base.json
 describe.each([

@@ -108,6 +108,15 @@ describe("configs.vscodeExtension", () => {
     const config = await calculateConfig(vscodeExtensionConfigs, filePath);
     expect(config.settings?.["import-x/core-modules"]).toEqual(expected);
   });
+
+  it.each(["out/integration/extension.cjs", ".vscode-test/extension.js"])(
+    "ignores %s",
+    async (filePath) => {
+      await expect(
+        calculateConfig(vscodeExtensionConfigs, filePath),
+      ).rejects.toThrow("No config applies");
+    },
+  );
 });
 
 describe("configs.baseModule", () => {

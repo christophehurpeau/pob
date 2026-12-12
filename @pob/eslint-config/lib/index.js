@@ -97,6 +97,11 @@ const toolsProjectConfigs = [toolsProjectConfig];
 /** @type {import("eslint").Linter.Config[]} */
 const vscodeExtensionConfigs = [
   {
+    // bundled integration tests, and the VS Code vscode-test downloads
+    name: "@pob/eslint-config/vscode-extension/ignores",
+    ignores: ["out/", ".vscode-test/"],
+  },
+  {
     name: "@pob/eslint-config/vscode-extension",
     settings: {
       "import-x/core-modules": ["vscode"],
