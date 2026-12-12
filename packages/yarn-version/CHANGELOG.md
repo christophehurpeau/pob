@@ -3,6 +3,11 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [15.1.0](https://github.com/christophehurpeau/pob/compare/yarn-version%4015.0.0...yarn-version%4015.1.0) (2026-12-12)
+
+Version bump for dependency: @pob/version
+
+
 ## [15.0.0](https://github.com/christophehurpeau/pob/compare/yarn-version%4014.7.0...yarn-version%4015.0.0) (2026-12-06)
 
 Version bump for dependency: @pob/version

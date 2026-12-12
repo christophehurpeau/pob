@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [68.8.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-config%4068.7.0...%40pob%2Feslint-config%4068.8.0) (2026-12-12)
+
+### Features
+
+* **deps:** update dependency eslint-plugin-import-x to v4.19.0 ([#2972](https://github.com/christophehurpeau/pob/issues/2972))
+* **deps:** update dependency eslint-plugin-unicorn to v80 ([#2943](https://github.com/christophehurpeau/pob/issues/2943))
+* **deps:** update typescript-eslint monorepo to v8.75.0 ([#2981](https://github.com/christophehurpeau/pob/issues/2981))
+
+### Bug Fixes
+
+* **deps:** update dependency @eslint/json to ^2.1.2 ([#2973](https://github.com/christophehurpeau/pob/issues/2973))
+
+Version bump for dependency: @pob/eslint-plugin
+
+
 ## [68.7.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-config%4068.6.0...%40pob%2Feslint-config%4068.7.0) (2026-12-05)
 
 ### Features
