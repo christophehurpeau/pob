@@ -277,4 +277,40 @@ describe("e2e", () => {
       playwright: "10.0.0",
     });
   });
+
+  test("disabled: removes playwright with the e2e runner", async () => {
+    const plan = await runTestSteps(
+      createTestContext({
+        files: libFiles(
+          { e2e: false },
+          {
+            name: "lib",
+            devDependencies: {
+              "@playwright/test": "1.0.0",
+              playwright: "1.0.0",
+            },
+          },
+        ),
+      }),
+      [e2eStep],
+    );
+    expect(
+      parse(plannedContent(plan, "package.json")).devDependencies,
+    ).toBeUndefined();
+  });
+
+  test("disabled: keeps playwright used without the e2e runner", async () => {
+    const plan = await runTestSteps(
+      createTestContext({
+        files: libFiles(
+          { e2e: false },
+          { name: "lib", devDependencies: { playwright: "^1.0.0" } },
+        ),
+      }),
+      [e2eStep],
+    );
+    expect(parse(plannedContent(plan, "package.json")).devDependencies).toEqual(
+      { playwright: "^1.0.0" },
+    );
+  });
 });
