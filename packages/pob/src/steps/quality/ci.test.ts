@@ -86,7 +86,38 @@ describe("ci", () => {
       "reviewflow",
       `build (${maintenanceLTS}.x)`,
       `build (${latestLTS}.x)`,
+      "dependency-review",
     ]);
+  });
+
+  test("dependency review: every scope, skipped on private repositories", async () => {
+    const { plan } = await runCi(libFiles({ testing: false }));
+    const workflow = plannedContent(
+      plan,
+      ".github/workflows/dependency-review.yml",
+    );
+    expect(workflow).toContain("on: [pull_request]");
+    expect(workflow).toContain(
+      // oxlint-disable-next-line eslint/no-template-curly-in-string -- github actions expression
+      "if: ${{ !github.event.repository.private }}",
+    );
+    expect(workflow).toContain("uses: actions/dependency-review-action@v5");
+    expect(workflow).toContain("fail-on-scopes: runtime, development, unknown");
+  });
+
+  test("bun: no dependency review, the dependency graph does not read bun.lock", async () => {
+    const { workflows, contexts } = await runCi({
+      "package.json": JSON.stringify({ name: "lib" }),
+      ".yo-rc.json": yoRc({
+        project: { type: "lib", packageManager: "bun", ci: true },
+        lib: { testing: false },
+      }),
+      ".github/workflows/dependency-review.yml": "old",
+    });
+    expect(workflows).toContain(
+      "delete .github/workflows/dependency-review.yml",
+    );
+    expect(contexts).not.toContain("dependency-review");
   });
 
   test("ci disabled: removes the workflows, publishes no context", async () => {
@@ -98,10 +129,12 @@ describe("ci", () => {
       }),
       ".github/workflows/push.yml": "old",
       ".github/workflows/gh-pages.yml": "old",
+      ".github/workflows/dependency-review.yml": "old",
     };
     const { workflows, contexts } = await runCi(files);
     expect(workflows).toEqual([
       "delete .github/workflows/push.yml",
+      "delete .github/workflows/dependency-review.yml",
       "delete .github/workflows/gh-pages.yml",
     ]);
     expect(contexts).toEqual([]);
@@ -160,15 +193,16 @@ describe("ci", () => {
     );
     expect(push).toContain("hashFiles('packages/p0/mongodb.json')");
     expect(push).toContain("yarn install --immutable\n");
-    expect(publishedContexts).toEqual(
-      getPushWorkflowRequiredChecks({
+    expect(publishedContexts).toEqual([
+      ...getPushWorkflowRequiredChecks({
         splitJobs: true,
         checks: false,
         build: true,
         testing: true,
         nodeMajorVersions: getCiNodeMajorVersions(false),
       }),
-    );
+      "dependency-review",
+    ]);
   });
 
   test("disablePushWorkflow at the monorepo root", async () => {
@@ -183,8 +217,8 @@ describe("ci", () => {
       },
       { isMonorepoRoot: true },
     );
-    expect(workflows).toEqual(["delete .github/workflows/push.yml"]);
-    expect(contexts).toEqual([]);
+    expect(workflows).toContain("delete .github/workflows/push.yml");
+    expect(contexts).toEqual(["dependency-review"]);
   });
 });
 
