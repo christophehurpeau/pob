@@ -131,6 +131,12 @@ const writePnpmWorkspace = (ctx: PackageContext): void => {
       ...(workspace.get<string[]>("minimumReleaseAgeExclude") ?? []),
     ]),
   ]);
+  // fails on a version published with weaker trust evidence than an earlier
+  // one (no provenance after trusted publishing): the trace of a stolen token
+  workspace.set("trustPolicy", "no-downgrade");
+  // exclusions are decided per repository, by hand, each with its reason;
+  // pruning drops them once the lockfile no longer resolves them
+  workspace.set("trustPolicyExcludePrune", true);
   workspace.set("dedupePeerDependents", true);
   workspace.set("nodeLinker", "hoisted");
 
