@@ -25,3 +25,5 @@ packages:
   - "@pob/*"
   - pob-examples/*
 savePrefix: ^
+trustPolicy: no-downgrade
+trustPolicyExcludePrune: true
