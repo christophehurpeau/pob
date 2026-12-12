@@ -60,8 +60,8 @@ importers:
         specifier: 7.29.18
         version: 7.29.18
       jscodeshift:
-        specifier: 17.4.0
-        version: 17.4.0
+        specifier: 17.4.1
+        version: 17.4.1
     devDependencies:
       '@types/jscodeshift':
         specifier: 17.3.0
@@ -3249,8 +3249,8 @@ packages:
     resolution: {integrity: sha512-yGfcrUmqLe9gF2XWYmoS05HHltnn8w+OW/F7EYBUXXTnqTRjOcliEcSQ/K4joI5ioKhwkAemxHAnxMNuwT5JLg==}
     hasBin: true
 
-  jscodeshift@17.4.0:
-    resolution: {integrity: sha512-i3ESKiiTsGynxzTg5BhsZViD0ai72/6SsI1efDZxG6/5KCoElsmquxtyhXK5lpEgoO7MTNpYkjFEdEL97SkBNg==}
+  jscodeshift@17.4.1:
+    resolution: {integrity: sha512-w0OFPrUOwhlp+WI2k6M8lHt4fvm3rtGxythWcxagsd2jAvbr7U3wJVNYIRafmBTOIjDn+uL2UpX47rJ8O9QFrA==}
     engines: {node: '>=16'}
     hasBin: true
     peerDependencies:
@@ -6500,7 +6500,7 @@ snapshots:
     dependencies:
       argparse: 3.0.4
 
-  jscodeshift@17.4.0:
+  jscodeshift@17.4.1:
     dependencies:
       '@babel/core': 7.29.7
       '@babel/parser': 7.29.18
