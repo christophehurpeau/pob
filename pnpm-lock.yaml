@@ -337,7 +337,7 @@ importers:
         version: 10.16.0
       js-yaml:
         specifier: ^5.2.1
-        version: 5.4.1
+        version: 5.5.1
       json5:
         specifier: ^2.2.3
         version: 2.2.3
@@ -409,8 +409,8 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(vitest@5.1.2)
       alp-rollup-plugin-config:
-        specifier: 4.1.1
-        version: 4.1.1(rollup@4.69.3)
+        specifier: 4.2.0
+        version: 4.2.0(rollup@4.69.3)
       eslint:
         specifier: 10.16.0
         version: 10.16.0
@@ -2098,9 +2098,9 @@ packages:
   ajv@6.15.0:
     resolution: {integrity: sha512-fgFx7Hfoq60ytK2c7DhnF8jIvzYgOMxfugjLOSMHjLIPgenqa7S7oaagATUq99mV6IYvN2tRmC0wnTYX6iPbMw==}
 
-  alp-rollup-plugin-config@4.1.1:
-    resolution: {integrity: sha512-NybXV+NEXxlL5gYT3IJNtBfcGVhfmU9V6AODlIopnz9LW/aTZxs18W0hQ/dwfz5hufs9OM1b+6Uv361P2I/+cQ==}
-    engines: {node: '>=22.18.0'}
+  alp-rollup-plugin-config@4.2.0:
+    resolution: {integrity: sha512-Ct9O3mq2njlaDnQmCTMVQ2Vi1y7yzmk//SBiUmPuw8g3Ed/cZJOqcajaw5c5EfVfo01SqnqYilojAkXrqIUAHg==}
+    engines: {node: ^22.23.4 || ^24.22.1 || >=26.13.0}
     peerDependencies:
       rollup: ^2.64.0 || ^3.0.0 || ^4.0.0
 
@@ -2110,6 +2110,9 @@ packages:
 
   argparse@2.0.1:
     resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
+
+  argparse@3.0.4:
+    resolution: {integrity: sha512-fwWK3Zq22l4XJJjx5mcBHGikIk+hJqO+32dPm0Jur7+rtG5x1scOjSfdT9ZKeWHPpsya/l0HHK4tDImBkTrtvA==}
 
   argue-cli@3.2.0:
     resolution: {integrity: sha512-VipTB0gXgGIFO2Rg9yEVN5wLt2AurJcZqDbgmYSwPwsykhLrQhs240/bfceev4w68lI8JshoOJIk9uW7tFzROw==}
@@ -2604,8 +2607,8 @@ packages:
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
 
-  js-yaml@5.4.1:
-    resolution: {integrity: sha512-28R/k+NAjeuf7+CKlTxWZVExJGwVVLwY06DgEnOMz2gEpfNkDcD7QvyiVPT0xy0XXhU8vHsd4Ot42OOPdJG7dQ==}
+  js-yaml@5.5.1:
+    resolution: {integrity: sha512-yGfcrUmqLe9gF2XWYmoS05HHltnn8w+OW/F7EYBUXXTnqTRjOcliEcSQ/K4joI5ioKhwkAemxHAnxMNuwT5JLg==}
     hasBin: true
 
   jscodeshift@17.4.0:
@@ -4653,14 +4656,16 @@ snapshots:
       json-schema-traverse: 0.4.1
       uri-js: 4.4.1
 
-  alp-rollup-plugin-config@4.1.1(rollup@4.69.3):
+  alp-rollup-plugin-config@4.2.0(rollup@4.69.3):
     dependencies:
-      js-yaml: 5.4.1
+      js-yaml: 5.5.1
       rollup: 4.69.3
 
   ansi-styles@6.2.3: {}
 
   argparse@2.0.1: {}
+
+  argparse@3.0.4: {}
 
   argue-cli@3.2.0: {}
 
@@ -4905,7 +4910,7 @@ snapshots:
       globals: 15.15.0
       globrex: 0.1.2
       ignore: 5.3.2
-      js-yaml: 5.4.1
+      js-yaml: 5.5.1
       semver: 7.8.6
     optionalDependencies:
       typescript: '@typescript/typescript6@6.0.2'
@@ -5163,9 +5168,9 @@ snapshots:
 
   js-tokens@4.0.0: {}
 
-  js-yaml@5.4.1:
+  js-yaml@5.5.1:
     dependencies:
-      argparse: 2.0.1
+      argparse: 3.0.4
 
   jscodeshift@17.4.0:
     dependencies:
