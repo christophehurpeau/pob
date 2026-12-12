@@ -67,6 +67,48 @@ export default [...pobConfig.configs.node, ...pobConfig.configs.toolsProject];
     });
   });
 
+  test("ignores the lintIgnore paths of pob.json in oxfmt and oxlint", async () => {
+    const plan = await runTestSteps(
+      createTestContext({
+        files: {
+          "package.json": JSON.stringify({ name: "lib", type: "module" }),
+          "pob.json": JSON.stringify({
+            project: { type: "lib", packageManager: "pnpm", ci: true },
+            lib: { testing: false },
+            build: { bundler: "rollup-esbuild", typescript: true },
+            lintIgnore: ["**/__fixtures__/**"],
+          }),
+        },
+      }),
+      [lintStep],
+    );
+    expect(plannedContent(plan, ".oxfmtrc.jsonc")).toContain(
+      '"**/__fixtures__/**",',
+    );
+    expect(
+      parse(plannedContent(plan, ".oxlintrc.json")).ignorePatterns,
+    ).toContain("**/__fixtures__/**");
+  });
+
+  test("refuses lintIgnore when it is not an array of paths", async () => {
+    await expect(
+      runTestSteps(
+        createTestContext({
+          files: {
+            "package.json": JSON.stringify({ name: "lib", type: "module" }),
+            "pob.json": JSON.stringify({
+              project: { type: "lib", packageManager: "pnpm", ci: true },
+              lib: { testing: false },
+              build: { bundler: "rollup-esbuild", typescript: true },
+              lintIgnore: "**/__fixtures__/**",
+            }),
+          },
+        }),
+        [lintStep],
+      ),
+    ).rejects.toThrow("pob.json: lintIgnore must be an array of paths");
+  });
+
   test("keeps an eslint.config.js edited by hand, with a warning for react", async () => {
     const files = {
       ...tsLibFiles,

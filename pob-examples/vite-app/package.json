@@ -22,7 +22,6 @@
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'pob-examples/vite-app'",
     "serve": "vite preview",
     "start": "vite",
-    "test": "yarn '../..' run test -- 'pob-examples/vite-app'",
     "tsc": "tsrs",
     "tsc:go": "tsc"
   },

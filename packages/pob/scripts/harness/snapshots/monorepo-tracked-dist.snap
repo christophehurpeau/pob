@@ -206,9 +206,9 @@ export default createLintStagedConfig();
     "watch": "pnpm run clean:build && rollup --config rollup.config.mjs --watch"
   },
   "devDependencies": {
-    "@pob/eslint-config": "68.7.0",
-    "@pob/rollup-esbuild": "12.0.0",
-    "@pob/root": "29.0.0",
+    "@pob/eslint-config": "68.8.0",
+    "@pob/rollup-esbuild": "12.1.0",
+    "@pob/root": "29.1.0",
     "eslint": "10.16.0"
   },
   "commitlint": {
@@ -295,9 +295,9 @@ insert_final_newline = true
     "tsc:go": "tsc"
   },
   "devDependencies": {
-    "@pob/rollup-esbuild": "12.0.0",
+    "@pob/rollup-esbuild": "12.1.0",
     "@typescript/native": "npm:typescript@7.0.2",
-    "tsrs": "7.1.0-rc.1",
+    "tsrs": "7.1.0-rc.2",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "engines": {
@@ -451,9 +451,9 @@ insert_final_newline = true
     "tsc:go": "tsc"
   },
   "devDependencies": {
-    "@pob/rollup-esbuild": "12.0.0",
+    "@pob/rollup-esbuild": "12.1.0",
     "@typescript/native": "npm:typescript@7.0.2",
-    "tsrs": "7.1.0-rc.1",
+    "tsrs": "7.1.0-rc.2",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "engines": {

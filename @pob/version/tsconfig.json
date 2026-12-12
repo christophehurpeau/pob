@@ -13,9 +13,14 @@
   ],
   "compilerOptions": {
     "rootDir": ".",
-    "noEmit": true,
+    "outDir": "node_modules/.cache/tsc",
     "tsBuildInfoFile": "node_modules/.cache/tsc/tsbuildinfo",
+    "noEmitOnError": true,
+    "declaration": true,
+    "declarationMap": true,
+    "emitDeclarationOnly": true,
     "incremental": true,
+    "composite": true,
 
     "resolveJsonModule": true,
 
