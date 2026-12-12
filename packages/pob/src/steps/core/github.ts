@@ -175,7 +175,7 @@ export const configureProtectionRule = async (
             required_pull_request_reviews: null,
             restrictions: null,
             required_linear_history: true,
-            allow_force_pushes: true,
+            allow_force_pushes: false,
             allow_deletions: false,
           },
         );
