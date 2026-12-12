@@ -82,7 +82,7 @@
     "json5": "^2.2.3",
     "lint-staged": "17.7.0",
     "oxfmt": "0.82.0",
-    "oxlint": "1.96.0",
+    "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
     "picomatch": "^4.0.7",
     "pob-dependencies": "workspace:*",
