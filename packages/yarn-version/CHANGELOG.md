@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [15.2.0](https://github.com/christophehurpeau/pob/compare/yarn-version%4015.1.0...yarn-version%4015.2.0) (2026-12-12)
+
+### Features
+
+* **pob:** lintIgnore in pob.json, and apply pob 41 to this repository ([#2970](https://github.com/christophehurpeau/pob/issues/2970))
+
+Version bump for dependency: @pob/version
+
+
 ## [15.1.0](https://github.com/christophehurpeau/pob/compare/yarn-version%4015.0.0...yarn-version%4015.1.0) (2026-12-12)
 
 Version bump for dependency: @pob/version

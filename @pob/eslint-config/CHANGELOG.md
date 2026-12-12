@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [68.9.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-config%4068.8.0...%40pob%2Feslint-config%4068.9.0) (2026-12-12)
+
+### Features
+
+* **pob:** add vscode-extension app type ([#2986](https://github.com/christophehurpeau/pob/issues/2986))
+* **pob:** lintIgnore in pob.json, and apply pob 41 to this repository ([#2970](https://github.com/christophehurpeau/pob/issues/2970))
+
+Version bump for dependency: @pob/eslint-plugin
+
+
 ## [68.8.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-config%4068.7.0...%40pob%2Feslint-config%4068.8.0) (2026-12-12)
 
 ### Features

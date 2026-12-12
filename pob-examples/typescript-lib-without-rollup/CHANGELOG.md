@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.38.0](https://github.com/christophehurpeau/pob/compare/example-typescript-lib-without-rollup%400.37.1...example-typescript-lib-without-rollup%400.38.0) (2026-12-12)
+
+### Features
+
+* **pob:** lintIgnore in pob.json, and apply pob 41 to this repository ([#2970](https://github.com/christophehurpeau/pob/issues/2970))
+
 ## [0.37.1](https://github.com/christophehurpeau/pob/compare/example-typescript-lib-without-rollup%400.37.0...example-typescript-lib-without-rollup%400.37.1) (2026-11-03)
 
 ### Bug Fixes

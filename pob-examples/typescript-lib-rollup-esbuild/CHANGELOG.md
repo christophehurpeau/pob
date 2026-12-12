@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.69.0](https://github.com/christophehurpeau/pob/compare/example-typescript-lib-rollup-esbuild%400.68.0...example-typescript-lib-rollup-esbuild%400.69.0) (2026-12-12)
+
+### Features
+
+* **pob:** lintIgnore in pob.json, and apply pob 41 to this repository ([#2970](https://github.com/christophehurpeau/pob/issues/2970))
+
+Version bump for dependency: @pob/rollup-esbuild
+
+
 ## [0.68.0](https://github.com/christophehurpeau/pob/compare/example-typescript-lib-rollup-esbuild%400.67.0...example-typescript-lib-rollup-esbuild%400.68.0) (2026-12-12)
 
 Version bump for dependency: @pob/rollup-esbuild

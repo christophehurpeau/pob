@@ -3,6 +3,31 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [41.2.0](https://github.com/christophehurpeau/pob/compare/pob%4041.1.0...pob%4041.2.0) (2026-12-12)
+
+### Features
+
+* **pob:** add vscode-extension app type ([#2986](https://github.com/christophehurpeau/pob/issues/2986))
+* **pob:** generate a dependency review workflow for public repositories ([#2989](https://github.com/christophehurpeau/pob/issues/2989))
+* **pob:** lintIgnore in pob.json, and apply pob 41 to this repository ([#2970](https://github.com/christophehurpeau/pob/issues/2970))
+* **pob:** set pnpm trustPolicy no-downgrade ([#2990](https://github.com/christophehurpeau/pob/issues/2990))
+* **pob:** turn off inline completions in env files
+
+### Bug Fixes
+
+* **pob:** disallow force pushes on the protected default branch ([#2991](https://github.com/christophehurpeau/pob/issues/2991))
+* **pob:** keep playwright when the project uses it without e2e tests ([#2992](https://github.com/christophehurpeau/pob/issues/2992))
+
+Version bump for dependency: @pob/codemods
+Version bump for dependency: @pob/eslint-config
+Version bump for dependency: @pob/eslint-config-typescript-react
+Version bump for dependency: @pob/sort-object
+Version bump for dependency: @pob/sort-pkg
+Version bump for dependency: pob-dependencies
+Version bump for dependency: @pob/rollup-esbuild
+Version bump for dependency: @pob/root
+
+
 ## [41.1.0](https://github.com/christophehurpeau/pob/compare/pob%4041.0.0...pob%4041.1.0) (2026-12-12)
 
 ### Features

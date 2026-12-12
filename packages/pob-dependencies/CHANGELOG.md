@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [29.2.0](https://github.com/christophehurpeau/pob/compare/pob-dependencies%4029.1.0...pob-dependencies%4029.2.0) (2026-12-12)
+
+### Features
+
+* **pob:** add vscode-extension app type ([#2986](https://github.com/christophehurpeau/pob/issues/2986))
+* **pob:** lintIgnore in pob.json, and apply pob 41 to this repository ([#2970](https://github.com/christophehurpeau/pob/issues/2970))
+
+Version bump for dependency: @pob/esbuild
+Version bump for dependency: @pob/eslint-config
+Version bump for dependency: @pob/eslint-config-typescript-react
+Version bump for dependency: @pob/pretty-pkg
+Version bump for dependency: @pob/rollup-esbuild
+Version bump for dependency: @pob/rollup-typescript
+
+
 ## [29.1.0](https://github.com/christophehurpeau/pob/compare/pob-dependencies%4029.0.0...pob-dependencies%4029.1.0) (2026-12-12)
 
 ### Features

@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [9.4.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Frollup-typescript%409.3.1...%40pob%2Frollup-typescript%409.4.0) (2026-12-12)
+
+### Features
+
+* **pob:** lintIgnore in pob.json, and apply pob 41 to this repository ([#2970](https://github.com/christophehurpeau/pob/issues/2970))
+
 ## [9.3.1](https://github.com/christophehurpeau/pob/compare/%40pob%2Frollup-typescript%409.3.0...%40pob%2Frollup-typescript%409.3.1) (2026-11-03)
 
 ### Bug Fixes

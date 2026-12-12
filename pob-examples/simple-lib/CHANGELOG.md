@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.18.0](https://github.com/christophehurpeau/pob/compare/example-simple-lib%400.17.1...example-simple-lib%400.18.0) (2026-12-12)
+
+### Features
+
+* **pob:** lintIgnore in pob.json, and apply pob 41 to this repository ([#2970](https://github.com/christophehurpeau/pob/issues/2970))
+
 ## [0.17.1](https://github.com/christophehurpeau/pob/compare/example-simple-lib%400.17.0...example-simple-lib%400.17.1) (2026-11-03)
 
 ### Bug Fixes

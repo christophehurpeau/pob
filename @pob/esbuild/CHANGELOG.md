@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.1.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fesbuild%408.0.0...%40pob%2Fesbuild%408.1.0) (2026-12-12)
+
+### Features
+
+* **pob:** lintIgnore in pob.json, and apply pob 41 to this repository ([#2970](https://github.com/christophehurpeau/pob/issues/2970))
+
 ## [8.0.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fesbuild%407.3.0...%40pob%2Fesbuild%408.0.0) (2026-12-06)
 
 ### ⚠ BREAKING CHANGES

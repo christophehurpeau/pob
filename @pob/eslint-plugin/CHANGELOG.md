@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [67.7.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-plugin%4067.6.0...%40pob%2Feslint-plugin%4067.7.0) (2026-12-12)
+
+### Features
+
+* **pob:** lintIgnore in pob.json, and apply pob 41 to this repository ([#2970](https://github.com/christophehurpeau/pob/issues/2970))
+
 ## [67.6.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-plugin%4067.5.0...%40pob%2Feslint-plugin%4067.6.0) (2026-12-12)
 
 ### Features

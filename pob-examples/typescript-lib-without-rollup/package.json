@@ -1,6 +1,6 @@
 {
   "name": "example-typescript-lib-without-rollup",
-  "version": "0.37.1",
+  "version": "0.38.0",
   "private": true,
   "homepage": "https://github.com/christophehurpeau/pob",
   "license": "ISC",

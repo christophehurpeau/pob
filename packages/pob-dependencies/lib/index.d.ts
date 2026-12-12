@@ -9,8 +9,10 @@ interface Dependencies {
   "@types/node": "24.19.4";
   "@typescript/native": "npm:typescript@7.0.2";
   "@vitest/coverage-v8": "5.1.2";
+  "@vscode/vsce": "4.1.1";
   "alp-rollup-plugin-config": "4.2.0";
   eslint: "10.16.0";
+  ovsx: "1.4.0";
   pinst: "3.0.0";
   playwright: "1.65.2";
   rollup: "4.70.2";

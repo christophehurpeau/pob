@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [12.2.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Frollup-esbuild%4012.1.0...%40pob%2Frollup-esbuild%4012.2.0) (2026-12-12)
+
+### Features
+
+* **pob:** lintIgnore in pob.json, and apply pob 41 to this repository ([#2970](https://github.com/christophehurpeau/pob/issues/2970))
+
+Version bump for dependency: @pob/rollup
+
+
 ## [12.1.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Frollup-esbuild%4012.0.0...%40pob%2Frollup-esbuild%4012.1.0) (2026-12-12)
 
 ### Features
