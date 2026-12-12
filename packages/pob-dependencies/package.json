@@ -1,6 +1,6 @@
 {
   "name": "pob-dependencies",
-  "version": "29.0.0",
+  "version": "29.1.0",
   "description": "easier dependencies upgrade with a real package.json",
   "keywords": [],
   "homepage": "https://github.com/christophehurpeau/pob",
@@ -15,7 +15,8 @@
     "directory": "packages/pob-dependencies"
   },
   "files": [
-    "lib"
+    "lib",
+    "!**/*.test.*"
   ],
   "type": "module",
   "sideEffects": false,
@@ -48,22 +49,21 @@
     "@typescript/native": "npm:typescript@7.0.2",
     "@vitest/coverage-v8": "5.1.2",
     "@vscode/vsce": "4.1.1",
-    "alp-rollup-plugin-config": "4.1.1",
+    "alp-rollup-plugin-config": "4.2.0",
     "eslint": "10.16.0",
     "ovsx": "1.4.0",
     "pinst": "3.0.0",
     "playwright": "1.65.2",
-    "rollup": "4.69.3",
+    "rollup": "4.70.2",
     "semver": "7.8.6",
     "tslib": "2.9.1",
-    "tsrs": "7.1.0-rc.1",
+    "tsrs": "7.1.0-rc.2",
     "typedoc": "0.28.20",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "vite": "8.4.1",
+    "vite": "8.4.2",
     "vitest": "5.1.2"
   },
   "engines": {
     "node": "^22.23.4 || ^24.22.1 || >=26.13.0"
-  },
-  "pob": {}
+  }
 }

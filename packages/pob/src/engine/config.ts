@@ -127,6 +127,8 @@ export interface PobConfig {
   build?: BuildConfig;
   /** paths added to the generated .gitignore, for files pob does not know about */
   gitignore?: string[];
+  /** paths that oxfmt and oxlint ignore, for files pob does not know about (test fixtures) */
+  lintIgnore?: string[];
 }
 
 /** Config as found on disk, before migrations. */

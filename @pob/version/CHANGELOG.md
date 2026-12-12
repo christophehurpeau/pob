@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [9.1.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fversion%409.0.0...%40pob%2Fversion%409.1.0) (2026-12-12)
+
+### Bug Fixes
+
+* **deps:** update dependency conventional-commits-parser to v7.1.5 ([#2985](https://github.com/christophehurpeau/pob/issues/2985))
+
+Version bump for dependency: @pob/rollup-esbuild
+
+
 ## [9.0.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fversion%408.7.0...%40pob%2Fversion%409.0.0) (2026-12-06)
 
 Version bump for dependency: @pob/rollup-esbuild

@@ -22,7 +22,9 @@
         "alouette",
         "alouette-icons",
         "nightingale",
-        "nightingale-logger"
+        "nightingale-logger",
+        "nightingale-levels",
+        "nightingale-types"
       ],
       "minimumReleaseAge": null
     },

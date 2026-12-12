@@ -1,6 +1,6 @@
 {
   "name": "@pob/eslint-plugin",
-  "version": "67.5.0",
+  "version": "67.6.0",
   "description": "eslint plugin for react",
   "keywords": [],
   "homepage": "https://github.com/christophehurpeau/pob",
@@ -15,7 +15,8 @@
     "directory": "@pob/eslint-plugin"
   },
   "files": [
-    "lib"
+    "lib",
+    "!**/*.test.*"
   ],
   "type": "module",
   "sideEffects": false,
@@ -28,16 +29,22 @@
     "access": "public"
   },
   "scripts": {
+    "build": "pnpm run build:definitions",
+    "build:definitions": "tsrs -p tsconfig.json",
     "lint": "pnpm run lint:oxlint && pnpm run lint:eslint",
     "lint:eslint": "pnpm --dir '../..' exec eslint --quiet '@pob/eslint-plugin'",
-    "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet '@pob/eslint-plugin'"
+    "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet '@pob/eslint-plugin'",
+    "tsc": "tsrs",
+    "tsc:go": "tsc"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
-    "@typescript-eslint/rule-tester": "8.74.0",
+    "@typescript-eslint/rule-tester": "8.75.0",
+    "@typescript/native": "npm:typescript@7.0.2",
     "eslint": "10.16.0",
+    "tsrs": "7.1.0-rc.2",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "typescript-eslint": "8.74.0"
+    "typescript-eslint": "8.75.0"
   },
   "peerDependencies": {
     "eslint": "^10.0.2",
@@ -50,8 +57,5 @@
   },
   "engines": {
     "node": "^22.23.4 || ^24.22.1 || >=26.13.0"
-  },
-  "pob": {
-    "typescript": "check-only"
   }
 }

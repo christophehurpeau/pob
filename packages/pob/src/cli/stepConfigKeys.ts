@@ -175,6 +175,7 @@ export const stepConfigKeys: Readonly<Record<string, readonly string[]>> = {
     "lib.e2e",
     "lib.testing",
     "lib.testing.codecov",
+    "lintIgnore",
     "monorepo.documentation",
     "monorepo.e2eTesting",
     "monorepo.eslint",

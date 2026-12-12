@@ -1,6 +1,6 @@
 {
   "name": "example-vite-app",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "private": true,
   "homepage": "https://github.com/christophehurpeau/pob",
   "license": "MIT",
@@ -22,7 +22,6 @@
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'pob-examples/vite-app'",
     "serve": "vite preview",
     "start": "vite",
-    "test": "yarn '../..' run test -- 'pob-examples/vite-app'",
     "tsc": "tsrs",
     "tsc:go": "tsc"
   },
@@ -31,9 +30,9 @@
   },
   "devDependencies": {
     "@typescript/native": "npm:typescript@7.0.2",
-    "tsrs": "7.1.0-rc.1",
+    "tsrs": "7.1.0-rc.2",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "vite": "8.4.1"
+    "vite": "8.4.2"
   },
   "engines": {
     "node": "^22.23.4 || ^24.22.1 || >=26.13.0"

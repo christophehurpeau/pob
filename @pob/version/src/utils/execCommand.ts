@@ -1,21 +1,21 @@
 import childProcess from "node:child_process";
 import type { Workspace } from "./packageUtils.ts";
 
-interface ExecResultIfFailed {
+export interface ExecResultIfFailed {
   code: number | null;
   signal: string | null;
   stdout: string;
   stderr: string;
 }
 
-interface ExecResultIfSuccess {
+export interface ExecResultIfSuccess {
   code: null;
   signal: null;
   stdout: string;
   stderr: string;
 }
 
-type ExecResult<Strict extends boolean> = Strict extends true
+export type ExecResult<Strict extends boolean> = Strict extends true
   ? ExecResultIfSuccess
   : ExecResultIfFailed;
 

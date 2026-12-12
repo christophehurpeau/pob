@@ -1,6 +1,6 @@
 {
   "name": "@pob/root",
-  "version": "29.0.0",
+  "version": "29.1.0",
   "description": "root package",
   "keywords": [],
   "homepage": "https://github.com/christophehurpeau/pob",
@@ -28,12 +28,12 @@
   },
   "files": [
     "lib",
-    "!lib/**/*.test.js",
     "bin",
     "createLintStagedConfig.js",
     "oxfmt.js",
     "pob.schema.json",
-    "tsconfigs"
+    "tsconfigs",
+    "!**/*.test.*"
   ],
   "type": "module",
   "sideEffects": false,
@@ -82,7 +82,7 @@
     "json5": "^2.2.3",
     "lint-staged": "17.7.0",
     "oxfmt": "0.82.0",
-    "oxlint": "1.96.0",
+    "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
     "picomatch": "^4.0.7",
     "pob-dependencies": "workspace:*",
@@ -91,6 +91,5 @@
   },
   "engines": {
     "node": "^22.23.4 || ^24.22.1 || >=26.13.0"
-  },
-  "pob": {}
+  }
 }

@@ -1,6 +1,6 @@
 {
   "name": "pob",
-  "version": "41.0.0",
+  "version": "41.1.0",
   "description": "Pile of bones, library generator with git/babel/typescript/typedoc/readme/vitest",
   "keywords": [
     "skeleton"
@@ -70,24 +70,9 @@
     "@pob/root": "workspace:*",
     "@types/node": "24.19.4",
     "@typescript/native": "npm:typescript@7.0.2",
-    "tsrs": "7.1.0-rc.1"
+    "tsrs": "7.1.0-rc.2"
   },
   "engines": {
     "node": "^24.22.1 || >=26.13.0"
-  },
-  "pob": {
-    "bundler": "rollup-esbuild",
-    "entries": [
-      "index"
-    ],
-    "envs": [
-      {
-        "target": "node",
-        "version": "24",
-        "omitVersionInFileName": true,
-        "executable": true
-      }
-    ],
-    "typescript": true
   }
 }

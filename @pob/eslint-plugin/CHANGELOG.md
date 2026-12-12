@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [67.6.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-plugin%4067.5.0...%40pob%2Feslint-plugin%4067.6.0) (2026-12-12)
+
+### Features
+
+* **deps:** update typescript-eslint monorepo to v8.75.0 ([#2981](https://github.com/christophehurpeau/pob/issues/2981))
+
 ## [67.5.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-plugin%4067.4.0...%40pob%2Feslint-plugin%4067.5.0) (2026-12-05)
 
 ### Features
