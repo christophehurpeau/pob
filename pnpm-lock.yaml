@@ -188,8 +188,8 @@ importers:
         specifier: 6.0.3
         version: 6.0.3(rollup@4.69.3)
       '@rollup/plugin-run':
-        specifier: 3.1.0
-        version: 3.1.0(rollup@4.69.3)
+        specifier: 3.2.0
+        version: 3.2.0(rollup@4.69.3)
       esbuild:
         specifier: 0.28.2
         version: 0.28.2
@@ -1472,11 +1472,11 @@ packages:
       rollup:
         optional: true
 
-  '@rollup/plugin-run@3.1.0':
-    resolution: {integrity: sha512-k2daijcVA8RAG1PXUFtIAOmb9ifiMv6Kth3Y9OhZ8/W+j8eTgZkVsOmBQD11HaeY1rYqRb0aLjX4e2V9bpS01Q==}
+  '@rollup/plugin-run@3.2.0':
+    resolution: {integrity: sha512-EoPVZmGShc4HcuFCumHAWxcy7Div61BFVvi9ztyqsrIsv1mBcyie7YpMq3k9NrQC3nqbDXXGk/FN6U66gTTToQ==}
     engines: {node: '>=14.0.0'}
     peerDependencies:
-      rollup: ^2.0.0||^3.0.0||^4.0.0
+      rollup: ^2.0.0||^3.0.0||^4.0.0||^5.0.0
     peerDependenciesMeta:
       rollup:
         optional: true
@@ -4184,7 +4184,7 @@ snapshots:
     optionalDependencies:
       rollup: 4.69.3
 
-  '@rollup/plugin-run@3.1.0(rollup@4.69.3)':
+  '@rollup/plugin-run@3.2.0(rollup@4.69.3)':
     dependencies:
       '@types/node': 14.18.30
     optionalDependencies:
