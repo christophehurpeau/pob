@@ -92,3 +92,17 @@ test("pob.json keeps the gitignore paths", () => {
   );
   expect(pobJson.gitignore).toEqual(["/snapshots/"]);
 });
+
+test("pob.json keeps the lintIgnore paths", () => {
+  const pobJson = buildPobJson(
+    createPackage({
+      "package.json": json({ name: "a" }),
+      "pob.json": json({
+        project: { type: "lib" },
+        lib: {},
+        lintIgnore: ["**/__fixtures__/**"],
+      }),
+    }),
+  );
+  expect(pobJson.lintIgnore).toEqual(["**/__fixtures__/**"]);
+});

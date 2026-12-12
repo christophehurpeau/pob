@@ -233,6 +233,17 @@ describe("vscode", () => {
     ]);
   });
 
+  test("turns off inline completions in env files", async () => {
+    const plan = await runTestSteps(createTestContext({ files: libFiles() }), [
+      vscodeStep,
+    ]);
+    const settings = plannedContent(plan, ".vscode/settings.json");
+    expect(settings).toContain('"github.copilot.enable": { "dotenv": false }');
+    expect(settings).toMatch(
+      /"\[dotenv\]": \{\s*"editor\.inlineSuggest\.enabled": false\s*\}/,
+    );
+  });
+
   test("does not chmod an unchanged executable tsdk script", async () => {
     const plan = await runTestSteps(
       createTestContext({

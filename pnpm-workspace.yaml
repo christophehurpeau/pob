@@ -1,8 +1,9 @@
 allowBuilds:
+  # pinned by pob-dependencies for the extensions pob generates, never run here
+  "@vscode/vsce-sign": false
   esbuild: true
   unrs-resolver: true
 dedupePeerDependents: true
-# keep in sync with minimumReleaseAge and its exclusions in renovate.json
 minimumReleaseAge: 3600
 minimumReleaseAgeExclude:
   - "@pob/*"
@@ -13,12 +14,8 @@ minimumReleaseAgeExclude:
   - alouette-icons
   - nightingale
   - nightingale-logger
-  # Renovate security update: js-yaml@5.4.1
-  - js-yaml@5.4.1
-  # Renovate security update: vitest@4.1.11
-  - vitest@4.1.11
-  # fixes a storage cache regression of 10.0.0
-  - yeoman-generator@10.0.1
+  - nightingale-levels
+  - nightingale-types
 nodeLinker: hoisted
 packages:
   - packages/*

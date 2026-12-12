@@ -17,6 +17,14 @@ export const stepConfigKeys: Readonly<Record<string, readonly string[]>> = {
   ],
   "app:expo": ["app.type", "project.type"],
   "app:vite": ["app.type", "project.packageManager", "project.type"],
+  "app:vscode-extension": [
+    "app.type",
+    "build.entries",
+    "build.envs",
+    "build.typescript",
+    "project.packageManager",
+    "project.type",
+  ],
   babel: [
     "app.distribute",
     "app.type",
@@ -167,6 +175,7 @@ export const stepConfigKeys: Readonly<Record<string, readonly string[]>> = {
     "lib.e2e",
     "lib.testing",
     "lib.testing.codecov",
+    "lintIgnore",
     "monorepo.documentation",
     "monorepo.e2eTesting",
     "monorepo.eslint",
@@ -226,8 +235,8 @@ export const stepConfigKeys: Readonly<Record<string, readonly string[]>> = {
     "monorepo.typescript",
     "project.type",
   ],
-  package: ["build", "project.packageManager", "project.type"],
-  pnpm: ["project.packageManager", "project.type"],
+  package: ["app.type", "build", "project.packageManager", "project.type"],
+  pnpm: ["app.type", "project.packageManager", "project.type"],
   release: [
     "app.distribute",
     "app.e2e",

@@ -192,6 +192,8 @@ export const getAppIgnorePaths = (
         "*.orig.*",
         "*.icon/",
       ];
+    case "vscode-extension":
+      return ["/dist", "/out", "/.vscode-test/", "*.vsix"];
     case "untranspiled-library":
     case "other":
     case "yarn-plugin":

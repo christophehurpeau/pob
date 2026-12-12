@@ -259,6 +259,21 @@ export const isNodeApp = (config: PobConfig | undefined): boolean =>
 export const isExpoApp = (config: PobConfig | undefined): boolean =>
   config?.project.type === "app" && config.app?.type === "expo";
 
+export const isVscodeExtensionApp = (config: PobConfig | undefined): boolean =>
+  config?.project.type === "app" && config.app?.type === "vscode-extension";
+
+/**
+ * The extension ships its bundle, without node_modules: vsce cannot walk the
+ * dependencies of every package manager (pnpm). vsce refuses the "*"
+ * activation event without its flag.
+ */
+export const getVscePackageCommand = (activationEvents: unknown): string =>
+  `vsce package --no-dependencies${
+    Array.isArray(activationEvents) && activationEvents.includes("*")
+      ? " --allow-star-activation"
+      : ""
+  }`;
+
 /** alouette styles components with tailwind (nativewind) and tailwind-variants */
 export const detectAlouette = (pkg: JsonObject): boolean =>
   [pkg.dependencies, pkg.devDependencies].some(

@@ -1,22 +1,38 @@
 import type { PackageContext } from "../../engine/context.ts";
 import { defineStep } from "../../engine/step.ts";
+import { getVscePackageCommand } from "../../utils/misc.ts";
 import { packageManagerRun } from "../../utils/packageManager.ts";
 import { getInitialPackageName, getReleaseOptions } from "./settings.ts";
-import { releaseWorkflowTemplate } from "./templates.ts";
+import {
+  releaseWorkflowTemplate,
+  vscodeExtensionReleaseWorkflowTemplate,
+} from "./templates.ts";
 
 const releaseWorkflowPath = ".github/workflows/release.yml";
 
 /** port of pob:common:release: release workflow, or preversion without ci */
 export const releaseStep = defineStep<PackageContext>({
   name: "release",
-  reads: ["pkg.version"],
+  reads: ["pkg.version", "pkg.activationEvents"],
   writes: ["pkg.scripts.preversion", `files:${releaseWorkflowPath}`],
   run: (ctx) => {
     const { pkg, output } = ctx;
     const options = getReleaseOptions(ctx);
     const packageManager = ctx.facts.packageManager;
 
-    if (options.enable && options.ci) {
+    if (options.enable && options.ci && options.publishVscodeExtension) {
+      output.owned(
+        releaseWorkflowPath,
+        vscodeExtensionReleaseWorkflowTemplate({
+          packageManager,
+          build: options.build,
+          disableYarnGitCache: options.disableYarnGitCache,
+          vscePackageCommand: getVscePackageCommand(
+            pkg.get("activationEvents"),
+          ),
+        }),
+      );
+    } else if (options.enable && options.ci) {
       const version = pkg.get<string | undefined>("version");
       output.owned(
         releaseWorkflowPath,

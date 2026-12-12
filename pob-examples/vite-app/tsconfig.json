@@ -16,11 +16,14 @@
     "paths": {
       "#/*": ["./src/*"],
       "example-typescript-lib-rollup-esbuild": [
-        "../../packages/example-typescript-lib-rollup-esbuild/lib"
+        "../../pob-examples/typescript-lib-rollup-esbuild/src"
       ],
       "example-typescript-lib-rollup-esbuild/*": [
-        "../../packages/example-typescript-lib-rollup-esbuild/lib/*"
+        "../../pob-examples/typescript-lib-rollup-esbuild/src/*"
       ]
     }
-  }
+  },
+  "references": [
+    { "path": "../../pob-examples/typescript-lib-rollup-esbuild/tsconfig.json" }
+  ]
 }
