@@ -17,7 +17,10 @@ export const composesHusky = (ctx: PackageContext): boolean =>
 /** The options the orchestrators gave to pob:common:release */
 export interface ReleaseOptions {
   enable: boolean;
+  /** to npm */
   enablePublish: boolean;
+  /** to the VS Code Marketplace and Open VSX */
+  publishVscodeExtension: boolean;
   /** a build script must run before publishing */
   build: boolean;
   isMonorepo: boolean;
@@ -34,6 +37,7 @@ export const getReleaseOptions = (ctx: PackageContext): ReleaseOptions => {
       return {
         enable: standalone && settings.testing,
         enablePublish: true,
+        publishVscodeExtension: false,
         build: settings.withBabel || settings.withTypescript,
         isMonorepo: false,
         ci: !!ctx.config.project.ci,
@@ -42,12 +46,15 @@ export const getReleaseOptions = (ctx: PackageContext): ReleaseOptions => {
     }
     case "app": {
       const settings = getAppSettings(ctx.config);
+      const isVscodeExtension = settings.app.type === "vscode-extension";
       return {
         enable:
           standalone &&
-          !!settings.app.testing &&
+          // an extension only reaches its users through a release
+          (!!settings.app.testing || isVscodeExtension) &&
           getInitialPackageName(ctx) !== "yarn-plugin-conventional-version",
         enablePublish: false,
+        publishVscodeExtension: isVscodeExtension,
         build:
           (settings.babel || ctx.config.build?.typescript === true) &&
           settings.app.type !== "expo",
@@ -63,6 +70,7 @@ export const getReleaseOptions = (ctx: PackageContext): ReleaseOptions => {
         enablePublish:
           !settings.isAppProject ||
           settings.packages.some(({ pkg }) => !pkg.private),
+        publishVscodeExtension: false,
         build: settings.hasRootBuild,
         isMonorepo: true,
         ci: !!settings.monorepo.ci,

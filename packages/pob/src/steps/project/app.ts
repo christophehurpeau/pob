@@ -1,8 +1,9 @@
 import type { PackageContext } from "../../engine/context.ts";
 import type { JsonObject } from "../../engine/model.ts";
 import { defineStep } from "../../engine/step.ts";
+import { getVscePackageCommand } from "../../utils/misc.ts";
 import { packageManagerRun } from "../../utils/packageManager.ts";
-import { getProjectKind } from "../settings.ts";
+import { getAppSettings, getProjectKind } from "../settings.ts";
 import { escapeHtml } from "./escape.ts";
 import { planUntrackBuild } from "./gitIndex.ts";
 import type { ProjectAppSettings } from "./settings.ts";
@@ -195,5 +196,33 @@ export const appExpoStep = defineStep<PackageContext>({
   writes: ["pkg.main"],
   run(ctx) {
     ctx.pkg.set("main", "./src/AppEntry.tsx");
+  },
+});
+
+/**
+ * A VS Code extension: packaged by vsce, which builds through
+ * vscode:prepublish. The build script itself is written by hand.
+ */
+export const appVscodeExtensionStep = defineStep<PackageContext>({
+  name: "app:vscode-extension",
+  when: (ctx) => isApp(ctx) && ctx.config.app?.type === "vscode-extension",
+  reads: ["pkg.activationEvents"],
+  writes: [
+    "pkg.devDependencies",
+    "pkg.scripts.package",
+    "pkg.scripts.vscode:prepublish",
+  ],
+  run(ctx) {
+    const { pkg } = ctx;
+    const settings = getAppSettings(ctx.config);
+    const hasBuild = settings.babel || ctx.config.build?.typescript === true;
+
+    pkg.addDevDependencies(["@vscode/vsce", "ovsx"]);
+    pkg.addScripts({
+      package: getVscePackageCommand(pkg.get("activationEvents")),
+    });
+    pkg.addOrRemoveScripts(hasBuild, {
+      "vscode:prepublish": packageManagerRun(ctx.facts.packageManager, "build"),
+    });
   },
 });

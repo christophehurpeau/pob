@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import type { PackageContext } from "../../engine/context.ts";
 import type { JsonObject } from "../../engine/model.ts";
 import { defineStep } from "../../engine/step.ts";
+import { isVscodeExtensionApp } from "../../utils/misc.ts";
 import { parseAuthor } from "../../utils/untyped.ts";
 import type { RepositoryMetadata } from "../core/gitRepository.ts";
 import {
@@ -71,7 +72,9 @@ const updateMetadata = (ctx: PackageContext, pkg: JsonObject): void => {
 
   if (!facts.isRoot) delete pkg.packageManager;
 
-  if (ctx.config.build && pkg.main && !pkg.exports) {
+  // VS Code loads the "main" of an extension, nothing imports it as a package
+  const isImportable = !isVscodeExtensionApp(ctx.config);
+  if (ctx.config.build && isImportable && pkg.main && !pkg.exports) {
     throw missingValueError(
       '"exports" is missing while "main" is set: set "exports", for example to the value of "main"',
     );

@@ -1,5 +1,10 @@
 import type { PobStep } from "../../engine/context.ts";
-import { appExpoStep, appStep, appViteStep } from "./app.ts";
+import {
+  appExpoStep,
+  appStep,
+  appViteStep,
+  appVscodeExtensionStep,
+} from "./app.ts";
 import { docStep } from "./doc.ts";
 import { libSideEffectsStep, libStep } from "./lib.ts";
 import { npmStep } from "./npm.ts";
@@ -8,7 +13,7 @@ import { readmeStep } from "./readme.ts";
 
 export { projectLegacyParts } from "./legacy.ts";
 
-/** package, lib, app, app:vite, app:expo, npm, readme, doc */
+/** package, lib, app, app:vite, app:expo, app:vscode-extension, npm, readme, doc */
 export const projectSteps: readonly PobStep[] = [
   packageStep,
   libStep,
@@ -16,6 +21,7 @@ export const projectSteps: readonly PobStep[] = [
   appStep,
   appViteStep,
   appExpoStep,
+  appVscodeExtensionStep,
   npmStep,
   docStep,
   readmeStep,

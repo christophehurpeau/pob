@@ -238,6 +238,36 @@ export const fixtures: Fixture[] = [
     },
   },
   {
+    name: "vscode-extension-pnpm",
+    description: "VS Code extension, pnpm, typescript, star activation",
+    files: {
+      ".yo-rc.json": rootYoRc({
+        project: { type: "app", packageManager: "pnpm", ci: true },
+        app: {
+          type: "vscode-extension",
+          testing: false,
+          codecov: false,
+          e2e: false,
+        },
+      }),
+      "package.json": json(
+        pkg("vscode-extension-pnpm", {
+          publisher: "pob-harness",
+          main: "./dist/extension.cjs",
+          engines: { vscode: "^1.100.0" },
+          activationEvents: ["*"],
+          scripts: {
+            build:
+              "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.cjs",
+          },
+          pob: { typescript: true },
+        }),
+      ),
+      "src/extension.ts": "export const activate = (): void => {};\n",
+      ".vscodeignore": "src/**\n",
+    },
+  },
+  {
     name: "expo-app-yarn",
     description: "expo app, yarn node-modules",
     files: {

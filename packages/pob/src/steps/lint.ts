@@ -31,6 +31,7 @@ interface LintOptions {
   build: boolean;
   storybook: boolean;
   storybookReactNative: boolean;
+  vscodeExtension: boolean;
   workspacesHaveReact: boolean;
   appTypes: string[] | undefined;
   rootIgnorePaths: string[];
@@ -46,6 +47,7 @@ const getLintOptions = (ctx: PackageContext): LintOptions => {
     babel: undefined,
     storybook: false,
     storybookReactNative: false,
+    vscodeExtension: false,
     workspacesHaveReact: false,
     appTypes: undefined,
     rootIgnorePaths: [],
@@ -73,6 +75,7 @@ const getLintOptions = (ctx: PackageContext): LintOptions => {
         babel: settings.babel,
         documentation: false,
         storybookReactNative: !!settings.app.storybook,
+        vscodeExtension: settings.app.type === "vscode-extension",
         typescript: settings.typescript,
         build: ctx.config.build?.typescript === true || settings.babel,
         rootIgnorePaths: getAppIgnorePaths(
@@ -481,6 +484,10 @@ export const lintStep = defineStep<PackageContext>({
             '...pobTypescriptConfigReact.configs["react-native-web"]',
         ];
       })().filter((value): value is string => !!value);
+
+      if (options.vscodeExtension) {
+        flatCascade.push("...pobConfig.configs.vscodeExtension");
+      }
 
       // non-published typescript is type-checked against tsconfig.tools.json:
       // the monorepo root and single repos own it

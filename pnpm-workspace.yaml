@@ -1,4 +1,6 @@
 allowBuilds:
+  # pinned by pob-dependencies for the extensions pob generates, never run here
+  "@vscode/vsce-sign": false
   esbuild: true
   unrs-resolver: true
 dedupePeerDependents: true
