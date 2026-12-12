@@ -68,22 +68,5 @@
   },
   "engines": {
     "node": "^22.23.4 || ^24.22.1 || >=26.13.0"
-  },
-  "pob": {
-    "bundler": "rollup-esbuild",
-    "entries": [
-      "index",
-      "run-await"
-    ],
-    "envs": [
-      {
-        "target": "node",
-        "version": "22"
-      },
-      {
-        "target": "browser"
-      }
-    ],
-    "typescript": true
   }
 }

@@ -77,6 +77,7 @@
             "alp-node",
             "expo",
             "yarn-plugin",
+            "vscode-extension",
             "storybook",
             "other"
           ]
@@ -187,6 +188,11 @@
     },
     "gitignore": {
       "description": "paths added to the generated .gitignore, for files pob does not know about",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "lintIgnore": {
+      "description": "paths that oxfmt and oxlint ignore, for files pob does not know about (test fixtures)",
       "type": "array",
       "items": { "type": "string" }
     }

@@ -1,6 +1,7 @@
 import type { PackageContext } from "../../engine/context.ts";
 import type { JsonObject } from "../../engine/model.ts";
 import { defineStep } from "../../engine/step.ts";
+import { isVscodeExtensionApp } from "../../utils/misc.ts";
 import {
   getRootMonorepoConfig,
   getTestingOptions,
@@ -31,6 +32,8 @@ const getNpmOptions = (ctx: PackageContext): NpmOptions => {
     distDirectory: settings.buildDirectory,
   };
 };
+
+const vscodeExtensionBuildDirectory = "dist";
 
 /** the sources and the type definitions of the built tests */
 const testFilesExclusion = "!**/*.test.*";
@@ -70,14 +73,45 @@ const computeFiles = (ctx: PackageContext, options: NpmOptions): string[] => {
   );
 };
 
+/**
+ * The registries show them on the page of the extension. Besides "files",
+ * vsce only packages package.json and the readme, and refuses a pattern
+ * matching no file.
+ */
+const vscodeExtensionRegistryFiles = ["CHANGELOG.md", "LICENSE"];
+
+/**
+ * vsce packages the "files" of the extension, completed by hand (icon,
+ * themes...). An allowlist rather than .vscodeignore, which would have to
+ * exclude every file pob generates.
+ */
+const writeVscodeExtensionFiles = (ctx: PackageContext): void => {
+  const { pkg, output } = ctx;
+  output.removed(".npmignore");
+  output.removed(".vscodeignore");
+  const files = pkg.get<string[]>("files") ?? [vscodeExtensionBuildDirectory];
+  pkg.set("files", [
+    ...new Set([
+      ...files,
+      ...vscodeExtensionRegistryFiles.filter((file) =>
+        ctx.initial.exists(file),
+      ),
+    ]),
+  ]);
+};
+
 /** pob:core:npm: published files of libs and apps */
 export const npmStep = defineStep<PackageContext>({
   name: "npm",
   when: (ctx) => getProjectKind(ctx) !== "monorepo",
-  reads: ["pkg.private", "pkg.bin", "pkg.exports"],
-  writes: ["pkg.files", "files:.npmignore"],
+  reads: ["pkg.private", "pkg.bin", "pkg.exports", "pkg.files"],
+  writes: ["pkg.files", "files:.npmignore", "files:.vscodeignore"],
   run(ctx) {
     const { pkg, output } = ctx;
+    if (isVscodeExtensionApp(ctx.config)) {
+      writeVscodeExtensionFiles(ctx);
+      return;
+    }
     if (pkg.get("private")) {
       output.removed(".npmignore");
       pkg.delete("files");

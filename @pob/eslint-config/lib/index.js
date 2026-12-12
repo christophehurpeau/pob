@@ -92,6 +92,25 @@ const scriptsOverrideConfigs = [
 /** @type {import("eslint").Linter.Config[]} */
 const toolsProjectConfigs = [toolsProjectConfig];
 
+// "vscode" is provided by the extension host: only its types are installed.
+// Settings arrays are replaced, not merged: test files repeat their own.
+/** @type {import("eslint").Linter.Config[]} */
+const vscodeExtensionConfigs = [
+  {
+    name: "@pob/eslint-config/vscode-extension",
+    settings: {
+      "import-x/core-modules": ["vscode"],
+    },
+  },
+  {
+    name: "@pob/eslint-config/vscode-extension/test",
+    files: testFiles,
+    settings: {
+      "import-x/core-modules": ["vitest", "vscode"],
+    },
+  },
+];
+
 export default {
   configs: {
     // scripts run in node
@@ -108,5 +127,7 @@ export default {
 
     monorepo: toolsProjectConfigs,
     toolsProject: toolsProjectConfigs,
+    // before toolsProject, which sets the modules of the scripts
+    vscodeExtension: vscodeExtensionConfigs,
   },
 };

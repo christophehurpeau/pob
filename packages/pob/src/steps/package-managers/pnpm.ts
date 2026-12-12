@@ -4,7 +4,10 @@ import { satisfies } from "semver";
 import type { PackageContext } from "../../engine/context.ts";
 import type { JsonObject } from "../../engine/model.ts";
 import { defineStep } from "../../engine/step.ts";
-import { minimumReleaseAgeExcludePatterns } from "../../utils/misc.ts";
+import {
+  isVscodeExtensionApp,
+  minimumReleaseAgeExcludePatterns,
+} from "../../utils/misc.ts";
 import { parseYamlConfig, serializeYamlConfig } from "./shared.ts";
 
 export const pnpmVersionRange = "^12.0.0";
@@ -13,6 +16,15 @@ export const parsePnpmWorkspace = parseYamlConfig();
 
 /** build scripts of the dependencies pob adds itself */
 const trustedBuilds = ["esbuild"];
+
+/** installs the binary vsce verifies the signature of a package with */
+const vscodeExtensionTrustedBuilds = ["@vscode/vsce-sign"];
+
+const hasVscodeExtension = (ctx: PackageContext): boolean =>
+  isVscodeExtensionApp(ctx.config) ||
+  ctx.workspacePackages.some((workspacePackage) =>
+    isVscodeExtensionApp(workspacePackage.config),
+  );
 
 /**
  * pnpm 12 writes its version in a first document of pnpm-lock.yaml when
@@ -91,7 +103,10 @@ const writePnpmWorkspace = (ctx: PackageContext): void => {
   const allowBuilds = parseAllowBuilds(workspace.get("allowBuilds"));
   // set even before a package needs them: the root is generated before its
   // packages, and an ignored build makes pnpm fail
-  for (const name of trustedBuilds) {
+  for (const name of [
+    ...trustedBuilds,
+    ...(hasVscodeExtension(ctx) ? vscodeExtensionTrustedBuilds : []),
+  ]) {
     if (typeof allowBuilds[name] !== "boolean") allowBuilds[name] = true;
   }
   workspace.set("allowBuilds", allowBuilds);

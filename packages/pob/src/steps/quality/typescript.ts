@@ -29,6 +29,12 @@ import {
 const expoTarget = "@pob/root/tsconfigs/targets/expo.json";
 
 /**
+ * Bundled for the node of the Electron VS Code ships, which follows the
+ * maintenance LTS rather than the latest one.
+ */
+const vscodeExtensionTarget = `@pob/root/tsconfigs/targets/esbuild-node-${maintenanceLTS}.json`;
+
+/**
  * Untranspiled libraries are compiled by the bundler of the apps importing
  * them: expo wins as the widest target, otherwise the apps must agree on one.
  */
@@ -69,6 +75,7 @@ const getPresets = (
         )
       : undefined;
   if (consumerAppsTarget) return [consumerAppsTarget];
+  if (options.appType === "vscode-extension") return [vscodeExtensionTarget];
 
   const babelEnvs =
     (build.babelEnvs as unknown[] | undefined) ||
