@@ -45,7 +45,8 @@ Options:
   --force                Accepted for compatibility, files are always written
   --app <appType>        With add: generate an app package without prompts
                          (alp, vite, vite-with-server, next.js, node, node-library,
-                         untranspiled-library, alp-node, expo, other)
+                         untranspiled-library, alp-node, expo, vscode-extension,
+                         other)
   --testing              With add --app: enable testing
   --e2e                  With add --app: enable e2e testing
   -h, --help             Show this help

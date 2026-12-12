@@ -92,6 +92,24 @@ describe("configs.node", () => {
   });
 });
 
+describe("configs.vscodeExtension", () => {
+  const { configs } = pobConfig;
+  const vscodeExtensionConfigs = [
+    ...configs.node,
+    ...configs.vscodeExtension,
+    ...configs.toolsProject,
+  ];
+
+  it.each([
+    ["src/extension.ts", ["vscode"]],
+    ["src/extension.test.ts", ["vitest", "vscode"]],
+    ["scripts/build.ts", ["vitest"]],
+  ])("resolves the core modules of %s", async (filePath, expected) => {
+    const config = await calculateConfig(vscodeExtensionConfigs, filePath);
+    expect(config.settings?.["import-x/core-modules"]).toEqual(expected);
+  });
+});
+
 describe("configs.baseModule", () => {
   const { configs } = pobConfig;
 

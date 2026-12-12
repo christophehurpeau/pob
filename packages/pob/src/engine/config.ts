@@ -21,6 +21,7 @@ export type AppType =
   | "alp-node"
   | "expo"
   | "yarn-plugin"
+  | "vscode-extension"
   | "storybook"
   | "other";
 
