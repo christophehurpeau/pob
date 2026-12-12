@@ -222,7 +222,14 @@ yarn-error.log*
 
   // format config
   "eslint.format.enable": false,
-  "editor.defaultFormatter": "oxc.oxc-vscode"
+  "editor.defaultFormatter": "oxc.oxc-vscode",
+
+  // inline completions send the file to a model: never on env files, which
+  // hold secrets
+  "github.copilot.enable": { "dotenv": false },
+  "[dotenv]": {
+    "editor.inlineSuggest.enabled": false
+  }
 }
 >>>>> pob-harness created: .vscode/tasks.json
 {
@@ -331,7 +338,7 @@ export default createLintStagedConfig();
     "@pob/root": "29.0.0",
     "@typescript/native": "npm:typescript@7.0.2",
     "eslint": "10.16.0",
-    "tsrs": "7.1.0-beta.tsrs9",
+    "tsrs": "7.1.0-rc.1",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "vite": "8.4.1"
   },

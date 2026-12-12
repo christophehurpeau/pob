@@ -1,6 +1,6 @@
 {
   "name": "example-typescript-lib-rollup-esbuild",
-  "version": "0.67.0",
+  "version": "0.68.0",
   "private": true,
   "homepage": "https://github.com/christophehurpeau/pob",
   "license": "ISC",
@@ -54,7 +54,7 @@
     "@pob/rollup-esbuild": "workspace:*",
     "@types/node": "24.19.4",
     "@typescript/native": "npm:typescript@7.0.2",
-    "tsrs": "7.1.0-beta.tsrs9",
+    "tsrs": "7.1.0-rc.2",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "browserslist": {

@@ -3,6 +3,24 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [29.1.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4029.0.0...%40pob%2Froot%4029.1.0) (2026-12-12)
+
+### Features
+
+* claude hook rewriting npx/npm commands to the project's scripts ([#2968](https://github.com/christophehurpeau/pob/issues/2968))
+* **deps:** update dependency lint-staged to v17.7.0 ([#2978](https://github.com/christophehurpeau/pob/issues/2978))
+* **deps:** update dependency oxfmt to v0.82.0 ([#2979](https://github.com/christophehurpeau/pob/issues/2979))
+* **deps:** update dependency oxlint to v1.97.0 ([#2980](https://github.com/christophehurpeau/pob/issues/2980))
+* **root:** install the vscode tasks by default ([#2969](https://github.com/christophehurpeau/pob/issues/2969))
+
+### Bug Fixes
+
+* **deps:** update dependency unbash to v6.0.6 ([#2977](https://github.com/christophehurpeau/pob/issues/2977))
+
+Version bump for dependency: @pob/version
+Version bump for dependency: pob-dependencies
+
+
 ## [29.0.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4028.10.0...%40pob%2Froot%4029.0.0) (2026-12-06)
 
 ### ⚠ BREAKING CHANGES

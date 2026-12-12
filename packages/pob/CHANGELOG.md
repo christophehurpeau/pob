@@ -3,6 +3,25 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [41.1.0](https://github.com/christophehurpeau/pob/compare/pob%4041.0.0...pob%4041.1.0) (2026-12-12)
+
+### Features
+
+* claude hook rewriting npx/npm commands to the project's scripts ([#2968](https://github.com/christophehurpeau/pob/issues/2968))
+* **deps:** update dependency oxfmt to v0.82.0 ([#2979](https://github.com/christophehurpeau/pob/issues/2979))
+
+### Bug Fixes
+
+* **pob:** exclude test files from published files only when tests are enabled
+
+Version bump for dependency: @pob/codemods
+Version bump for dependency: @pob/eslint-config
+Version bump for dependency: @pob/eslint-config-typescript-react
+Version bump for dependency: pob-dependencies
+Version bump for dependency: @pob/rollup-esbuild
+Version bump for dependency: @pob/root
+
+
 ## [41.0.0](https://github.com/christophehurpeau/pob/compare/pob%4040.11.0...pob%4041.0.0) (2026-12-06)
 
 ### ⚠ BREAKING CHANGES
