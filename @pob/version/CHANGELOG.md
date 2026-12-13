@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [9.3.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fversion%409.2.0...%40pob%2Fversion%409.3.0) (2026-12-13)
+
+### Features
+
+* **@pob/version:** add --release-assets to attach files to github releases
+* **version:** add --gh-session to use the gh CLI session instead of GH_TOKEN
+
+Version bump for dependency: @pob/rollup-esbuild
+
+
 ## [9.2.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fversion%409.1.0...%40pob%2Fversion%409.2.0) (2026-12-12)
 
 ### Features

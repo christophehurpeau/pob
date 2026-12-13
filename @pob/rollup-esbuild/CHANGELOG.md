@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [12.3.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Frollup-esbuild%4012.2.0...%40pob%2Frollup-esbuild%4012.3.0) (2026-12-13)
+
+### Features
+
+* **deps:** update dependency @rollup/plugin-node-resolve to v16.1.0 ([#3001](https://github.com/christophehurpeau/pob/issues/3001))
+* **deps:** update dependency @rollup/plugin-replace to v6.1.0 ([#3002](https://github.com/christophehurpeau/pob/issues/3002))
+
 ## [12.2.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Frollup-esbuild%4012.1.0...%40pob%2Frollup-esbuild%4012.2.0) (2026-12-12)
 
 ### Features

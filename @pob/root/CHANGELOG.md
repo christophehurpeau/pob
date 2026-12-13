@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [29.3.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4029.2.0...%40pob%2Froot%4029.3.0) (2026-12-13)
+
+### Bug Fixes
+
+* **root:** give the renovate push workflows a read-only GITHUB_TOKEN
+
+Version bump for dependency: @pob/version
+Version bump for dependency: pob-dependencies
+
+
 ## [29.2.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4029.1.0...%40pob%2Froot%4029.2.0) (2026-12-12)
 
 ### Features

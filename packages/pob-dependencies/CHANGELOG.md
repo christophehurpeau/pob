@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [29.3.0](https://github.com/christophehurpeau/pob/compare/pob-dependencies%4029.2.0...pob-dependencies%4029.3.0) (2026-12-13)
+
+Version bump for dependency: @pob/eslint-config
+Version bump for dependency: @pob/eslint-config-typescript-react
+Version bump for dependency: @pob/rollup-esbuild
+
+
 ## [29.2.0](https://github.com/christophehurpeau/pob/compare/pob-dependencies%4029.1.0...pob-dependencies%4029.2.0) (2026-12-12)
 
 ### Features

@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [68.9.1](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-config%4068.9.0...%40pob%2Feslint-config%4068.9.1) (2026-12-13)
+
+### Bug Fixes
+
+* **deps:** update dependency eslint-plugin-import-x to v4.19.1 ([#2998](https://github.com/christophehurpeau/pob/issues/2998))
+
 ## [68.9.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-config%4068.8.0...%40pob%2Feslint-config%4068.9.0) (2026-12-12)
 
 ### Features
