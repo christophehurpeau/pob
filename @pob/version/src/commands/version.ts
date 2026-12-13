@@ -50,6 +50,10 @@ import {
   findRootWorkspace,
   writePkg,
 } from "../utils/packageUtils.ts";
+import {
+  formatReleaseAssetsPattern,
+  resolveReleaseAssets,
+} from "../utils/releaseAssetsUtils.ts";
 import { updateChangelogFile } from "../utils/updateChangelog.ts";
 import type { DependencyType } from "../utils/workspaceUtils.ts";
 import {
@@ -70,6 +74,7 @@ export interface VersionCommandOptions {
   changelog: string;
   commitMessage: string;
   createRelease: boolean;
+  releaseAssets?: string;
   bumpDependentsHighestAs: "major" | "minor" | "patch";
   alwaysBumpPeerDependencies: boolean;
   gitRemote: string;
@@ -157,6 +162,9 @@ export const versionCommandAction = async (
   }
   if (options.ignoreChanges) {
     throw new UsageError("--ignore-changes is not supported yet.");
+  }
+  if (options.releaseAssets && !options.createRelease) {
+    throw new UsageError("--release-assets requires --create-release.");
   }
 
   const [conventionalCommitConfig, parsedRepoUrl, gitCurrentBranch] =
@@ -721,6 +729,62 @@ export const versionCommandAction = async (
     ),
   );
 
+  const releasedWorkspaces = [...bumpedWorkspaces.entries()].flatMap(
+    ([workspace, { newTag, newVersion }]) =>
+      newTag === null ? [] : [{ workspace, tag: newTag, version: newVersion }],
+  );
+
+  const formatReleaseAssetsPatterns = (
+    releaseAssets: string,
+  ): Map<Workspace, string> =>
+    new Map(
+      releasedWorkspaces.map(({ workspace, tag, version }) => [
+        workspace,
+        formatReleaseAssetsPattern(releaseAssets, { version, tag }),
+      ]),
+    );
+
+  // Runs before the commit: once the tag is pushed, a missing asset would
+  // leave it without a release.
+  const resolveReleaseAssetsByWorkspace = async (): Promise<
+    Map<Workspace, string[]>
+  > => {
+    if (!options.releaseAssets) return new Map();
+    const resolved = await Promise.all(
+      [...formatReleaseAssetsPatterns(options.releaseAssets)].map(
+        async ([workspace, pattern]) => ({
+          workspace,
+          pattern,
+          assets: await resolveReleaseAssets(workspace.cwd, pattern),
+        }),
+      ),
+    );
+    const missing = resolved
+      .filter(({ assets }) => assets.length === 0)
+      .map(
+        ({ workspace, pattern }) =>
+          `- ${getWorkspaceName(workspace)}: "${pattern}" in ${workspace.cwd}`,
+      );
+    if (missing.length > 0) {
+      throw new UsageError(
+        `--release-assets matched no file, nothing was committed nor tagged:\n${missing.join("\n")}`,
+      );
+    }
+    return new Map(
+      resolved.map(({ workspace, assets }) => [workspace, assets]),
+    );
+  };
+
+  if (options.dryRun && options.releaseAssets) {
+    logger.info("Release assets (checked before commit)", {
+      patterns: Object.fromEntries(
+        [...formatReleaseAssetsPatterns(options.releaseAssets)].map(
+          ([workspace, pattern]) => [getWorkspaceName(workspace), pattern],
+        ),
+      ),
+    });
+  }
+
   if (!options.dryRun) {
     logger.separator();
 
@@ -735,6 +799,8 @@ export const versionCommandAction = async (
     const changedFiles = await getDirtyFiles(project.root);
 
     if (changedFiles) {
+      const releaseAssetsByWorkspace = await resolveReleaseAssetsByWorkspace();
+
       logger.info("Commit, tag and push", {
         changedFiles,
       });
@@ -808,6 +874,7 @@ export const versionCommandAction = async (
               tag: newTag,
               body: changelog,
               prerelease: !!options.prerelease,
+              assets: releaseAssetsByWorkspace.get(workspace) ?? [],
             });
           }),
         );
@@ -917,6 +984,12 @@ export default program
     new Option("--create-release <type>", "Create a release").choices([
       "github",
     ]),
+  )
+  .addOption(
+    new Option(
+      "--release-assets <glob>",
+      "Files to attach to each created release, relative to the released workspace. %v is replaced by the version, %s by the tag. Checked before committing: fails if nothing matches.",
+    ),
   )
   .addOption(
     new Option(

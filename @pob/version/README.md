@@ -22,6 +22,8 @@ yarn @pob/version version --help
 
 `--bump-dependents-highest-as` is for updates in dependent packages. In a monorepo, when a package B has a peer dependency on package A, if A is updated with a breaking change (major), but B has no changes, B will be updated with this option. Sometimes, a major in A should update B with patch or minor. Sometimes, it should also be a major as it also breaks things for B. The default is `major`. If A is `minor` and the value is `major`, B will be updated as `minor`.
 
+`--release-assets <glob>` attaches files to each release created by `--create-release=github`. The glob is relative to the released workspace; `%v` is replaced by the new version and `%s` by the new tag, e.g. `--release-assets '.release/%v/*'`. The files must exist before the commit (build them in a `version` lifecycle script, or before running `pob-version`): if a glob matches no file, nothing is committed, tagged or pushed. Keep the assets directory in `.gitignore`, or they get committed with the release.
+
 ## Example with Github Action, for a simple repository
 
 ```yml

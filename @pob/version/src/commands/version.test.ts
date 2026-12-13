@@ -118,6 +118,20 @@ describe("version", () => {
     },
   );
 
+  it("should fail if --release-assets is passed without --create-release", async () => {
+    const { exitCode, stderr } = await executeAction({
+      ...presetOption,
+      releaseAssets: ".release/%v/*",
+      dryRun: true,
+      packageManager: "yarn",
+      cwd: fileURLToPath(
+        new URL("../../__fixtures__/yarn-basic", import.meta.url),
+      ),
+    });
+    expect(exitCode).toBe(1);
+    expect(stderr).toContain("--release-assets requires --create-release.");
+  });
+
   it("should fail when a workspace version is higher than the fixed monorepo version", async () => {
     const { exitCode, stdout, stderr } = await executeAction({
       ...presetOption,

@@ -71,9 +71,10 @@ export const createGhRelease = async (
     title: string; // title is not necessary but slack release bot shows "undefined" if not provided
     body: string;
     prerelease: boolean;
+    assets: string[];
   },
 ): Promise<void> => {
-  const { parsedRepoUrl, tag, title, body, prerelease } = opts;
+  const { parsedRepoUrl, tag, title, body, prerelease, assets } = opts;
 
   const { GH_TOKEN, GHE_API_URL } = process.env;
 
@@ -87,6 +88,7 @@ export const createGhRelease = async (
     "release",
     "create",
     tag,
+    ...assets,
     "--title",
     title,
     "--repo",
