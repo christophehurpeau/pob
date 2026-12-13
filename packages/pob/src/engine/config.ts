@@ -18,6 +18,12 @@ export type AppType =
   | "node"
   | "node-library"
   | "untranspiled-library"
+  /**
+   * a node package run from its typescript sources, with no build: node
+   * strips the types, so only erasable syntax is allowed. It emits its
+   * declarations when another workspace package depends on it.
+   */
+  | "untranspiled-node"
   | "alp-node"
   | "expo"
   | "yarn-plugin"

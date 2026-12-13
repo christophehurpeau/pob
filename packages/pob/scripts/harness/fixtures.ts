@@ -371,6 +371,61 @@ export const fixtures: Fixture[] = [
     },
   },
   {
+    name: "untranspiled-node-monorepo",
+    description:
+      "pnpm app monorepo of node packages run from their sources: one imported by the others",
+    files: {
+      ".yo-rc.json": rootYoRc({
+        project: { type: "app", packageManager: "pnpm", ci: false },
+        monorepo: {
+          ci: false,
+          testing: true,
+          testRunner: "vitest",
+          typescript: true,
+          eslint: true,
+        },
+      }),
+      "package.json": json({
+        name: "untranspiled-node-monorepo",
+        version: "1.0.0",
+        private: true,
+        license: "MIT",
+        author,
+        type: "module",
+        workspaces: ["packages/*"],
+      }),
+      "packages/core/.yo-rc.json": yoRc({
+        project: { type: "app" },
+        app: { type: "untranspiled-node", testing: true, e2e: false },
+      }),
+      "packages/core/package.json": json(
+        pkg("@untranspiled-node-monorepo/core", {
+          private: true,
+          exports: {
+            ".": {
+              types: "./dist/definitions/index.d.ts",
+              default: "./src/index.ts",
+            },
+          },
+        }),
+      ),
+      "packages/core/src/index.ts": tsSource,
+      "packages/cli/.yo-rc.json": yoRc({
+        project: { type: "app" },
+        app: { type: "untranspiled-node", testing: false, e2e: false },
+      }),
+      "packages/cli/package.json": json(
+        pkg("@untranspiled-node-monorepo/cli", {
+          private: true,
+          bin: { cli: "./src/bin/cli.ts" },
+          dependencies: { "@untranspiled-node-monorepo/core": "workspace:*" },
+        }),
+      ),
+      "packages/cli/src/bin/cli.ts":
+        'import { hello } from "@untranspiled-node-monorepo/core";\n\nhello();\n',
+    },
+  },
+  {
     name: "yarn-monorepo",
     description: "yarn pnp monorepo of untranspiled js libraries",
     files: {

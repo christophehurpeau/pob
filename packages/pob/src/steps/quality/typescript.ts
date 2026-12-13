@@ -75,6 +75,11 @@ const getPresets = (
         )
       : undefined;
   if (consumerAppsTarget) return [consumerAppsTarget];
+  if (options.untranspiledNode) {
+    return withBun
+      ? ["@pob/root/tsconfigs/targets/bun.json"]
+      : [`@pob/root/tsconfigs/targets/node-${latestLTS}.json`];
+  }
   if (options.appType === "vscode-extension") return [vscodeExtensionTarget];
 
   const babelEnvs =
@@ -244,12 +249,20 @@ const tsconfigOptions = (
   const isReferenceable =
     !options.isApp || options.isAppLibrary || monorepo.isDependency;
   const bundler = build.bundler as string | false | undefined;
+  // node resolves the other workspace packages through their exports, and
+  // the types condition of an untranspiled-node package points to the
+  // declarations it emits: paths to their sources would let a deep import
+  // type-check that node refuses at runtime
+  const untranspiledNode = options.untranspiledNode;
   return {
-    emitDefinitions: options.builddefs,
+    emitDefinitions:
+      options.builddefs ||
+      (untranspiledNode && !!monorepo.composite && monorepo.isDependency),
+    erasableSyntaxOnly: untranspiledNode,
     // oxlint-disable-next-line typescript/no-deprecated -- still read from old configs
     build: build.rollup === false || bundler === false || bundler === "tsc",
     cacheEnabled: isReferenceable,
-    monorepoPackageSrcPaths: monorepo.srcPaths,
+    monorepoPackageSrcPaths: untranspiledNode ? undefined : monorepo.srcPaths,
     monorepoPackageReferences: monorepo.references,
     // "." also includes root *.ts files, like vitest.config.ts
     rootDir: includeScripts ? "." : options.rootDir,

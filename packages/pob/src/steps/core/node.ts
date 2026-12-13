@@ -24,7 +24,10 @@ export const getOnlyLatestLTS = (ctx: PackageContext): boolean => {
     }
     case "app": {
       const appType = ctx.config.app?.type;
-      return !!appType && nodeAppTypes.includes(appType);
+      return (
+        !!appType &&
+        (nodeAppTypes.includes(appType) || appType === "untranspiled-node")
+      );
     }
     case "monorepo": {
       const project = ctx.config.project;

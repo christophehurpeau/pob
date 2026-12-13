@@ -61,6 +61,8 @@ export interface TypescriptOptions {
   onlyCheck: boolean;
   enableHashSlash: boolean;
   storybook: boolean;
+  /** run by node from its sources: see the untranspiled-node app type */
+  untranspiledNode: boolean;
 }
 
 const hashSlashAppTypes = new Set([
@@ -93,6 +95,7 @@ export const getTypescriptOptions = (
     nextConfig: false,
     enableHashSlash: false,
     storybook: false,
+    untranspiledNode: false,
     onlyCheck,
   };
   switch (getProjectKind(ctx)) {
@@ -142,6 +145,7 @@ export const getTypescriptOptions = (
         onlyLatestLTS: true,
         enableHashSlash: hashSlashAppTypes.has(type),
         storybook: !!settings.app.storybook,
+        untranspiledNode: type === "untranspiled-node",
         plugins: type === "next.js" ? ["next"] : [],
       };
     }

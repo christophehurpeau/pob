@@ -132,6 +132,7 @@ export const appTypes: readonly AppType[] = [
   "node",
   "node-library",
   "untranspiled-library",
+  "untranspiled-node",
   "alp-node",
   "expo",
   "vscode-extension",

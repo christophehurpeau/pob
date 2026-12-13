@@ -96,6 +96,23 @@ describe("typescript", () => {
     expect(pkg.devDependencies).toBeUndefined();
   });
 
+  test("untranspiled node app: type-checked only, erasable syntax, node target", async () => {
+    const plan = await runTestSteps(
+      createTestContext({
+        files: {
+          ...appFiles({ type: "untranspiled-node" }),
+          "src/index.ts": "",
+        },
+      }),
+      [typescriptStep],
+    );
+    const tsconfig = plannedContent(plan, "tsconfig.json") ?? "";
+    expect(tsconfig).toContain('"@pob/root/tsconfigs/targets/node-24.json"');
+    expect(tsconfig).toContain('"erasableSyntaxOnly": true');
+    expect(tsconfig).toContain('"noEmit": true');
+    expect(tsconfig).not.toContain('"declaration"');
+  });
+
   test("node app in a monorepo package: no tsconfig.tools.json", async () => {
     const plan = await runTestSteps(
       createTestContext({

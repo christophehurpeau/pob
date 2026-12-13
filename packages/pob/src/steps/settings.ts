@@ -140,7 +140,11 @@ export const getAppSettings = (config: PobConfig): AppSettings => {
     app,
     envs,
     babel,
-    typescript: !!(babel || config.build?.typescript),
+    typescript: !!(
+      babel ||
+      config.build?.typescript ||
+      app.type === "untranspiled-node"
+    ),
     srcDirectory: srcDirectoriesFromAppType[app.type] ?? "src",
     buildDirectory: app.distribute ? "dist" : "build",
   };
@@ -194,6 +198,8 @@ export const getAppIgnorePaths = (
       ];
     case "vscode-extension":
       return ["/dist", "/out", "/.vscode-test/", "*.vsix"];
+    case "untranspiled-node":
+      return ["/dist"];
     case "untranspiled-library":
     case "other":
     case "yarn-plugin":

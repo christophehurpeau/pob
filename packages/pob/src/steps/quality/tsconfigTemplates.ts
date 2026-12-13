@@ -10,6 +10,8 @@ const generatedHeader =
 
 export interface TsconfigTemplateOptions {
   emitDefinitions: boolean;
+  /** run by node, which only strips erasable typescript syntax */
+  erasableSyntaxOnly: boolean;
   build: boolean;
   cacheEnabled: boolean;
   /** [package name, location], undefined outside a typescript monorepo */
@@ -134,6 +136,7 @@ export const renderTsconfig = (options: TsconfigTemplateOptions): string => {
       if (options.incremental) return '    "incremental": true,\n';
       return "";
     })(),
+    options.erasableSyntaxOnly ? '    "erasableSyntaxOnly": true,\n' : "",
     "\n",
     withoutPresets
       ? `    "target": "esnext",                       /* Specify ECMAScript target version: 'ES3' (default), 'ES5', 'ES2015', 'ES2016', 'ES2017','ES2018' or 'ESNEXT'. */

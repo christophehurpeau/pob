@@ -74,6 +74,7 @@
             "next.js",
             "node-library",
             "untranspiled-library",
+            "untranspiled-node",
             "alp-node",
             "expo",
             "yarn-plugin",
