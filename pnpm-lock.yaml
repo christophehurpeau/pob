@@ -212,8 +212,8 @@ importers:
         specifier: 16.1.0
         version: 16.1.0(rollup@4.70.2)
       '@rollup/plugin-replace':
-        specifier: 6.0.3
-        version: 6.0.3(rollup@4.70.2)
+        specifier: 6.1.0
+        version: 6.1.0(rollup@4.70.2)
       '@rollup/plugin-run':
         specifier: 3.2.0
         version: 3.2.0(rollup@4.70.2)
@@ -1850,11 +1850,11 @@ packages:
       rollup:
         optional: true
 
-  '@rollup/plugin-replace@6.0.3':
-    resolution: {integrity: sha512-J4RZarRvQAm5IF0/LwUUg+obsm+xZhYnbMXmXROyoSE1ATJe3oXSb9L5MMppdxP2ylNSjv6zFBwKYjcKMucVfA==}
+  '@rollup/plugin-replace@6.1.0':
+    resolution: {integrity: sha512-u9ZL8+PvVzmxNooC718/aVLgjfO6tNFvkeyN22WALuvhLZfjlhG98dd9adKpUkQ3mWkxzZT2g8irRwf2Mk9dhA==}
     engines: {node: '>=14.0.0'}
     peerDependencies:
-      rollup: ^1.20.0||^2.0.0||^3.0.0||^4.0.0
+      rollup: ^1.20.0||^2.0.0||^3.0.0||^4.0.0||^5.0.0
     peerDependenciesMeta:
       rollup:
         optional: true
@@ -5250,7 +5250,7 @@ snapshots:
     optionalDependencies:
       rollup: 4.70.2
 
-  '@rollup/plugin-replace@6.0.3(rollup@4.70.2)':
+  '@rollup/plugin-replace@6.1.0(rollup@4.70.2)':
     dependencies:
       '@rollup/pluginutils': 5.6.1(rollup@4.70.2)
       magic-string: 0.30.21
