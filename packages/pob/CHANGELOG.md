@@ -3,6 +3,20 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [41.4.0](https://github.com/christophehurpeau/pob/compare/pob%4041.3.1...pob%4041.4.0) (2026-12-13)
+
+### Features
+
+* **pob:** add untranspiled-node app type
+
+### Bug Fixes
+
+* **pob:** keep hand-written release scripts, build in preversion only when the script exists
+* **pob:** seed src/AppEntry.tsx for expo apps
+
+Version bump for dependency: @pob/root
+
+
 ## [41.3.1](https://github.com/christophehurpeau/pob/compare/pob%4041.3.0...pob%4041.3.1) (2026-12-13)
 
 Version bump for dependency: @pob/root
