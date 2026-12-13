@@ -192,6 +192,23 @@ describe("app", () => {
     expect(pkg.scripts).toEqual({
       "upgrade-expo": "expo install expo@57 --fix",
     });
+    expect(plannedContent(plan, "src/AppEntry.tsx")).toBe(
+      'import "expo-router/entry";\n',
+    );
+  });
+
+  test("expo app: an existing src/AppEntry.tsx is kept", async () => {
+    const plan = await runTestSteps(
+      createTestContext({
+        files: {
+          ...appFiles({ type: "expo" }),
+          "src/AppEntry.tsx":
+            'import "expo-router/entry";\nimport "./global.css";\n',
+        },
+      }),
+      [appStep, appExpoStep],
+    );
+    expect(plannedOp(plan, "src/AppEntry.tsx")).toBeUndefined();
   });
 
   test("untranspiled library: main and exports from the existing entry", async () => {

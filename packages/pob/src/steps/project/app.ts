@@ -189,13 +189,20 @@ export const appViteStep = defineStep<PackageContext>({
   },
 });
 
-/** pob:app:expo */
+const appEntryPath = "src/AppEntry.tsx";
+
+/**
+ * pob:app:expo. main is always src/AppEntry.tsx, which imports expo-router's
+ * entry: the app adds its side-effect imports there (a global stylesheet),
+ * so the file is created only when absent.
+ */
 export const appExpoStep = defineStep<PackageContext>({
   name: "app:expo",
   when: (ctx) => isApp(ctx) && ctx.config.app?.type === "expo",
-  writes: ["pkg.main"],
+  writes: ["pkg.main", `files:${appEntryPath}`],
   run(ctx) {
-    ctx.pkg.set("main", "./src/AppEntry.tsx");
+    ctx.pkg.set("main", `./${appEntryPath}`);
+    ctx.output.seed(appEntryPath, 'import "expo-router/entry";\n');
   },
 });
 
