@@ -1,25 +1,55 @@
 import { UsageError } from "./UsageError.ts";
-import { execCommandWithInput } from "./execCommand.ts";
+import { execCommand, execCommandWithInput } from "./execCommand.ts";
 import type { Workspace } from "./packageUtils.ts";
+
+const extractHostnameFromGheApiUrl = (gheApiUrl: string): string | null => {
+  try {
+    const url = new URL(gheApiUrl);
+    return url.hostname || null;
+  } catch {
+    // fallback: try to strip protocol and path
+    const m = /^https?:\/\/([^/]+)/.exec(gheApiUrl);
+    return m?.[1] || null;
+  }
+};
+
+const getGheHostname = (): string | null => {
+  const { GHE_API_URL } = process.env;
+  return GHE_API_URL ? extractHostnameFromGheApiUrl(GHE_API_URL) : null;
+};
 
 export async function ensureGhCliAvailable(
   workspace: Workspace,
+  { useGhSession = false }: { useGhSession?: boolean } = {},
 ): Promise<void> {
-  const { GH_TOKEN } = process.env;
-
-  if (!GH_TOKEN) {
-    throw new UsageError('"GH_TOKEN" environment variable required');
+  if (!useGhSession && !process.env.GH_TOKEN) {
+    throw new UsageError(
+      '"GH_TOKEN" environment variable required, or use --gh-session to use the gh CLI session',
+    );
   }
 
   try {
-    // Use existing execCommand helper pattern by spawning gh --version
-    // We import execCommand lazily to avoid cycles when utils are used elsewhere
-    const { execCommand } = await import("./execCommand.ts");
     await execCommand(workspace, ["gh", "--version"]);
   } catch {
     throw new UsageError(
       'The "gh" CLI is required. Please install GitHub CLI: https://cli.github.com/',
     );
+  }
+
+  if (useGhSession) {
+    const hostname = getGheHostname();
+    try {
+      await execCommand(workspace, [
+        "gh",
+        "auth",
+        "status",
+        ...(hostname ? ["--hostname", hostname] : []),
+      ]);
+    } catch (error) {
+      throw new UsageError(
+        `The gh CLI is not authenticated. Run "gh auth login", or set "GH_TOKEN".\n${String(error instanceof Error ? error.message : error)}`,
+      );
+    }
   }
 }
 
@@ -52,17 +82,6 @@ export const parseGithubRepoUrl = (workspace: Workspace): ParsedGithubUrl => {
   return { username, reponame };
 };
 
-const extractHostnameFromGheApiUrl = (gheApiUrl: string): string | null => {
-  try {
-    const url = new URL(gheApiUrl);
-    return url.hostname || null;
-  } catch {
-    // fallback: try to strip protocol and path
-    const m = /^https?:\/\/([^/]+)/.exec(gheApiUrl);
-    return m?.[1] || null;
-  }
-};
-
 export const createGhRelease = async (
   workspace: Workspace,
   opts: {
@@ -76,14 +95,6 @@ export const createGhRelease = async (
 ): Promise<void> => {
   const { parsedRepoUrl, tag, title, body, prerelease, assets } = opts;
 
-  const { GH_TOKEN, GHE_API_URL } = process.env;
-
-  if (!GH_TOKEN) {
-    await ensureGhCliAvailable(workspace);
-    return;
-  }
-
-  // Determine hostname for GHE if provided
   const args: string[] = [
     "release",
     "create",
@@ -99,11 +110,9 @@ export const createGhRelease = async (
     args.push("--prerelease");
   }
 
-  if (GHE_API_URL) {
-    const hostname = extractHostnameFromGheApiUrl(GHE_API_URL);
-    if (hostname) {
-      args.push("--hostname", hostname);
-    }
+  const hostname = getGheHostname();
+  if (hostname) {
+    args.push("--hostname", hostname);
   }
 
   try {

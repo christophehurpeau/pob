@@ -74,6 +74,7 @@ export interface VersionCommandOptions {
   changelog: string;
   commitMessage: string;
   createRelease: boolean;
+  ghSession: boolean;
   releaseAssets?: string;
   bumpDependentsHighestAs: "major" | "minor" | "patch";
   alwaysBumpPeerDependencies: boolean;
@@ -176,7 +177,9 @@ export const versionCommandAction = async (
       getGitCurrentBranch(rootWorkspace),
       // ensure gh CLI is available early to fail fast if necessary
       options.createRelease
-        ? ensureGhCliAvailable(rootWorkspace)
+        ? ensureGhCliAvailable(rootWorkspace, {
+            useGhSession: options.ghSession,
+          })
         : Promise.resolve(undefined),
     ]);
 
@@ -920,6 +923,7 @@ export const Defaults: VersionCommandOptions = {
   changelog: "CHANGELOG.md",
   commitMessage: "chore: release %a",
   createRelease: false,
+  ghSession: false,
   bumpDependentsHighestAs: "major",
   alwaysBumpPeerDependencies: false,
   gitRemote: "origin",
@@ -984,6 +988,12 @@ export default program
     new Option("--create-release <type>", "Create a release").choices([
       "github",
     ]),
+  )
+  .addOption(
+    new Option(
+      "--gh-session",
+      'Use the gh CLI session (see "gh auth status") instead of requiring GH_TOKEN, for --create-release=github',
+    ).default(Defaults.ghSession),
   )
   .addOption(
     new Option(
