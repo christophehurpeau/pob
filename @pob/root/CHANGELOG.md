@@ -3,6 +3,11 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [29.3.1](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4029.3.0...%40pob%2Froot%4029.3.1) (2026-12-13)
+
+Version bump for dependency: @pob/version
+
+
 ## [29.3.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4029.2.0...%40pob%2Froot%4029.3.0) (2026-12-13)
 
 ### Bug Fixes
