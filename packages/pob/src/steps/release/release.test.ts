@@ -166,6 +166,7 @@ describe("release", () => {
           "package.json": json({
             name: "lib",
             pob: { bundler: "tsc", typescript: true },
+            scripts: { build: "tsc" },
           }),
           ".yo-rc.json": libYoRc({ ci: false }),
           ".github/workflows/release.yml": "name: Release\n",
@@ -178,7 +179,26 @@ describe("release", () => {
       "modify package.json",
     ]);
     expect(parse(plannedContent(plan, "package.json")).scripts).toEqual({
+      build: "tsc",
       preversion: "yarn run lint && yarn run build && repository-check-dirty",
+    });
+  });
+
+  test("without ci: no build in preversion without a build script", async () => {
+    const plan = await runTestSteps(
+      createTestContext({
+        files: {
+          "package.json": json({
+            name: "lib",
+            pob: { bundler: "tsc", typescript: true },
+          }),
+          ".yo-rc.json": libYoRc({ ci: false }),
+        },
+      }),
+      [releaseStep],
+    );
+    expect(parse(plannedContent(plan, "package.json")).scripts).toEqual({
+      preversion: "yarn run lint && repository-check-dirty",
     });
   });
 
@@ -282,6 +302,22 @@ describe("release legacy", () => {
     const kept = await run("echo");
     expect(parse(plannedContent(kept, "package.json")).scripts).toEqual({
       version: "echo",
+    });
+  });
+
+  test("keeps a release script pob did not write", async () => {
+    const release = "node scripts/release.ts preflight && pob-version version";
+    const plan = await runTestSteps(
+      createTestContext({
+        files: {
+          "package.json": json({ name: "lib", scripts: { release } }),
+          ".yo-rc.json": libYoRc({}),
+        },
+      }),
+      [legacyStepOf(releaseLegacyPart)],
+    );
+    expect(parse(plannedContent(plan, "package.json")).scripts).toEqual({
+      release,
     });
   });
 });

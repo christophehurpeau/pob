@@ -13,7 +13,7 @@ const releaseWorkflowPath = ".github/workflows/release.yml";
 /** port of pob:common:release: release workflow, or preversion without ci */
 export const releaseStep = defineStep<PackageContext>({
   name: "release",
-  reads: ["pkg.version", "pkg.activationEvents"],
+  reads: ["pkg.version", "pkg.activationEvents", "pkg.scripts.build"],
   writes: ["pkg.scripts.preversion", `files:${releaseWorkflowPath}`],
   run: (ctx) => {
     const { pkg, output } = ctx;
@@ -51,10 +51,13 @@ export const releaseStep = defineStep<PackageContext>({
     }
 
     if (options.enable && !options.ci) {
+      // the build script is the one the other steps wrote: an app monorepo
+      // without a bundler has none, even with monorepo.typescript
+      const withBuild = options.build && pkg.get("scripts.build") !== undefined;
       pkg.addScripts({
         preversion: [
           packageManagerRun(packageManager, "lint"),
-          options.build && packageManagerRun(packageManager, "build"),
+          withBuild && packageManagerRun(packageManager, "build"),
           "repository-check-dirty",
         ]
           .filter(Boolean)

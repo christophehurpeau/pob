@@ -84,6 +84,11 @@ export const huskyLegacyPart: LegacyPart = {
   },
 };
 
+/** the release scripts written by pob before the release workflow */
+const isLegacyReleaseScript = (script: unknown): boolean =>
+  typeof script === "string" &&
+  /\b(?:pob-release|standard-version|lerna (?:version|publish))\b/.test(script);
+
 /** from pob:common:release */
 export const releaseLegacyPart: LegacyPart = {
   name: "release",
@@ -99,7 +104,9 @@ export const releaseLegacyPart: LegacyPart = {
     output.removed(".github/workflows/release-please.yml");
     output.removed(".release-please-manifest.json");
     pkg.removeDevDependencies(["standard-version"]);
-    pkg.removeScripts(["release"]);
+    if (isLegacyReleaseScript(pkg.get("scripts.release"))) {
+      pkg.removeScripts(["release"]);
+    }
     if (pkg.get("scripts.version") === "pob-version") {
       pkg.removeScripts(["version"]);
     }
