@@ -345,6 +345,26 @@ describe("pnpm", () => {
     ".yo-rc.json": libYoRc({ packageManager: "pnpm" }),
   };
 
+  test("keeps the comments of pnpm-workspace.yaml", async () => {
+    const plan = await run({
+      files: {
+        ...pnpmFiles,
+        "pnpm-workspace.yaml":
+          '# workspace\nnodeLinker: hoisted\n# reviewed by hand\ntrustPolicyExclude:\n  # babel: ^6\n  - semver@6.3.1\n  # from @reviewflow/ui\n  - "@pierre/theme@2.1.0"\n# end\n',
+      },
+    });
+    const content = plannedContent(plan, "pnpm-workspace.yaml") ?? "";
+    expect(content).toContain(`# reviewed by hand
+trustPolicyExclude:
+  # babel: ^6
+  - semver@6.3.1
+  # from @reviewflow/ui
+  - "@pierre/theme@2.1.0"
+`);
+    expect(content).toContain("# workspace\n");
+    expect(content.endsWith("# end\n")).toBe(true);
+  });
+
   test("merges pnpm-workspace.yaml and removes the lockfile document", async () => {
     const plan = await run({
       files: {

@@ -8,7 +8,11 @@ import {
   isVscodeExtensionApp,
   minimumReleaseAgeExcludePatterns,
 } from "../../utils/misc.ts";
-import { parseYamlConfig, serializeYamlConfig } from "./shared.ts";
+import {
+  keepYamlComments,
+  parseYamlConfig,
+  serializeYamlConfig,
+} from "./shared.ts";
 
 export const pnpmVersionRange = "^12.0.0";
 
@@ -140,9 +144,13 @@ const writePnpmWorkspace = (ctx: PackageContext): void => {
   workspace.set("dedupePeerDependents", true);
   workspace.set("nodeLinker", "hoisted");
 
-  output.merged("pnpm-workspace.yaml", workspace, serializeYamlConfig, {
-    format: "oxfmt",
-  });
+  const initialContent = ctx.initial.read("pnpm-workspace.yaml");
+  output.merged(
+    "pnpm-workspace.yaml",
+    workspace,
+    (model) => keepYamlComments(initialContent, serializeYamlConfig(model)),
+    { format: "oxfmt" },
+  );
 };
 
 /** pob:core:pnpm: pnpm-workspace.yaml, devEngines.packageManager */
