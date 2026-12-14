@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { createMemoryFiles } from "../engine/files.ts";
 import {
   createTestContext,
   plannedContent,
@@ -207,5 +208,123 @@ export default [...pobConfig.configs.node, ...pobConfig.configs.toolsProject];
       "modify packages/a/package.json",
       "delete packages/a/.oxlintrc.json",
     ]);
+  });
+
+  test("monorepo root: react rules left to the react workspaces when only some use it", async () => {
+    const workspace = (name: string, dependencies: Record<string, string>) => ({
+      location: `packages/${name}`,
+      pkg: { name, dependencies },
+    });
+    const run = (workspaces: ReturnType<typeof workspace>[]) =>
+      runTestSteps(
+        createTestContext({
+          files: {
+            "package.json": JSON.stringify({
+              name: "root",
+              private: true,
+              type: "module",
+              workspaces: ["packages/*"],
+            }),
+            ".yo-rc.json": yoRc({
+              project: { type: "app", packageManager: "pnpm", ci: false },
+              monorepo: { eslint: true, typescript: true },
+            }),
+          },
+          facts: { isMonorepoRoot: true },
+          otherWorkspaces: workspaces,
+        }),
+        [lintStep],
+      );
+    const reactExtends = async (workspaces: ReturnType<typeof workspace>[]) =>
+      (
+        parse(plannedContent(await run(workspaces), ".oxlintrc.json"))
+          .extends as string[]
+      ).filter((value) => value.includes("typescript-react"));
+
+    expect(
+      await reactExtends([
+        workspace("webapp", { react: "19.0.0" }),
+        workspace("daemon", {}),
+      ]),
+    ).toEqual([]);
+    expect(
+      await reactExtends([
+        workspace("webapp", { react: "19.0.0" }),
+        workspace("ui", { react: "19.0.0" }),
+      ]),
+    ).toEqual([
+      "./node_modules/@pob/eslint-config-typescript-react/oxlint/react.json",
+    ]);
+  });
+
+  test("monorepo react package among others: its own .oxlintrc.json extends the root one", async () => {
+    const plan = await runTestSteps(
+      createTestContext({
+        location: "packages/webapp",
+        files: {
+          "package.json": JSON.stringify({
+            name: "webapp",
+            type: "module",
+            dependencies: { react: "19.0.0", "react-native-web": "0.21.0" },
+          }),
+          ".yo-rc.json": yoRc({
+            project: { type: "app" },
+            app: { type: "expo" },
+          }),
+          ".oxlintrc.json": JSON.stringify({
+            overrides: [{ files: ["**/*.tsx"], rules: { "no-alert": "off" } }],
+          }),
+        },
+        facts: {
+          isRoot: false,
+          inMonorepo: {
+            rootDir: "/test",
+            relative: "packages/webapp",
+            rootPkg: {},
+            rootConfig: {
+              project: { type: "app", packageManager: "pnpm" },
+              monorepo: { eslint: true, typescript: true },
+              lintIgnore: [
+                "/packages/webapp/src/generated.ts",
+                "/packages/daemon/plugin/",
+                "/.demo/",
+                "**/fixtures/",
+              ],
+            },
+          },
+        },
+        siblingPackages: [
+          {
+            location: "packages/daemon",
+            pkg: { name: "daemon" },
+            initial: createMemoryFiles({}),
+            context: undefined,
+          },
+        ],
+      }),
+      [lintStep],
+    );
+    expect(
+      parse(plannedContent(plan, "packages/webapp/.oxlintrc.json")),
+    ).toEqual({
+      extends: [
+        "../../.oxlintrc.json",
+        "../../node_modules/@pob/eslint-config-typescript-react/oxlint/react.json",
+        "../../node_modules/@pob/eslint-config-typescript-react/oxlint/react-native-web.json",
+      ],
+      overrides: [{ files: ["**/*.tsx"], rules: { "no-alert": "off" } }],
+      ignorePatterns: [
+        ".yarn",
+        "**/dist/",
+        "**/build/",
+        "**/coverage/",
+        "**/.next/",
+        "**/.tamagui/",
+        "**/.expo/",
+        "**/*.d.ts",
+        "/src/generated.ts",
+        "**/fixtures/",
+      ],
+    });
   });
 });

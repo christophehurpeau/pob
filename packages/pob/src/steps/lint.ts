@@ -1,7 +1,7 @@
 import path from "node:path";
 import { format } from "oxfmt";
 import semver from "semver";
-import type { BuildEnv } from "../engine/config.ts";
+import type { BuildEnv, PobConfig } from "../engine/config.ts";
 import type { PackageContext } from "../engine/context.ts";
 import type { JsonObject, TrackedJson } from "../engine/model.ts";
 import { defineStep } from "../engine/step.ts";
@@ -134,8 +134,10 @@ const getLintOptions = (ctx: PackageContext): LintOptions => {
   }
 };
 
-const getConfigLintIgnore = (ctx: PackageContext): string[] => {
-  const paths: unknown = ctx.config.lintIgnore ?? [];
+const getConfigLintIgnore = (
+  config: Pick<PobConfig, "lintIgnore"> | undefined,
+): string[] => {
+  const paths: unknown = config?.lintIgnore ?? [];
   if (
     !Array.isArray(paths) ||
     !paths.every((path): path is string => typeof path === "string")
@@ -253,8 +255,56 @@ const serializeFormattedJson = (model: TrackedJson): string =>
 
 const pobOxlintConfigPath = (name: string): string =>
   `./node_modules/@pob/eslint-config/oxlint/${name}.json`;
-const pobReactOxlintConfigPath = (name: string): string =>
-  `./node_modules/@pob/eslint-config-typescript-react/oxlint/${name}.json`;
+const pobReactOxlintConfigPath = (name: string, toRoot = "."): string =>
+  `${toRoot}/node_modules/@pob/eslint-config-typescript-react/oxlint/${name}.json`;
+
+const reactOxlintConfigNames = ["react", "react-native", "react-native-web"];
+
+/**
+ * react.json, then react-native-web.json for a package depending on it and
+ * react-native.json when added by hand: after module.json and node.json, which
+ * they override for import/extensions
+ */
+const getReactOxlintExtends = (
+  currentExtends: readonly string[],
+  dependencies: JsonObject | undefined,
+  toRoot?: string,
+): string[] =>
+  reactOxlintConfigNames
+    .filter(
+      (configName) =>
+        configName === "react" ||
+        (configName === "react-native-web" &&
+          !!dependencies?.["react-native-web"]) ||
+        currentExtends.includes(pobReactOxlintConfigPath(configName, toRoot)),
+    )
+    .map((configName) => pobReactOxlintConfigPath(configName, toRoot));
+
+/**
+ * The oxlint rules of react apply to every file under the config extending
+ * them: in a monorepo where only some workspaces use react, they go in the
+ * .oxlintrc.json of those workspaces, which extends the root one.
+ */
+const isReactScopedToWorkspaces = (
+  workspacePkgs: readonly JsonObject[],
+): boolean =>
+  workspacePkgs.some((workspacePkg) => pkgHasReact(workspacePkg)) &&
+  !workspacePkgs.every((workspacePkg) => pkgHasReact(workspacePkg));
+
+/**
+ * A nested config does not inherit the ignorePatterns of the root one: the
+ * root patterns of this workspace, relative to it, and the unanchored ones.
+ */
+const getWorkspaceOxlintIgnorePatterns = (
+  rootPatterns: readonly string[],
+  workspaceLocation: string,
+): string[] => {
+  const prefix = `/${workspaceLocation}/`;
+  return rootPatterns.flatMap((pattern) => {
+    if (pattern.startsWith(prefix)) return [`/${pattern.slice(prefix.length)}`];
+    return pattern.startsWith("/") ? [] : [pattern];
+  });
+};
 
 /** format, oxlint and eslint: configs, scripts and dependencies */
 export const lintStep = defineStep<PackageContext>({
@@ -330,9 +380,24 @@ export const lintStep = defineStep<PackageContext>({
         !!peerDependencies?.react ||
         (isMonorepoRoot && options.workspacesHaveReact));
     const useAppConfig = hasReact && options.isApp;
+    const reactScopedToWorkspaces = isMonorepoRoot
+      ? isReactScopedToWorkspaces(
+          ctx.monorepoWorkspaces.map((workspace) => workspace.pkg),
+        )
+      : inMonorepoPackage &&
+        isReactScopedToWorkspaces([
+          initialPkg,
+          ...ctx.siblingPackages.map((sibling) => sibling.pkg),
+        ]);
+    const rootOxlintHasReact =
+      hasReact &&
+      (!isMonorepoRoot ||
+        !!dependencies?.react ||
+        !!peerDependencies?.react ||
+        !reactScopedToWorkspaces);
     const useNode = !useBabel || babelEnvs.some((env) => env.target === "node");
 
-    const configLintIgnore = getConfigLintIgnore(ctx);
+    const configLintIgnore = getConfigLintIgnore(ctx.config);
 
     if (inRootOrStandalone) {
       const rootIgnorePatterns = new Set([
@@ -643,20 +708,8 @@ export const lintStep = defineStep<PackageContext>({
                 )
                 .map(pobOxlintConfigPath)
             : []),
-          // after module.json and node.json: they override import/extensions.
-          // react-native.json is kept when added by hand.
-          ...(hasReact
-            ? ["react", "react-native", "react-native-web"]
-                .filter(
-                  (configName) =>
-                    configName === "react" ||
-                    (configName === "react-native-web" &&
-                      !!dependencies?.["react-native-web"]) ||
-                    oxlintExtends.includes(
-                      pobReactOxlintConfigPath(configName),
-                    ),
-                )
-                .map(pobReactOxlintConfigPath)
+          ...(rootOxlintHasReact
+            ? getReactOxlintExtends(oxlintExtends, dependencies)
             : []),
           ...oxlintExtends.filter(
             (value) =>
@@ -674,7 +727,38 @@ export const lintStep = defineStep<PackageContext>({
       });
     } else {
       ctx.output.removed(eslintConfigFile);
-      ctx.output.removed(".oxlintrc.json");
+      const inMonorepo = facts.inMonorepo;
+      if (inMonorepo && hasReact && reactScopedToWorkspaces) {
+        const toRoot = path.posix.relative(inMonorepo.relative, "") || ".";
+        const rootOxlintrcPath = `${toRoot}/.oxlintrc.json`;
+        const oxlintrc = ctx.model("oxlintrc", ".oxlintrc.json");
+        const oxlintExtends = oxlintrc.get<string[]>("extends") ?? [];
+        oxlintrc.set("extends", [
+          rootOxlintrcPath,
+          ...getReactOxlintExtends(oxlintExtends, dependencies, toRoot),
+          ...oxlintExtends.filter(
+            (value) =>
+              value !== rootOxlintrcPath &&
+              !value.includes("@pob/eslint-config-typescript-react/"),
+          ),
+        ]);
+        oxlintrc.set("ignorePatterns", [
+          ...new Set([
+            ...oxlintBaseIgnorePatterns,
+            ...getWorkspaceOxlintIgnorePatterns(
+              getConfigLintIgnore(inMonorepo.rootConfig),
+              inMonorepo.relative,
+            ),
+            ...configLintIgnore,
+          ]),
+        ]);
+        ctx.output.merged(".oxlintrc.json", oxlintrc, serializeFormattedJson, {
+          format: "oxfmt",
+          always: true,
+        });
+      } else {
+        ctx.output.removed(".oxlintrc.json");
+      }
     }
 
     if (!isMonorepoRoot) {
