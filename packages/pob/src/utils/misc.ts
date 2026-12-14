@@ -156,9 +156,9 @@ export const parseRepositoryUrl = (
 
 /* oxlint-disable regexp/no-super-linear-backtracking, regexp/match-any */
 
-// <h1>, optional <p> description, then the packages table
+// <h1>, the hand-written intro, then the packages table
 const monorepoHeaderRegex =
-  /^<h1 align="center">[^]*?\n<h3>📦 Packages<\/h3>\n[^|]*(?:\|[^\n]*\n)+([^]*)$/;
+  /^<h1 align="center">[^]*?<\/h1>\n([^]*?)<h3>📦 Packages<\/h3>\n[^|]*(?:\|[^\n]*\n)+([^]*)$/;
 
 // <h1>, then the <p> description and badges blocks
 const libHeaderRegex =
@@ -172,21 +172,36 @@ const matchFirst = (content: string, regexes: RegExp[]): string => {
   return content;
 };
 
+export interface MonorepoReadmeParts {
+  /** between the title and the packages table */
+  intro: string;
+  /** after the packages table */
+  content: string;
+}
+
 /**
- * The hand-written body of a monorepo README, after the generated header. The
- * body is found by matching the header itself, not the first heading.
+ * The hand-written parts of a monorepo README, around the generated title and
+ * packages table. They are found by matching the header itself, not the first
+ * heading.
  */
-export const extractMonorepoReadmeContent = (
+export const extractMonorepoReadmeParts = (
   readmeFullContent: string,
-): string =>
-  matchFirst(readmeFullContent, [
-    monorepoHeaderRegex,
-    // legacy headers
-    /^<h1 align="center"[^#*]+([^]+)$/,
-    /^<h3 align="center"[^#*]+([^]+)$/,
-    /^<h3[^#*]+([^]+)$/,
-    /^#[^#*]+([^]+)$/,
-  ]);
+): MonorepoReadmeParts => {
+  const match = monorepoHeaderRegex.exec(readmeFullContent);
+  if (match) {
+    return { intro: (match[1] ?? "").trim(), content: (match[2] ?? "").trim() };
+  }
+  return {
+    intro: "",
+    content: matchFirst(readmeFullContent, [
+      // legacy headers
+      /^<h1 align="center"[^#*]+([^]+)$/,
+      /^<h3 align="center"[^#*]+([^]+)$/,
+      /^<h3[^#*]+([^]+)$/,
+      /^#[^#*]+([^]+)$/,
+    ]),
+  };
+};
 
 /** The hand-written body of a lib README, after the generated header. */
 export const extractLibReadmeContent = (readmeFullContent: string): string =>

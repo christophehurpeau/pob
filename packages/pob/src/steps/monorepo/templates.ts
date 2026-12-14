@@ -129,17 +129,19 @@ const readmePackageRow = (pkg: JsonObject): string => {
 export const monorepoReadmeTemplate = ({
   title,
   packages,
+  intro,
   content,
 }: {
   title: string;
   packages: readonly JsonObject[];
+  intro: string;
   content: string;
 }): string =>
   `<h1 align="center">
   ${escapeHtml(title)}
 </h1>
 
-<h3>📦 Packages</h3>
+${intro ? `${intro}\n\n` : ""}<h3>📦 Packages</h3>
 
 This repository is a monorepo using workspaces.
 

@@ -3,7 +3,7 @@ import type { PackageContext } from "../../engine/context.ts";
 import type { JsonObject } from "../../engine/model.ts";
 import { defineStep } from "../../engine/step.ts";
 import { getWorkspaceGlobs } from "../../engine/workspace.ts";
-import { extractMonorepoReadmeContent } from "../../utils/misc.ts";
+import { extractMonorepoReadmeParts } from "../../utils/misc.ts";
 import { workspacePkg } from "./packages.ts";
 import { isMonorepoRoot } from "./settings.ts";
 import { monorepoReadmeTemplate } from "./templates.ts";
@@ -112,8 +112,9 @@ export const monorepoWorkspacesStep = defineStep<PackageContext>({
         monorepoReadmeTemplate({
           title,
           packages,
-          content:
-            current === undefined ? "" : extractMonorepoReadmeContent(current),
+          ...(current === undefined
+            ? { intro: "", content: "" }
+            : extractMonorepoReadmeParts(current)),
         }),
       { format: "oxfmt" },
     );

@@ -359,6 +359,41 @@ kept
 `);
   });
 
+  test("workspaces: readme intro between the title and the packages kept", async () => {
+    const plan = await runTestSteps(
+      createRoot({
+        pkg: { name: "intro-monorepo", workspaces: ["packages/*"] },
+        files: {
+          "README.md":
+            '<h1 align="center">\n  old\n</h1>\n\n<p align="center">\n  what it is\n</p>\n\nSee [SCOPE.md](./SCOPE.md).\n\n<h3>📦 Packages</h3>\n\n| a |\n| - |\n\n## Usage\n\nkept\n',
+        },
+        workspacePackages: [],
+      }),
+      [monorepoWorkspacesStep],
+    );
+    expect(plannedContent(plan, "README.md")).toBe(`<h1 align="center">
+  intro
+</h1>
+
+<p align="center">
+  what it is
+</p>
+
+See [SCOPE.md](./SCOPE.md).
+
+<h3>📦 Packages</h3>
+
+This repository is a monorepo using workspaces.
+
+| Package | Version | Description |
+| ------- | ------- | ----------- |
+
+## Usage
+
+kept
+`);
+  });
+
   test("legacy: lerna, flow and old tsconfigs", async () => {
     const plan = await runTestSteps(
       createRoot({
