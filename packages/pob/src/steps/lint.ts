@@ -689,6 +689,8 @@ export const lintStep = defineStep<PackageContext>({
             !useTypescript &&
             type === "commonjs" &&
             pobOxlintConfigPath("commonjs"),
+          // rules that do not fit the VS Code api (webview messaging)
+          options.vscodeExtension && pobOxlintConfigPath("vscode-extension"),
           // type-aware rules: oxlint fails without tsgolint, even in a
           // project without TypeScript files
           useTypescript && pobOxlintConfigPath("typescript"),
