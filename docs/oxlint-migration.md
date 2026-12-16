@@ -265,6 +265,7 @@ Deprecated rules removed from the eslint config, not ported (checked against fix
 - `no-new-object`: replaced by `no-object-constructor` (`base.json`), which also reports `Object()` and not `new Object(value)`.
 - `no-buffer-constructor`: `unicorn/no-new-buffer` reports `new Buffer()`, `node-js/no-deprecated-api` (`node.json`) reports `Buffer()`; elsewhere `no-undef` reports `Buffer`.
 - `no-floating-decimal`, `template-curly-spacing`: oxfmt.
+- `unicorn/number-literal-case`: oxfmt, which writes hexadecimal digits in lowercase where the rule wants them in uppercase (the oxlint rule has no option). It was removed from `base.json`: `0xd8_00` could not pass both.
 - `no-mixed-operators`: oxfmt adds the parentheses for every group we used, except `%` with `**`.
 - `no-return-await`: not replaced, like TS files (`typescript/return-await` with `error-handling-correctness-only`, the `strictTypeChecked` value).
 - `no-new-require` (core): not replaced, `n/no-new-require` stays for `.cjs`/`.cts` files.

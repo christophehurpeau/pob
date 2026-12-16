@@ -578,7 +578,7 @@
   "unicorn/no-useless-switch-case": "evaluate",
   "unicorn/no-useless-undefined": "evaluate",
   "unicorn/no-zero-fractions": "evaluate",
-  "unicorn/number-literal-case": "enabled",
+  "unicorn/number-literal-case": "rejected",
   "unicorn/numeric-separators-style": "enabled",
   "unicorn/prefer-add-event-listener": "js-plugin",
   "unicorn/prefer-array-find": "enabled",
