@@ -46,7 +46,7 @@
   "dependencies": {
     "@pob/eslint-config": "workspace:*",
     "eslint-plugin-import-x": "4.19.1",
-    "eslint-plugin-react-x": "5.30.8"
+    "eslint-plugin-react-x": "5.30.9"
   },
   "devDependencies": {
     "@types/node": "24.19.5",
