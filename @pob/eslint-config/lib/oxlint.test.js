@@ -63,6 +63,13 @@ describe("oxlint/base.json", () => {
     ]);
   });
 
+  // unicorn/number-literal-case wants uppercase digits, oxfmt writes lowercase
+  it("accepts number literals as oxfmt writes them", async () => {
+    expect(
+      await lint(project.cwd, "export const a = [0xd8_00, 1e3, 0b11];\n"),
+    ).toEqual([]);
+  });
+
   it("respects oxlint-disable directives", async () => {
     expect(
       await lint(
