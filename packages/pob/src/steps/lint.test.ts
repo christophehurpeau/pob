@@ -8,7 +8,11 @@ import {
   plannedContent,
   runTestSteps,
 } from "../engine/testing.ts";
-import { lintStep } from "./lint.ts";
+import {
+  getWorkspaceOxlintOverrides,
+  lintStep,
+  rebaseOxlintOverrideOnWorkspace,
+} from "./lint.ts";
 
 const yoRc = (pob: unknown): string => JSON.stringify({ pob });
 
@@ -454,5 +458,110 @@ export default [...pobConfig.configs.node, ...pobConfig.configs.toolsProject];
     expect(
       parse(plannedContent(plan, "packages/webapp/.oxlintrc.json")).overrides,
     ).toEqual([testsOverride, workspaceOverride]);
+  });
+});
+
+describe("rebaseOxlintOverrideOnWorkspace", () => {
+  const rules = { "import/extensions": "off" };
+  test("keeps the unanchored patterns", () => {
+    expect(
+      rebaseOxlintOverrideOnWorkspace(
+        { files: ["**/*.test.ts", "*.config.js"], rules },
+        "packages/react-liwi",
+      ),
+    ).toEqual({ files: ["**/*.test.ts", "*.config.js"], rules });
+  });
+  test("strips the path of the workspace", () => {
+    expect(
+      rebaseOxlintOverrideOnWorkspace(
+        {
+          files: [
+            "packages/react-liwi/src/**",
+            "@todo-example/*/src/**",
+            "packages/liwi-{mongo,store}/src/**",
+          ],
+          rules,
+        },
+        "packages/liwi-store",
+      ),
+    ).toEqual({ files: ["src/**"], rules });
+    expect(
+      rebaseOxlintOverrideOnWorkspace(
+        { files: ["@todo-example/*/src/**", "packages/react-liwi/src/**"] },
+        "@todo-example/vite",
+      ),
+    ).toEqual({ files: ["src/**"] });
+  });
+  test("keeps the globstar matching the path of the workspace", () => {
+    expect(
+      rebaseOxlintOverrideOnWorkspace(
+        { files: ["packages/**/src/*.ts"] },
+        "packages/react-liwi",
+      ),
+    ).toEqual({ files: ["**/src/*.ts"] });
+  });
+  test("drops the override with no files in the workspace", () => {
+    expect(
+      rebaseOxlintOverrideOnWorkspace(
+        { files: ["packages/react-liwi/src/**", "scripts/**"], rules },
+        "@todo-example/vite",
+      ),
+    ).toBeUndefined();
+    expect(
+      rebaseOxlintOverrideOnWorkspace(
+        { files: ["packages/react-liwi"] },
+        "packages/react-liwi",
+      ),
+    ).toBeUndefined();
+  });
+  test("rebases excludeFiles, dropped when none is in the workspace", () => {
+    expect(
+      rebaseOxlintOverrideOnWorkspace(
+        {
+          files: ["**/*.ts"],
+          excludeFiles: [
+            "**/*.d.ts",
+            "packages/react-liwi/src/generated/**",
+            "packages/liwi-store/**",
+          ],
+        },
+        "packages/react-liwi",
+      ),
+    ).toEqual({
+      files: ["**/*.ts"],
+      excludeFiles: ["**/*.d.ts", "src/generated/**"],
+    });
+    expect(
+      rebaseOxlintOverrideOnWorkspace(
+        { files: ["**/*.ts"], excludeFiles: ["packages/liwi-store/**"] },
+        "packages/react-liwi",
+      ),
+    ).toEqual({ files: ["**/*.ts"] });
+  });
+});
+
+describe("getWorkspaceOxlintOverrides", () => {
+  test("copies the root overrides rebased on the workspace, then its own", () => {
+    const own = { files: ["**/*.tsx"], rules: { "no-alert": "off" } };
+    expect(
+      getWorkspaceOxlintOverrides(
+        [
+          { files: ["**/*.ts"], rules: { a: "error" } },
+          { files: ["packages/react-liwi/src/**"], rules: { b: "off" } },
+          { files: ["@todo-example/vite/src/**"], rules: { c: "off" } },
+        ],
+        [
+          { files: ["**/*.ts"], rules: { a: "warn" } },
+          { files: ["packages/react-liwi/src/**"], rules: { b: "warn" } },
+          { files: ["src/**"], rules: { b: "error" } },
+          own,
+        ],
+        "packages/react-liwi",
+      ),
+    ).toEqual([
+      { files: ["**/*.ts"], rules: { a: "error" } },
+      { files: ["src/**"], rules: { b: "off" } },
+      own,
+    ]);
   });
 });

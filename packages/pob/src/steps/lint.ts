@@ -374,25 +374,96 @@ const sameOverrideFiles = (a: JsonObject, b: JsonObject): boolean =>
   isDeepStrictEqual(a.excludeFiles, b.excludeFiles);
 
 /**
+ * A root glob, relative to the workspace: undefined when it matches no file of
+ * the workspace. oxlint matches a glob without a slash at any depth. A `**`
+ * segment in the workspace path can match deeper directories too, so the glob
+ * keeps it.
+ */
+const rebaseOxlintGlobOnWorkspace = (
+  pattern: string,
+  workspaceLocation: string,
+): string | undefined => {
+  if (!pattern.includes("/") || pattern.startsWith("**/")) return pattern;
+  const segments = pattern.split("/");
+  const locationSegments = workspaceLocation.split("/");
+  for (const [index, locationSegment] of locationSegments.entries()) {
+    const segment = segments[index];
+    if (segment === undefined) return undefined;
+    if (segment === "**") return segments.slice(index).join("/");
+    if (!path.posix.matchesGlob(locationSegment, segment)) return undefined;
+  }
+  const rebased = segments.slice(locationSegments.length).join("/");
+  return rebased || undefined;
+};
+
+const rebaseOxlintGlobsOnWorkspace = (
+  patterns: unknown,
+  workspaceLocation: string,
+): string[] =>
+  Array.isArray(patterns)
+    ? patterns.flatMap((pattern: unknown) => {
+        if (typeof pattern !== "string") return [];
+        const rebased = rebaseOxlintGlobOnWorkspace(pattern, workspaceLocation);
+        return rebased === undefined ? [] : [rebased];
+      })
+    : [];
+
+/**
+ * oxlint resolves the globs of an override relative to the config holding it:
+ * a root override copied in a workspace config, with its globs relative to the
+ * workspace. undefined when none of its files are in the workspace.
+ */
+export const rebaseOxlintOverrideOnWorkspace = (
+  override: JsonObject,
+  workspaceLocation: string,
+): JsonObject | undefined => {
+  const files = rebaseOxlintGlobsOnWorkspace(override.files, workspaceLocation);
+  if (files.length === 0) return undefined;
+  const { excludeFiles, ...rebased } = override;
+  const rebasedExcludeFiles = rebaseOxlintGlobsOnWorkspace(
+    excludeFiles,
+    workspaceLocation,
+  );
+  return {
+    ...rebased,
+    files,
+    ...(rebasedExcludeFiles.length > 0 && {
+      excludeFiles: rebasedExcludeFiles,
+    }),
+  };
+};
+
+/**
  * oxlint applies the overrides of the extended configs in order, then the own
  * ones: the root config's own overrides would lose to those of the react
  * configs extended after it. Copied first in the workspace overrides, they
  * keep their precedence, as when react was in the root config. An override
- * with the files of a root override is its copy, replaced by its current
- * version: an override removed from the root, or whose files changed, stays.
+ * with the files of a root override, rebased on the workspace or not, is its
+ * copy, replaced by its current version: an override removed from the root,
+ * or whose files changed, stays.
  */
-const getWorkspaceOxlintOverrides = (
+export const getWorkspaceOxlintOverrides = (
   rootOverrides: readonly JsonObject[],
   workspaceOverrides: readonly JsonObject[],
-): JsonObject[] => [
-  ...rootOverrides,
-  ...workspaceOverrides.filter(
-    (override) =>
-      !rootOverrides.some((rootOverride) =>
-        sameOverrideFiles(rootOverride, override),
-      ),
-  ),
-];
+  workspaceLocation: string,
+): JsonObject[] => {
+  const rebasedRootOverrides = rootOverrides.flatMap((rootOverride) => {
+    const rebased = rebaseOxlintOverrideOnWorkspace(
+      rootOverride,
+      workspaceLocation,
+    );
+    return rebased ? [rebased] : [];
+  });
+  return [
+    ...rebasedRootOverrides,
+    ...workspaceOverrides.filter(
+      (override) =>
+        ![...rootOverrides, ...rebasedRootOverrides].some((rootOverride) =>
+          sameOverrideFiles(rootOverride, override),
+        ),
+    ),
+  ];
+};
 
 /** format, oxlint and eslint: configs, scripts and dependencies */
 export const lintStep = defineStep<PackageContext>({
@@ -822,6 +893,7 @@ export const lintStep = defineStep<PackageContext>({
         const overrides = getWorkspaceOxlintOverrides(
           (rootOxlintrc?.overrides as JsonObject[] | undefined) ?? [],
           oxlintrc.get<JsonObject[]>("overrides") ?? [],
+          inMonorepo.relative,
         );
         if (overrides.length > 0) oxlintrc.set("overrides", overrides);
         oxlintrc.set("ignorePatterns", [
