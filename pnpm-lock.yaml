@@ -332,8 +332,8 @@ importers:
         specifier: 7.1.5
         version: 7.1.5
       nightingale:
-        specifier: 18.2.0
-        version: 18.2.0
+        specifier: 18.3.0
+        version: 18.3.0
       semver:
         specifier: 7.8.6
         version: 7.8.6
@@ -2588,9 +2588,9 @@ packages:
     resolution: {integrity: sha512-zbB9rCJAT1rbjiVDb2hqKFHNYLxgtk8NURxZ3IZwD3F6NtxbXZQCnnSi1Lkx+IDohdPlFp222wVALIheZJQSEg==}
     engines: {node: '>=8'}
 
-  ansi-styles@6.2.3:
-    resolution: {integrity: sha512-4Dj6M28JB+oAH8kFkTLUo+a2jwOFkuqb3yucU0CANcRRUbxS0cP0nZYCGjcc3BNXwRIsUVmDGgzawme7zvJHvg==}
-    engines: {node: '>=12'}
+  ansi-styles@7.0.0:
+    resolution: {integrity: sha512-kKvt3m4uwzqL0wlkPd09CmljPJGOZZ4D0fP65sqFSvPkMRKhNi+74MgIJ5QxE6SxqB4t4KyUFGg8+n5zjo6hew==}
+    engines: {node: '>=22'}
 
   argparse@2.0.1:
     resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
@@ -3520,17 +3520,17 @@ packages:
     resolution: {integrity: sha512-kl3OKYQCWjcTvlTDgwBq2QcRajmEyD5VV9jf2sHF27SOgY/Fhf2YxSzeqFO6u+GSyU1uNMD9xg2N04949022aA==}
     engines: {node: '>=22.18.0'}
 
-  nightingale-logger@18.2.0:
-    resolution: {integrity: sha512-ni7Qztw3bb2GTuNyyo0YxHEDaUNL14lP/fhJOjNFUqK8nc9ZGpBWmdp3+3MKrZbonEEvK7vkHo8ktTb+grqsOQ==}
-    engines: {node: '>=22.18.0'}
+  nightingale-logger@18.3.0:
+    resolution: {integrity: sha512-NboLpUO8mxUMA8vWdHcyLGPCk3gejvf/JhYjNRT84JSpXyzGiwztNAQ3wg2OXPKBnJMLtvZzHuK+8XqFo3SrCQ==}
+    engines: {node: ^22.23.4 || ^24.22.1 || >=26.13.0}
 
   nightingale-types@18.2.0:
     resolution: {integrity: sha512-4eGgasLzIzyeAXz2ASosL3RHZ8awLMLrYV/xCeYbFN+dJFJ9Wx0y/vztFrOno2QmWXiDrYpyaH6Vi3Jdc389QQ==}
     engines: {node: '>=22.18.0'}
 
-  nightingale@18.2.0:
-    resolution: {integrity: sha512-MGsxgfDURV6LOLc5joCtlD4HjraGQSZcdXz72O8NI+hEy838UhV+BT2bMy7asAB7cbwMfACZL7WyrqoLbHDwbg==}
-    engines: {node: '>=22.18.0'}
+  nightingale@18.3.0:
+    resolution: {integrity: sha512-1Gb2qhE3qdv3jUPtLxrbHvPGh227zUbw1L94C0JcjIYPbHyWs/eEQs9E05ubPG7/1zie2uS0v7CodynjHZqoYw==}
+    engines: {node: ^22.23.4 || ^24.22.1 || >=26.13.0}
 
   node-releases@2.0.57:
     resolution: {integrity: sha512-kQK9LGGFiHtrWiNhZtA7Qbw17AQz+dmsEKODRIVTXA9+e5MS/2gZEBhYJt13GrAz5/IOZKddH/0Z3TP/Zgo+yw==}
@@ -5847,7 +5847,7 @@ snapshots:
     dependencies:
       color-convert: 2.0.1
 
-  ansi-styles@6.2.3: {}
+  ansi-styles@7.0.0: {}
 
   argparse@2.0.1: {}
 
@@ -6754,7 +6754,7 @@ snapshots:
 
   nightingale-levels@18.2.0: {}
 
-  nightingale-logger@18.2.0:
+  nightingale-logger@18.3.0:
     dependencies:
       '@types/node': 24.19.5
       nightingale-levels: 18.2.0
@@ -6764,12 +6764,12 @@ snapshots:
     dependencies:
       nightingale-levels: 18.2.0
 
-  nightingale@18.2.0:
+  nightingale@18.3.0:
     dependencies:
       '@types/node': 24.19.5
-      ansi-styles: 6.2.3
+      ansi-styles: 7.0.0
       nightingale-levels: 18.2.0
-      nightingale-logger: 18.2.0
+      nightingale-logger: 18.3.0
       nightingale-types: 18.2.0
 
   node-releases@2.0.57: {}
