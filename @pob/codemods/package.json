@@ -22,7 +22,7 @@
     "src",
     "build",
     "bin",
-    "lib/index.js",
+    "lib",
     "!**/*.test.*"
   ],
   "type": "module",
