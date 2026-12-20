@@ -13,15 +13,18 @@ import {
   getCiNodeMajorVersions,
   getPushWorkflowRequiredChecks,
 } from "./requiredChecks.ts";
+import type { RequiredCheck } from "./requiredChecks.ts";
 
 const yoRc = (pob: unknown): string => JSON.stringify({ pob });
 
+let publishedChecks: RequiredCheck[] | undefined;
 let publishedContexts: unknown;
 const readContextsStep = defineStep<PackageContext>({
   name: "read-contexts",
-  reads: ["ci.contexts"],
+  reads: ["ci.requiredChecks"],
   run: (ctx) => {
-    publishedContexts = ctx.model("ci").get("contexts");
+    publishedChecks = ctx.model("ci").get<RequiredCheck[]>("requiredChecks");
+    publishedContexts = publishedChecks?.map(({ context }) => context);
   },
 });
 
@@ -103,6 +106,17 @@ describe("ci", () => {
     );
     expect(workflow).toContain("uses: actions/dependency-review-action@v5");
     expect(workflow).toContain("fail-on-scopes: runtime, development, unknown");
+  });
+
+  test("dependency review: required once its workflow is on the branch", async () => {
+    await runCi(libFiles({ testing: false }));
+    expect(publishedChecks).toContainEqual({
+      context: "dependency-review",
+      workflow: ".github/workflows/dependency-review.yml",
+    });
+    expect(
+      publishedChecks?.filter(({ workflow }) => workflow !== undefined),
+    ).toHaveLength(1);
   });
 
   test("bun: no dependency review, the dependency graph does not read bun.lock", async () => {
