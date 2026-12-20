@@ -159,6 +159,18 @@ export const typesNodeDevDependencyVersion = (
   const minMajor = getMinMajor(enginesNode);
   if (minMajor === undefined) return currentDevVersion;
   const currentMinMajor = getMinMajor(currentDevVersion);
+  // Exception while engines.node admits 22: @types/node 22 pins
+  // undici-types ~6.21.0, which pnpm's trustPolicy no-downgrade rejects, so a
+  // pinned 22 moves to the pob-dependencies version (24). Remove once
+  // engines.node requires 24.
+  if (
+    minMajor === 22 &&
+    currentMinMajor === 22 &&
+    semver.valid(currentDevVersion) &&
+    semver.major(pinnedVersion) >= 24
+  ) {
+    return pinnedVersion;
+  }
   if (currentMinMajor === undefined || currentMinMajor >= minMajor) {
     return currentDevVersion;
   }

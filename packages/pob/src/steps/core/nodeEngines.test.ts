@@ -23,6 +23,24 @@ describe("typesNodeDevDependencyVersion", () => {
     );
   });
 
+  it("moves a pinned 22 to the pinned 24 while engines admit 22 (undici-types trust downgrade)", () => {
+    expect(typesNodeDevDependencyVersion("22.19.3", NODE_22, PINNED)).toBe(
+      PINNED,
+    );
+  });
+
+  it("keeps a pinned major above engines min major other than 22", () => {
+    expect(typesNodeDevDependencyVersion("24.1.0", ">=20.0.0", "26.0.0")).toBe(
+      "24.1.0",
+    );
+  });
+
+  it("keeps a devDependencies range satisfying engines min major", () => {
+    expect(typesNodeDevDependencyVersion(">=22.0.0", NODE_22, PINNED)).toBe(
+      ">=22.0.0",
+    );
+  });
+
   it("keeps devDependencies with the same major", () => {
     expect(typesNodeDevDependencyVersion("24.1.0", NODE_24, PINNED)).toBe(
       "24.1.0",
