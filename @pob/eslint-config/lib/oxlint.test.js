@@ -63,6 +63,13 @@ describe("oxlint/base.json", () => {
     ]);
   });
 
+  // unicorn/number-literal-case wants uppercase digits, oxfmt writes lowercase
+  it("accepts number literals as oxfmt writes them", async () => {
+    expect(
+      await lint(project.cwd, "export const a = [0xd8_00, 1e3, 0b11];\n"),
+    ).toEqual([]);
+  });
+
   it("respects oxlint-disable directives", async () => {
     expect(
       await lint(
@@ -298,6 +305,25 @@ describe.each([
         ),
       ].toSorted(),
     ).toEqual(expected);
+  });
+});
+
+// the messaging api of a webview takes a message only, not a target origin
+describe.each([
+  { fileNames: [], expected: ["unicorn(require-post-message-target-origin)"] },
+  { fileNames: ["vscode-extension.json"], expected: [] },
+])("oxlint/$fileNames for a VS Code extension", ({ fileNames, expected }) => {
+  const project = useProject({}, [
+    baseConfigPath,
+    ...fileNames.map((fileName) => path.join(oxlintConfigsDir, fileName)),
+  ]);
+
+  it("lints a message posted to a webview", async () => {
+    const diagnostics = await lint(
+      project.cwd,
+      "export const notify = (webview) => webview.postMessage({});\n",
+    );
+    expect(diagnostics.map(({ code }) => code)).toEqual(expected);
   });
 });
 

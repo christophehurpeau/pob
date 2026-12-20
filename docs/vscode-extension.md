@@ -23,13 +23,21 @@
 
 - `files` in `package.json`: what the extension ships besides `package.json` and the readme (`dist`, the icon, themes...). vsce refuses a pattern matching no file. pob sets `["dist"]` when it is missing, adds `CHANGELOG.md` and `LICENSE` once they exist, and removes `.vscodeignore`: a denylist would have to exclude every file pob generates, and vsce refuses both together. Check with `vsce ls --no-dependencies`.
 - `@types/vscode`, at the version of `engines.vscode`.
+- With a webview, the DOM types: the generated `tsconfig.json` only loads the types of the extension host. A declaration file next to the webview code adds them to the program:
+
+  ```ts
+  /// <reference lib="dom" />
+  /// <reference lib="dom.iterable" />
+  ```
+
+- Integration tests run by `vscode-test`, when there are some: bundled to `out`, outside of the `*.test.ts` files the unit test runner picks up. The push workflow does not run them.
 
 ## What pob generates
 
 - `scripts.package`: `vsce package --no-dependencies`, with `--allow-star-activation` when `activationEvents` has `*`. The extension ships its bundle without `node_modules`.
 - `scripts.vscode:prepublish`: runs `build`, vsce calls it before packaging.
 - `tsconfig.json` type-checks `src` for the node version of VS Code's Electron (the maintenance LTS), without emitting.
-- `eslint.config.js` resolves the `vscode` module, which only has types.
+- `eslint.config.js` resolves the `vscode` module, which only has types, and `.oxlintrc.json` extends `oxlint/vscode-extension.json`, which turns off `unicorn/require-post-message-target-origin`: the messaging api of a webview takes no target origin.
 - `dist`, `out`, `.vscode-test` and `*.vsix` ignored by git, oxfmt, oxlint and eslint.
 - The push workflow, as for every app, and the release workflow below.
 

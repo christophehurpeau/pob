@@ -795,7 +795,6 @@
     "unicorn/no-useless-length-check": "error",
     "unicorn/no-useless-promise-resolve-reject": "error",
     "unicorn/no-useless-spread": "error",
-    "unicorn/number-literal-case": "error",
     "unicorn/numeric-separators-style": [
       "error",
       {
