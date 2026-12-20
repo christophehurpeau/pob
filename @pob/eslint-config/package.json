@@ -25,6 +25,7 @@
     "oxlint/module.json",
     "oxlint/node.json",
     "oxlint/typescript.json",
+    "oxlint/vscode-extension.json",
     "utils.js",
     "!**/*.test.*"
   ],
