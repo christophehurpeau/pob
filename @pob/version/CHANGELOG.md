@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [9.5.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fversion%409.4.0...%40pob%2Fversion%409.5.0) (2026-12-20)
+
+### Features
+
+* **deps:** update dependency nightingale to v18.3.0 ([#3029](https://github.com/christophehurpeau/pob/issues/3029))
+
 ## [9.4.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fversion%409.3.1...%40pob%2Fversion%409.4.0) (2026-12-20)
 
 Version bump for dependency: @pob/rollup-esbuild

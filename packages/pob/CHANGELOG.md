@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [41.6.0](https://github.com/christophehurpeau/pob/compare/pob%4041.5.4...pob%4041.6.0) (2026-12-20)
+
+### Bug Fixes
+
+* **pob:** use @types/node 24 instead of 22 while engines admit 22 ([#3030](https://github.com/christophehurpeau/pob/issues/3030))
+
+Version bump for dependency: @pob/root
+
+
 ## [41.5.4](https://github.com/christophehurpeau/pob/compare/pob%4041.5.3...pob%4041.5.4) (2026-12-20)
 
 ### Bug Fixes

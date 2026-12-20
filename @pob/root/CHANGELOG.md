@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [29.6.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4029.5.0...%40pob%2Froot%4029.6.0) (2026-12-20)
+
+### Features
+
+* **deps:** update dependency oxlint-tsgolint to v7.1.2000 ([#3025](https://github.com/christophehurpeau/pob/issues/3025))
+
+Version bump for dependency: @pob/version
+
+
 ## [29.5.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4029.4.0...%40pob%2Froot%4029.5.0) (2026-12-20)
 
 ### Features
