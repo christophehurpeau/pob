@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [41.5.4](https://github.com/christophehurpeau/pob/compare/pob%4041.5.3...pob%4041.5.4) (2026-12-20)
+
+### Bug Fixes
+
+* **pob:** typecheck the react native storybook in .rnstorybook ([#3028](https://github.com/christophehurpeau/pob/issues/3028))
+
 ## [41.5.3](https://github.com/christophehurpeau/pob/compare/pob%4041.5.2...pob%4041.5.3) (2026-12-20)
 
 ### Bug Fixes
