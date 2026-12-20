@@ -148,11 +148,8 @@ export const typesNodeDependencyRange = (
 /**
  * devDependencies["@types/node"] for engines.node. Never added, never
  * lowered. A pinned devDependency stays pinned
- * (check-package-dependencies/require-pinned-versions), and moves to the
- * pob-dependencies version when that one is a newer major satisfying the min
- * major: Renovate never moves @types/node majors, and older lines pin
- * undici-types versions that pnpm's trustPolicy no-downgrade rejects
- * (@types/node 22 pins undici-types ~6.21.0).
+ * (check-package-dependencies/require-pinned-versions), with the
+ * pob-dependencies version when it satisfies the min major.
  */
 export const typesNodeDevDependencyVersion = (
   currentDevVersion: string,
@@ -162,14 +159,23 @@ export const typesNodeDevDependencyVersion = (
   const minMajor = getMinMajor(enginesNode);
   if (minMajor === undefined) return currentDevVersion;
   const currentMinMajor = getMinMajor(currentDevVersion);
-  if (currentMinMajor === undefined) return currentDevVersion;
-  const pinnedMajor = semver.major(pinnedVersion);
+  // Exception while engines.node admits 22: @types/node 22 pins
+  // undici-types ~6.21.0, which pnpm's trustPolicy no-downgrade rejects, so a
+  // pinned 22 moves to the pob-dependencies version (24). Remove once
+  // engines.node requires 24.
   if (
+    minMajor === 22 &&
+    currentMinMajor === 22 &&
     semver.valid(currentDevVersion) &&
-    pinnedMajor >= minMajor &&
-    currentMinMajor < pinnedMajor
+    semver.major(pinnedVersion) >= 24
   ) {
     return pinnedVersion;
   }
-  return currentMinMajor >= minMajor ? currentDevVersion : `>=${minMajor}.0.0`;
+  if (currentMinMajor === undefined || currentMinMajor >= minMajor) {
+    return currentDevVersion;
+  }
+  return semver.valid(currentDevVersion) &&
+    semver.major(pinnedVersion) >= minMajor
+    ? pinnedVersion
+    : `>=${minMajor}.0.0`;
 };
