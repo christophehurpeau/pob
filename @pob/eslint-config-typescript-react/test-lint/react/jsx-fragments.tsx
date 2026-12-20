@@ -1,7 +1,7 @@
 import { Fragment, Fragment as Fragment2 } from "react";
 import { Fragment as JsxRuntimeFragment } from "react/jsx-runtime";
 
-export const fragment = (
+export const InvalidFragment = (
   // oxlint-disable-next-line react/jsx-fragments
   <Fragment>
     <div />
@@ -9,7 +9,7 @@ export const fragment = (
   </Fragment>
 );
 
-export const aliasedFragment = (
+export const InvalidAliasedFragment = (
   // oxlint-disable-next-line react/jsx-fragments
   <Fragment2>
     <div />
@@ -17,8 +17,20 @@ export const aliasedFragment = (
   </Fragment2>
 );
 
+// oxlint-disable-next-line react/jsx-fragments
+export const InvalidTextFragment = <Fragment>text</Fragment>;
+
+// oxlint-disable-next-line react/jsx-key
+export const InvalidFragmentWithoutKey = ["a", "b"].map((name) => (
+  // oxlint-disable-next-line react/jsx-fragments
+  <Fragment>
+    <div>{name}</div>
+    <div />
+  </Fragment>
+));
+
 // not reported by oxlint: Fragment not imported from react
-export const jsxRuntimeFragment = (
+export const InvalidJsxRuntimeFragment = (
   <JsxRuntimeFragment>
     <div />
     <div />
@@ -34,7 +46,7 @@ export const Valid = (
 
 export const ValidWithKey = ["a", "b"].map((name) => (
   <Fragment key={name}>
-    <div />
+    <div>{name}</div>
     <div />
   </Fragment>
 ));
