@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [41.6.1](https://github.com/christophehurpeau/pob/compare/pob%4041.6.0...pob%4041.6.1) (2026-12-20)
+
+### Bug Fixes
+
+* **pob:** rebase the root oxlint overrides copied in a workspace config on the workspace ([#3032](https://github.com/christophehurpeau/pob/issues/3032))
+* **pob:** require a status check only once its workflow is on the protected branch ([#3031](https://github.com/christophehurpeau/pob/issues/3031))
+
 ## [41.6.0](https://github.com/christophehurpeau/pob/compare/pob%4041.5.4...pob%4041.6.0) (2026-12-20)
 
 ### Bug Fixes
