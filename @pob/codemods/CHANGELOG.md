@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.23.1](https://github.com/christophehurpeau/pob/compare/%40pob%2Fcodemods%400.23.0...%40pob%2Fcodemods%400.23.1) (2026-12-20)
+
+### Bug Fixes
+
+* **codemods:** publish every lib file ([#3020](https://github.com/christophehurpeau/pob/issues/3020))
+
 ## [0.23.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fcodemods%400.22.0...%40pob%2Fcodemods%400.23.0) (2026-12-20)
 
 ### Features

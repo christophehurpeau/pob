@@ -3,6 +3,11 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [41.5.1](https://github.com/christophehurpeau/pob/compare/pob%4041.5.0...pob%4041.5.1) (2026-12-20)
+
+Version bump for dependency: @pob/codemods
+
+
 ## [41.5.0](https://github.com/christophehurpeau/pob/compare/pob%4041.4.0...pob%4041.5.0) (2026-12-20)
 
 ### Features
