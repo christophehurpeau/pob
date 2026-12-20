@@ -4,6 +4,7 @@ import type { JsonObject } from "../../engine/model.ts";
 import { defineStep } from "../../engine/step.ts";
 import { getWorkspaceGlobs } from "../../engine/workspace.ts";
 import { extractMonorepoReadmeParts } from "../../utils/misc.ts";
+import { getPnpmVersionRanges } from "../package-managers/pnpmVersion.ts";
 import { workspacePkg } from "./packages.ts";
 import { isMonorepoRoot } from "./settings.ts";
 import { monorepoReadmeTemplate } from "./templates.ts";
@@ -23,7 +24,12 @@ const setEngines = (ctx: PackageContext): void => {
     case "pnpm":
       // checks the version locally: devEngines.packageManager is ignored by
       // pnpm
-      pkg.set("engines.pnpm", ">= 12.0.0");
+      pkg.set(
+        "engines.pnpm",
+        getPnpmVersionRanges(
+          ctx.initial.readJson<JsonObject>("package.json") ?? {},
+        ).enginesRange,
+      );
       pkg.delete("engines.yarn");
       break;
     case "yarn":

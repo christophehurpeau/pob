@@ -296,7 +296,8 @@ export const fixtures: Fixture[] = [
   },
   {
     name: "pnpm-monorepo",
-    description: "pnpm monorepo with a typescript library and a node app",
+    description:
+      "pnpm monorepo with a typescript library and a node app, and a pnpm floor raised by hand",
     files: {
       ".yo-rc.json": rootYoRc({
         project: { type: "lib", packageManager: "pnpm", ci: true },
@@ -322,6 +323,13 @@ export const fixtures: Fixture[] = [
         author,
         type: "module",
         workspaces: ["packages/*"],
+        devEngines: {
+          packageManager: {
+            name: "pnpm",
+            version: "^12.18.0",
+            onFail: "ignore",
+          },
+        },
       }),
       "packages/lib-a/.yo-rc.json": yoRc({
         project: { type: "lib" },
