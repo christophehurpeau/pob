@@ -17,6 +17,7 @@ import {
   getLibSettings,
   getMonorepoSettings,
   getProjectKind,
+  getRootMonorepoSettingsFromWorkspace,
   hasReact as pkgHasReact,
 } from "./settings.ts";
 
@@ -303,6 +304,66 @@ const getWorkspaceOxlintIgnorePatterns = (
   return rootPatterns.flatMap((pattern) => {
     if (pattern.startsWith(prefix)) return [`/${pattern.slice(prefix.length)}`];
     return pattern.startsWith("/") ? [] : [pattern];
+  });
+};
+
+interface RootOxlintIgnoreOptions {
+  storybook: boolean;
+  storybookReactNative: boolean;
+  rootIgnorePaths: readonly string[];
+  configLintIgnore: readonly string[];
+  /** paths at the root, which a workspace config never needs */
+  rootLevel?: {
+    generatedDocs: boolean;
+    buildPath: string | undefined;
+    rollupConfig: boolean;
+    designSync: boolean;
+  };
+}
+
+/** ignorePatterns of the root .oxlintrc.json, after oxlintBaseIgnorePatterns */
+const getRootOxlintIgnorePatterns = ({
+  storybook,
+  storybookReactNative,
+  rootIgnorePaths,
+  configLintIgnore,
+  rootLevel,
+}: RootOxlintIgnoreOptions): string[] => {
+  const ignorePatterns = new Set<string>();
+  if (rootLevel?.generatedDocs) ignorePatterns.add("/generated-docs");
+  if (rootLevel?.buildPath && !rootIgnorePaths.includes(rootLevel.buildPath)) {
+    ignorePatterns.add(rootLevel.buildPath);
+  }
+  if (rootLevel?.rollupConfig) ignorePatterns.add("/rollup.config.mjs");
+  if (storybook) ignorePatterns.add("**/storybook-static/");
+  if (storybookReactNative) {
+    ignorePatterns.add("**/.rnstorybook/");
+    // generated in .storybook/ by sb-rn-get-stories
+    ignorePatterns.add("**/storybook.requires.ts");
+  }
+  if (rootLevel?.designSync) {
+    ignorePatterns.add("/.design-sync/");
+    ignorePatterns.add("/.ds-sync/");
+    ignorePatterns.add("/ds-bundle/");
+  }
+  for (const ignorePath of rootIgnorePaths) {
+    if (!ignorePath.startsWith("#")) ignorePatterns.add(ignorePath);
+  }
+  for (const ignorePath of configLintIgnore) ignorePatterns.add(ignorePath);
+  return [...ignorePatterns];
+};
+
+/** the patterns the root .oxlintrc.json ignores, computed from a workspace */
+const getWorkspaceRootOxlintIgnorePatterns = (
+  ctx: PackageContext,
+): string[] => {
+  const rootSettings = getRootMonorepoSettingsFromWorkspace(ctx);
+  if (!rootSettings || !ctx.facts.inMonorepo) return [];
+  return getRootOxlintIgnorePatterns({
+    storybook: !!rootSettings.monorepo.storybook,
+    storybookReactNative: !!rootSettings.monorepo.storybookReactNative,
+    rootIgnorePaths: rootSettings.rootIgnorePaths,
+    configLintIgnore: getConfigLintIgnore(ctx.facts.inMonorepo.rootConfig),
   });
 };
 
@@ -594,40 +655,6 @@ export const lintStep = defineStep<PackageContext>({
     ctx.output.removed(invalidEslintConfigFile);
 
     if (inRootOrStandalone) {
-      const getRootIgnorePatterns = (): Set<string> => {
-        const ignorePatterns = new Set<string>();
-        if (isMonorepoRoot && options.documentation) {
-          ignorePatterns.add("/generated-docs");
-        }
-        if (!isMonorepoRoot && useTypescript) {
-          const buildPath = `/${options.buildDirectory}`;
-          if (!options.rootIgnorePaths.includes(buildPath)) {
-            ignorePatterns.add(buildPath);
-          }
-        }
-        if (isMonorepoRoot && options.build) {
-          ignorePatterns.add("/rollup.config.mjs");
-        }
-        if (options.storybook) ignorePatterns.add("**/storybook-static/");
-        if (options.storybookReactNative) {
-          ignorePatterns.add("**/.rnstorybook/");
-          // generated in .storybook/ by sb-rn-get-stories
-          ignorePatterns.add("**/storybook.requires.ts");
-        }
-        if (ctx.initial.exists(".design-sync/config.json")) {
-          ignorePatterns.add("/.design-sync/");
-          ignorePatterns.add("/.ds-sync/");
-          ignorePatterns.add("/ds-bundle/");
-        }
-        for (const ignorePath of options.rootIgnorePaths) {
-          if (!ignorePath.startsWith("#")) ignorePatterns.add(ignorePath);
-        }
-        for (const ignorePath of configLintIgnore) {
-          ignorePatterns.add(ignorePath);
-        }
-        return ignorePatterns;
-      };
-
       const eslintConfigPath = path.join(ctx.dir, eslintConfigFile);
       const eslintConfigContent = await renderEslintConfig(
         eslintConfigPath,
@@ -721,7 +748,24 @@ export const lintStep = defineStep<PackageContext>({
         ].filter((value): value is string => !!value),
       );
       oxlintrc.set("ignorePatterns", [
-        ...new Set([...oxlintBaseIgnorePatterns, ...getRootIgnorePatterns()]),
+        ...new Set([
+          ...oxlintBaseIgnorePatterns,
+          ...getRootOxlintIgnorePatterns({
+            storybook: options.storybook,
+            storybookReactNative: options.storybookReactNative,
+            rootIgnorePaths: options.rootIgnorePaths,
+            configLintIgnore,
+            rootLevel: {
+              generatedDocs: isMonorepoRoot && options.documentation,
+              buildPath:
+                !isMonorepoRoot && useTypescript
+                  ? `/${options.buildDirectory}`
+                  : undefined,
+              rollupConfig: isMonorepoRoot && options.build,
+              designSync: ctx.initial.exists(".design-sync/config.json"),
+            },
+          }),
+        ]),
       ]);
       ctx.output.merged(".oxlintrc.json", oxlintrc, serializeFormattedJson, {
         format: "oxfmt",
@@ -748,7 +792,7 @@ export const lintStep = defineStep<PackageContext>({
           ...new Set([
             ...oxlintBaseIgnorePatterns,
             ...getWorkspaceOxlintIgnorePatterns(
-              getConfigLintIgnore(inMonorepo.rootConfig),
+              getWorkspaceRootOxlintIgnorePatterns(ctx),
               inMonorepo.relative,
             ),
             ...configLintIgnore,
