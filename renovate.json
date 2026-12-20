@@ -49,7 +49,7 @@
       "rangeStrategy": "bump"
     },
     {
-      "matchFileNames": ["packages/pob-dependencies"],
+      "matchFileNames": ["packages/pob-dependencies/package.json"],
       "matchDepTypes": ["devDependencies"],
       "semanticCommitType": "feat"
     },
