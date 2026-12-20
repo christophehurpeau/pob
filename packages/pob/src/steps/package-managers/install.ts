@@ -6,6 +6,7 @@ import type { EffectDefinition } from "../../engine/effects.ts";
 import type { JsonObject, TrackedJson } from "../../engine/model.ts";
 import { defineStep } from "../../engine/step.ts";
 import { getPnpmArgs, parsePnpmWorkspace } from "./pnpm.ts";
+import { getPnpmVersionRanges } from "./pnpmVersion.ts";
 import { runCommand } from "./shared.ts";
 import { parseYarnrc } from "./yarn.ts";
 
@@ -172,8 +173,11 @@ const commandArgs = (
   packageManager: PackageManager,
   cwd: string,
   args: string[],
+  pnpmVersionRange: string | undefined,
 ): string[] =>
-  packageManager === "pnpm" ? [...getPnpmArgs(cwd), ...args] : args;
+  packageManager === "pnpm" && pnpmVersionRange
+    ? [...getPnpmArgs(cwd, pnpmVersionRange), ...args]
+    : args;
 
 const formatCommand = (
   packageManager: PackageManager,
@@ -195,6 +199,7 @@ const commandEffect = ({
   env,
   ignoreFailure,
   mayModify,
+  pnpmVersionRange,
 }: {
   id: string;
   packageManager: PackageManager;
@@ -204,6 +209,7 @@ const commandEffect = ({
   env?: Record<string, string>;
   ignoreFailure?: boolean;
   mayModify?: readonly string[];
+  pnpmVersionRange?: string;
 }): EffectDefinition => ({
   id,
   reason,
@@ -211,10 +217,12 @@ const commandEffect = ({
   mayModify,
   command: formatCommand(packageManager, args, env),
   run: ({ cwd }) => {
-    runCommand(cwd, packageManager, commandArgs(packageManager, cwd, args), {
-      env,
-      ignoreFailure,
-    });
+    runCommand(
+      cwd,
+      packageManager,
+      commandArgs(packageManager, cwd, args, pnpmVersionRange),
+      { env, ignoreFailure },
+    );
   },
 });
 
@@ -241,10 +249,14 @@ const planInstall = (
   reasons: readonly string[],
 ): void => {
   const commands = installCommands[packageManager];
+  const { devEnginesRange: pnpmVersionRange } = getPnpmVersionRanges(
+    ctx.initial.readJson<JsonObject>("package.json") ?? {},
+  );
   ctx.effects.add(
     commandEffect({
       id: "install",
       packageManager,
+      pnpmVersionRange,
       args: commands.install.args,
       env: commands.install.env,
       reason: reasons.join(", "),
@@ -257,6 +269,7 @@ const planInstall = (
       commandEffect({
         id: "dedupe",
         packageManager,
+        pnpmVersionRange,
         args: ["dedupe"],
         reason: "after install",
         after: ["install"],
@@ -270,6 +283,7 @@ const planInstall = (
       commandEffect({
         id: "build",
         packageManager,
+        pnpmVersionRange,
         args: ["run", buildScript],
         reason: "after install",
         after: ["install", "dedupe", "yarn-sdks", "yarn-format"],

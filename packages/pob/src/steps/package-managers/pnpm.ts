@@ -8,13 +8,12 @@ import {
   isVscodeExtensionApp,
   minimumReleaseAgeExcludePatterns,
 } from "../../utils/misc.ts";
+import { getPnpmVersionRanges } from "./pnpmVersion.ts";
 import {
   keepYamlComments,
   parseYamlConfig,
   serializeYamlConfig,
 } from "./shared.ts";
-
-export const pnpmVersionRange = "^12.0.0";
 
 export const parsePnpmWorkspace = parseYamlConfig();
 
@@ -74,11 +73,11 @@ const getRunningPnpmVersion = (cwd: string): string | undefined => {
  * The running pnpm can be older than the version pob requires, for example in
  * the renovate workflow after a pnpm major update.
  */
-export const getPnpmArgs = (cwd: string): string[] => {
+export const getPnpmArgs = (cwd: string, versionRange: string): string[] => {
   const runningVersion = getRunningPnpmVersion(cwd);
-  return runningVersion && satisfies(runningVersion, pnpmVersionRange)
+  return runningVersion && satisfies(runningVersion, versionRange)
     ? []
-    : ["with", pnpmVersionRange];
+    : ["with", versionRange];
 };
 
 export const isPnpmEnabled = (ctx: PackageContext): boolean =>
@@ -188,7 +187,9 @@ export const pnpmStep = defineStep<PackageContext>({
     pkg.delete("packageManager");
     pkg.set("devEngines.packageManager", {
       name: "pnpm",
-      version: pnpmVersionRange,
+      version: getPnpmVersionRanges(
+        ctx.initial.readJson<JsonObject>("package.json") ?? {},
+      ).devEnginesRange,
       onFail: "ignore",
     });
 
