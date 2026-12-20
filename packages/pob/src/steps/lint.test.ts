@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { describe, expect, test } from "vitest";
 import { createMemoryFiles } from "../engine/files.ts";
 import {
@@ -386,5 +389,70 @@ export default [...pobConfig.configs.node, ...pobConfig.configs.toolsProject];
       "/playwright-report/",
       "/test-results/",
     ]);
+  });
+  test("monorepo react package among others: the root overrides keep precedence over the react configs", async () => {
+    const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), "pob-lint-"));
+    const testsOverride = {
+      files: ["**/*.test.{ts,tsx}"],
+      rules: { "import/extensions": ["error", "always"] },
+    };
+    fs.writeFileSync(
+      path.join(rootDir, ".oxlintrc.json"),
+      JSON.stringify({ overrides: [testsOverride] }),
+    );
+    const workspaceOverride = {
+      files: ["**/*.tsx"],
+      rules: { "no-alert": "off" },
+    };
+    const plan = await runTestSteps(
+      createTestContext({
+        location: "packages/webapp",
+        files: {
+          "package.json": JSON.stringify({
+            name: "webapp",
+            type: "module",
+            dependencies: { react: "19.0.0" },
+          }),
+          ".yo-rc.json": yoRc({
+            project: { type: "app" },
+            app: { type: "expo" },
+          }),
+          ".oxlintrc.json": JSON.stringify({
+            overrides: [
+              {
+                files: ["**/*.test.{ts,tsx}"],
+                rules: { "import/extensions": "off" },
+              },
+              workspaceOverride,
+            ],
+          }),
+        },
+        facts: {
+          isRoot: false,
+          inMonorepo: {
+            rootDir,
+            relative: "packages/webapp",
+            rootPkg: {},
+            rootConfig: {
+              project: { type: "app", packageManager: "pnpm" },
+              monorepo: { eslint: true, typescript: true },
+            },
+          },
+        },
+        siblingPackages: [
+          {
+            location: "packages/daemon",
+            pkg: { name: "daemon" },
+            initial: createMemoryFiles({}),
+            context: undefined,
+          },
+        ],
+      }),
+      [lintStep],
+    );
+    fs.rmSync(rootDir, { recursive: true });
+    expect(
+      parse(plannedContent(plan, "packages/webapp/.oxlintrc.json")).overrides,
+    ).toEqual([testsOverride, workspaceOverride]);
   });
 });

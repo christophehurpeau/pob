@@ -1,8 +1,10 @@
 import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { format } from "oxfmt";
 import semver from "semver";
 import type { BuildEnv, PobConfig } from "../engine/config.ts";
 import type { PackageContext } from "../engine/context.ts";
+import { createDiskFiles } from "../engine/files.ts";
 import type { JsonObject, TrackedJson } from "../engine/model.ts";
 import { defineStep } from "../engine/step.ts";
 import {
@@ -367,6 +369,31 @@ const getWorkspaceRootOxlintIgnorePatterns = (
   });
 };
 
+const sameOverrideFiles = (a: JsonObject, b: JsonObject): boolean =>
+  isDeepStrictEqual(a.files, b.files) &&
+  isDeepStrictEqual(a.excludeFiles, b.excludeFiles);
+
+/**
+ * oxlint applies the overrides of the extended configs in order, then the own
+ * ones: the root config's own overrides would lose to those of the react
+ * configs extended after it. Copied first in the workspace overrides, they
+ * keep their precedence, as when react was in the root config. An override
+ * with the files of a root override is its copy, replaced by its current
+ * version: an override removed from the root, or whose files changed, stays.
+ */
+const getWorkspaceOxlintOverrides = (
+  rootOverrides: readonly JsonObject[],
+  workspaceOverrides: readonly JsonObject[],
+): JsonObject[] => [
+  ...rootOverrides,
+  ...workspaceOverrides.filter(
+    (override) =>
+      !rootOverrides.some((rootOverride) =>
+        sameOverrideFiles(rootOverride, override),
+      ),
+  ),
+];
+
 /** format, oxlint and eslint: configs, scripts and dependencies */
 export const lintStep = defineStep<PackageContext>({
   name: "lint",
@@ -386,6 +413,7 @@ export const lintStep = defineStep<PackageContext>({
     "pkg.scripts.format:check",
     "oxlintrc.extends",
     "oxlintrc.ignorePatterns",
+    "oxlintrc.overrides",
     "files:.oxfmtrc.jsonc",
     "files:.oxlintrc.json",
     "files:eslint.config.js",
@@ -788,6 +816,14 @@ export const lintStep = defineStep<PackageContext>({
               !value.includes("@pob/eslint-config-typescript-react/"),
           ),
         ]);
+        const rootOxlintrc = createDiskFiles(
+          inMonorepo.rootDir,
+        ).readJson<JsonObject>(".oxlintrc.json");
+        const overrides = getWorkspaceOxlintOverrides(
+          (rootOxlintrc?.overrides as JsonObject[] | undefined) ?? [],
+          oxlintrc.get<JsonObject[]>("overrides") ?? [],
+        );
+        if (overrides.length > 0) oxlintrc.set("overrides", overrides);
         oxlintrc.set("ignorePatterns", [
           ...new Set([
             ...oxlintBaseIgnorePatterns,
