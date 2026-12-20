@@ -1,18 +1,40 @@
-import { Fragment as Fragment2 } from "react";
-import { Fragment } from "react/jsx-runtime";
+import { Fragment, Fragment as Fragment2 } from "react";
+import { Fragment as JsxRuntimeFragment } from "react/jsx-runtime";
 
-// not reported by oxlint: Fragment not imported from react
-export const fragment1 = (
+export const fragment = (
+  // oxlint-disable-next-line react/jsx-fragments
   <Fragment>
     <div />
     <div />
   </Fragment>
 );
 
-export const fragment2 = (
-  // oxlint-disable-next-line react/jsx-fragments -- oxlint resolves aliases of react's Fragment
+export const aliasedFragment = (
+  // oxlint-disable-next-line react/jsx-fragments
   <Fragment2>
     <div />
     <div />
   </Fragment2>
 );
+
+// not reported by oxlint: Fragment not imported from react
+export const jsxRuntimeFragment = (
+  <JsxRuntimeFragment>
+    <div />
+    <div />
+  </JsxRuntimeFragment>
+);
+
+export const Valid = (
+  <>
+    <div />
+    <div />
+  </>
+);
+
+export const ValidWithKey = ["a", "b"].map((name) => (
+  <Fragment key={name}>
+    <div />
+    <div />
+  </Fragment>
+));
