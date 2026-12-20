@@ -19,9 +19,11 @@ import { json, rootProject, yoRc } from "./testUtils.ts";
 
 const ciStep = defineStep<PackageContext>({
   name: "ci",
-  writes: ["ci.contexts"],
+  writes: ["ci.requiredChecks"],
   run: (ctx) => {
-    ctx.model("ci").set("contexts", ["build", "test"]);
+    ctx
+      .model("ci")
+      .set("requiredChecks", [{ context: "build" }, { context: "test" }]);
   },
 });
 
@@ -114,9 +116,11 @@ interface Recorded {
 
 const createFakeDependencies = ({
   requestError,
+  getErrors = {},
   gitResults = {},
 }: {
   requestError?: Error;
+  getErrors?: Record<string, Error>;
   gitResults?: Record<string, GitResult>;
 }): GithubDependencies & Recorded => {
   const calls: string[] = [];
@@ -126,7 +130,11 @@ const createFakeDependencies = ({
     messages,
     request: (method, url, body) => {
       calls.push(`${method} ${url}${body ? ` ${JSON.stringify(body)}` : ""}`);
-      if (method === "GET") return Promise.resolve({ login: "account" });
+      if (method === "GET") {
+        const getError = getErrors[url];
+        if (getError) return Promise.reject(getError);
+        return Promise.resolve({ login: "account" });
+      }
       if (method === "POST" && requestError) {
         return Promise.reject(requestError);
       }
@@ -151,7 +159,20 @@ const info: GithubRepositoryInfo = {
   description: "desc",
   license: undefined,
   ciEnabled: true,
-  ciContexts: ["build"],
+  requiredChecks: [{ context: "build" }],
+};
+
+const dependencyReviewWorkflow = ".github/workflows/dependency-review.yml";
+const dependencyReviewContentsUrl = `repos/account/repo/contents/${dependencyReviewWorkflow}?ref=main`;
+const infoWithDependencyReview: GithubRepositoryInfo = {
+  ...info,
+  requiredChecks: [
+    { context: "build" },
+    { context: "dependency-review", workflow: dependencyReviewWorkflow },
+  ],
+};
+const mainExists = {
+  "ls-remote --heads origin main": { status: 0, stdout: "abc main\n" },
 };
 
 describe("github effects", () => {
@@ -219,10 +240,77 @@ describe("github effects", () => {
 
   test("no branch protection without ci contexts", async () => {
     const deps = createFakeDependencies({});
-    await configureProtectionRule({ ...info, ciContexts: [] }, deps);
+    await configureProtectionRule({ ...info, requiredChecks: [] }, deps);
     expect(deps.calls).toEqual([]);
     expect(deps.messages).toEqual([
       "warn: No ci contexts: branch protection not configured",
+    ]);
+  });
+
+  test("requires a check once its workflow is on the branch", async () => {
+    const deps = createFakeDependencies({ gitResults: mainExists });
+    await configureProtectionRule(infoWithDependencyReview, deps);
+    expect(deps.calls.slice(0, 3).map((call) => call.split(" {")[0])).toEqual([
+      "git ls-remote --heads origin main",
+      `GET ${dependencyReviewContentsUrl}`,
+      "PUT repos/account/repo/branches/main/protection",
+    ]);
+    expect(deps.calls[2]).toContain('"contexts":["build","dependency-review"]');
+    expect(deps.messages).toEqual([]);
+  });
+
+  test("does not require a check whose workflow is not on the branch yet", async () => {
+    const deps = createFakeDependencies({
+      gitResults: mainExists,
+      getErrors: {
+        [dependencyReviewContentsUrl]: new GithubRequestError(
+          "GET",
+          dependencyReviewContentsUrl,
+          404,
+          "",
+        ),
+      },
+    });
+    await configureProtectionRule(infoWithDependencyReview, deps);
+    expect(deps.calls[2]).toContain('"contexts":["build"]');
+    expect(deps.messages).toEqual([
+      `log: "dependency-review" not required on main until ${dependencyReviewWorkflow} is merged into it: run pob update again then`,
+    ]);
+  });
+
+  test("no required status checks when none has its workflow on the branch", async () => {
+    const deps = createFakeDependencies({
+      gitResults: mainExists,
+      getErrors: {
+        [dependencyReviewContentsUrl]: new GithubRequestError(
+          "GET",
+          dependencyReviewContentsUrl,
+          404,
+          "",
+        ),
+      },
+    });
+    await configureProtectionRule(
+      {
+        ...info,
+        requiredChecks: [
+          { context: "dependency-review", workflow: dependencyReviewWorkflow },
+        ],
+      },
+      deps,
+    );
+    expect(deps.calls[2]).toContain('"required_status_checks":null');
+  });
+
+  test("leaves the protection unchanged when the workflow lookup fails", async () => {
+    const deps = createFakeDependencies({
+      gitResults: mainExists,
+      getErrors: { [dependencyReviewContentsUrl]: new Error("network") },
+    });
+    await configureProtectionRule(infoWithDependencyReview, deps);
+    expect(deps.calls.some((call) => call.startsWith("PUT"))).toBe(false);
+    expect(deps.messages).toEqual([
+      "error: Failed to configure main branch protection",
     ]);
   });
 

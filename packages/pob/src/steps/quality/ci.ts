@@ -16,6 +16,7 @@ import {
   getCiNodeMajorVersions,
   getPushWorkflowRequiredChecks,
 } from "./requiredChecks.ts";
+import type { RequiredCheck } from "./requiredChecks.ts";
 import type { CiOptions } from "./settings.ts";
 import { getCiOptions } from "./settings.ts";
 
@@ -78,14 +79,14 @@ const writePushWorkflow = (
 
 /**
  * Github actions workflows of a root. Publishes the status checks the push
- * and dependency review workflows report in `ci.contexts`, required by the
- * branch protection.
+ * and dependency review workflows report in `ci.requiredChecks`, required by
+ * the branch protection.
  */
 export const ciStep = defineStep<PackageContext>({
   name: "ci",
   reads: ["pkg.scripts.checks"],
   writes: [
-    "ci.contexts",
+    "ci.requiredChecks",
     `files:${pushWorkflowPath}`,
     `files:${documentationWorkflowPath}`,
     `files:${dependencyReviewWorkflowPath}`,
@@ -109,12 +110,18 @@ export const ciStep = defineStep<PackageContext>({
       ctx.output.removed(dependencyReviewWorkflowPath);
     }
 
-    ctx
-      .model("ci")
-      .set("contexts", [
-        ...pushContexts,
-        ...(dependencyReview ? [dependencyReviewCheck] : []),
-      ]);
+    const requiredChecks: RequiredCheck[] = [
+      ...pushContexts.map((context) => ({ context })),
+      ...(dependencyReview
+        ? [
+            {
+              context: dependencyReviewCheck,
+              workflow: dependencyReviewWorkflowPath,
+            },
+          ]
+        : []),
+    ];
+    ctx.model("ci").set("requiredChecks", requiredChecks);
 
     if (options.enable && !options.isApp && options.documentation) {
       ctx.output.owned(

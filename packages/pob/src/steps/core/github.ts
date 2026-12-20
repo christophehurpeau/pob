@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import os from "node:os";
 import type { PackageContext } from "../../engine/context.ts";
 import { defineStep } from "../../engine/step.ts";
+import type { RequiredCheck } from "../quality/requiredChecks.ts";
 import { getGitRepository } from "./gitRepository.ts";
 
 const MISSING_TOKEN_HELP =
@@ -62,7 +63,7 @@ export interface GithubRepositoryInfo {
   /** branch protection is only configured with ci */
   ciEnabled: boolean;
   /** required status checks, from the ci step */
-  ciContexts: readonly string[];
+  requiredChecks: readonly RequiredCheck[];
 }
 
 const readTokenFromKeychain = (): string | undefined => {
@@ -148,12 +149,52 @@ const runGitOrThrow = (git: RunGit, args: string[]): void => {
   }
 };
 
+const fileExistsOnBranch = async (
+  info: GithubRepositoryInfo,
+  deps: GithubDependencies,
+  { branch, path }: { branch: string; path: string },
+): Promise<boolean> => {
+  try {
+    await deps.request(
+      "GET",
+      `repos/${info.owner}/${info.repo}/contents/${path}?ref=${branch}`,
+    );
+    return true;
+  } catch (error) {
+    if (error instanceof GithubRequestError && error.status === 404) {
+      return false;
+    }
+    throw error;
+  }
+};
+
+const getBranchRequiredContexts = async (
+  info: GithubRepositoryInfo,
+  deps: GithubDependencies,
+  branch: string,
+): Promise<string[]> => {
+  const contexts: string[] = [];
+  for (const { context, workflow } of info.requiredChecks) {
+    if (
+      workflow &&
+      !(await fileExistsOnBranch(info, deps, { branch, path: workflow }))
+    ) {
+      deps.log(
+        `"${context}" not required on ${branch} until ${workflow} is merged into it: run pob update again then`,
+      );
+      continue;
+    }
+    contexts.push(context);
+  }
+  return contexts;
+};
+
 export const configureProtectionRule = async (
   info: GithubRepositoryInfo,
   deps: GithubDependencies,
 ): Promise<void> => {
   if (!info.ciEnabled) return;
-  if (info.ciContexts.length === 0) {
+  if (info.requiredChecks.length === 0) {
     deps.warn("No ci contexts: branch protection not configured");
     return;
   }
@@ -163,14 +204,13 @@ export const configureProtectionRule = async (
       const result = deps.git(["ls-remote", "--heads", "origin", branch]);
       const branchExists = result.status === 0 && result.stdout.trim() !== "";
       if (branchExists) {
+        const contexts = await getBranchRequiredContexts(info, deps, branch);
         await deps.request(
           "PUT",
           `repos/${info.owner}/${info.repo}/branches/${branch}/protection`,
           {
-            required_status_checks: {
-              strict: false,
-              contexts: info.ciContexts,
-            },
+            required_status_checks:
+              contexts.length === 0 ? null : { strict: false, contexts },
             enforce_admins: false,
             required_pull_request_reviews: null,
             restrictions: null,
@@ -381,7 +421,7 @@ const planGithubSync = (
 export const githubStep = defineStep<PackageContext>({
   name: "github",
   when: (ctx) => ctx.facts.isRoot,
-  reads: ["pkg.description", "pkg.license", "ci.contexts"],
+  reads: ["pkg.description", "pkg.license", "ci.requiredChecks"],
   run: (ctx) => {
     const repository = getGitRepository(ctx, { warn: false });
     if (repository?.gitHost !== "github") return;
@@ -391,7 +431,8 @@ export const githubStep = defineStep<PackageContext>({
       description: ctx.pkg.get<string>("description"),
       license: ctx.pkg.get<string>("license"),
       ciEnabled: !!ctx.config.project.ci,
-      ciContexts: ctx.model("ci").get<string[]>("contexts") ?? [],
+      requiredChecks:
+        ctx.model("ci").get<RequiredCheck[]>("requiredChecks") ?? [],
     };
     if (repository.hasOriginRemote) planGithubSync(ctx, info);
     else planGithubSetup(ctx, info);

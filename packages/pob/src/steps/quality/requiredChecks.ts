@@ -41,3 +41,14 @@ export const getPushWorkflowRequiredChecks = ({
       ]
     : nodeMajorVersions.map((version) => `build (${version}.x)`)),
 ];
+
+/** A status check required by the branch protection */
+export interface RequiredCheck {
+  context: string;
+  /**
+   * The workflow reporting the check: the check is required only once this
+   * file is on the protected branch, else every pull request opened before it
+   * lands waits for a check that never reports.
+   */
+  workflow?: string;
+}
