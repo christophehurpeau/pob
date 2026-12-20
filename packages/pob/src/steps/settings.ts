@@ -252,6 +252,78 @@ export interface MonorepoSettings {
  * their package.json: the yeoman monorepo generator read them before the
  * packages were updated.
  */
+const resolveMonorepoConfig = (
+  stored: MonorepoConfig | undefined,
+  allPkgs: JsonObject[],
+): MonorepoConfig => ({
+  storybook: detectStorybook(allPkgs),
+  storybookReactNative: detectStorybookReactNative(allPkgs),
+  ...stored,
+});
+
+const getE2eTesting = (
+  monorepo: MonorepoConfig,
+  packages: WorkspacePackageInfo[],
+  warn: (message: string) => void,
+): string => {
+  const value = monorepo.e2eTesting as unknown;
+  if (!value || value === "false") return "";
+  if (value !== true && value !== "true") return value as string;
+  const e2eLocations = packages
+    .filter(({ config }) => config?.app?.e2e || config?.lib?.e2e)
+    .map(({ location }) => location);
+  if (e2eLocations.length > 1) {
+    warn(
+      `monorepo.e2eTesting: several packages have e2e tests (${e2eLocations.join(", ")}), set the path of the one to run in ci in the pob config`,
+    );
+  }
+  return e2eLocations.length === 1 ? (e2eLocations[0] ?? ".") : ".";
+};
+
+const getE2eRootIgnorePaths = (e2eTesting: string): string[] => {
+  if (!e2eTesting) return [];
+  const e2eTestingPath = e2eTesting === "." ? "" : `/${e2eTesting}`;
+  return [
+    `${e2eTestingPath}/playwright-report/`,
+    `${e2eTestingPath}/test-results/`,
+  ];
+};
+
+/**
+ * The monorepo config and root ignore paths getMonorepoSettings gives the
+ * root, computed from a workspace. Run from a workspace, the configs of its
+ * siblings are not read: monorepo.e2eTesting set to true only sees its own.
+ */
+export const getRootMonorepoSettingsFromWorkspace = (
+  ctx: PackageContext,
+): Pick<MonorepoSettings, "monorepo" | "rootIgnorePaths"> | undefined => {
+  const inMonorepo = ctx.facts.inMonorepo;
+  if (!inMonorepo) return undefined;
+  const packages: WorkspacePackageInfo[] = [
+    {
+      location: inMonorepo.relative,
+      pkg: ctx.initial.readJson<JsonObject>("package.json") ?? {},
+      config: ctx.config,
+    },
+    ...ctx.siblingPackages.map(({ location, pkg, context }) => ({
+      location,
+      pkg,
+      config: context?.config,
+    })),
+  ];
+  const monorepo = resolveMonorepoConfig(inMonorepo.rootConfig.monorepo, [
+    inMonorepo.rootPkg,
+    ...packages.map(({ pkg }) => pkg),
+  ]);
+  return {
+    monorepo,
+    // the root warns
+    rootIgnorePaths: getE2eRootIgnorePaths(
+      getE2eTesting(monorepo, packages, () => {}),
+    ),
+  };
+};
+
 export const getMonorepoSettings = (ctx: PackageContext): MonorepoSettings => {
   const packages: WorkspacePackageInfo[] = ctx.monorepoWorkspaces.map(
     ({ location, pkg, context }) => ({
@@ -260,33 +332,14 @@ export const getMonorepoSettings = (ctx: PackageContext): MonorepoSettings => {
       config: context?.config,
     }),
   );
-  const allPkgs = [
+  const monorepo = resolveMonorepoConfig(ctx.config.monorepo, [
     ctx.initial.readJson<JsonObject>("package.json") ?? {},
     ...packages.map(({ pkg }) => pkg),
-  ];
-  const stored = ctx.config.monorepo ?? {};
-  const monorepo: MonorepoConfig = {
-    storybook: detectStorybook(allPkgs),
-    storybookReactNative: detectStorybookReactNative(allPkgs),
-    ...stored,
-  };
+  ]);
   const isAppProject = ctx.config.project.type === "app";
-
-  const e2eTesting = (() => {
-    const value = monorepo.e2eTesting as unknown;
-    if (!value || value === "false") return "";
-    if (value !== true && value !== "true") return value as string;
-    const e2eLocations = packages
-      .filter(({ config }) => config?.app?.e2e || config?.lib?.e2e)
-      .map(({ location }) => location);
-    if (e2eLocations.length > 1) {
-      ctx.warn(
-        `monorepo.e2eTesting: several packages have e2e tests (${e2eLocations.join(", ")}), set the path of the one to run in ci in the pob config`,
-      );
-    }
-    return e2eLocations.length === 1 ? (e2eLocations[0] ?? ".") : ".";
-  })();
-  const e2eTestingPath = e2eTesting === "." ? "" : `/${e2eTesting}`;
+  const e2eTesting = getE2eTesting(monorepo, packages, (message) => {
+    ctx.warn(message);
+  });
 
   const appTypes = [
     ...new Set(
@@ -303,12 +356,7 @@ export const getMonorepoSettings = (ctx: PackageContext): MonorepoSettings => {
     packages,
     isAppProject,
     e2eTesting,
-    rootIgnorePaths: e2eTesting
-      ? [
-          `${e2eTestingPath}/playwright-report/`,
-          `${e2eTestingPath}/test-results/`,
-        ]
-      : [],
+    rootIgnorePaths: getE2eRootIgnorePaths(e2eTesting),
     hasRootBuild:
       monorepo.typescript === true ||
       (!isAppProject &&

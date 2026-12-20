@@ -327,4 +327,64 @@ export default [...pobConfig.configs.node, ...pobConfig.configs.toolsProject];
       ],
     });
   });
+  test("monorepo react package among others: its .oxlintrc.json ignores what the root one ignores", async () => {
+    const plan = await runTestSteps(
+      createTestContext({
+        location: "packages/storybook",
+        files: {
+          "package.json": JSON.stringify({
+            name: "storybook",
+            type: "module",
+            dependencies: { react: "19.0.0" },
+            devDependencies: { "@storybook/react-native": "10.0.0" },
+          }),
+          ".yo-rc.json": yoRc({
+            project: { type: "app" },
+            app: { type: "expo", e2e: true },
+          }),
+        },
+        facts: {
+          isRoot: false,
+          inMonorepo: {
+            rootDir: "/test",
+            relative: "packages/storybook",
+            rootPkg: {
+              devDependencies: { "@storybook/react-vite": "10.0.0" },
+            },
+            rootConfig: {
+              project: { type: "app", packageManager: "pnpm" },
+              monorepo: { eslint: true, typescript: true, e2eTesting: true },
+            },
+          },
+        },
+        siblingPackages: [
+          {
+            location: "packages/daemon",
+            pkg: { name: "daemon" },
+            initial: createMemoryFiles({}),
+            context: undefined,
+          },
+        ],
+      }),
+      [lintStep],
+    );
+    expect(
+      parse(plannedContent(plan, "packages/storybook/.oxlintrc.json"))
+        .ignorePatterns,
+    ).toEqual([
+      ".yarn",
+      "**/dist/",
+      "**/build/",
+      "**/coverage/",
+      "**/.next/",
+      "**/.tamagui/",
+      "**/.expo/",
+      "**/*.d.ts",
+      "**/storybook-static/",
+      "**/.rnstorybook/",
+      "**/storybook.requires.ts",
+      "/playwright-report/",
+      "/test-results/",
+    ]);
+  });
 });
