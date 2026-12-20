@@ -2,7 +2,7 @@ import path from "node:path";
 import { format } from "oxfmt";
 import semver from "semver";
 import type { BuildEnv, PobConfig } from "../engine/config.ts";
-import type { PackageContext } from "../engine/context.ts";
+import type { MonorepoWorkspace, PackageContext } from "../engine/context.ts";
 import type { JsonObject, TrackedJson } from "../engine/model.ts";
 import { defineStep } from "../engine/step.ts";
 import {
@@ -280,16 +280,36 @@ const getReactOxlintExtends = (
     )
     .map((configName) => pobReactOxlintConfigPath(configName, toRoot));
 
+interface LintedWorkspace {
+  pkg: JsonObject;
+  hasPobConfig: boolean;
+}
+
 /**
  * The oxlint rules of react apply to every file under the config extending
  * them: in a monorepo where only some workspaces use react, they go in the
- * .oxlintrc.json of those workspaces, which extends the root one.
+ * .oxlintrc.json of those workspaces, which extends the root one. pob writes
+ * no such file in a workspace without a pob config: when one of them uses
+ * react, they stay in the root one.
  */
 const isReactScopedToWorkspaces = (
-  workspacePkgs: readonly JsonObject[],
-): boolean =>
-  workspacePkgs.some((workspacePkg) => pkgHasReact(workspacePkg)) &&
-  !workspacePkgs.every((workspacePkg) => pkgHasReact(workspacePkg));
+  workspaces: readonly LintedWorkspace[],
+): boolean => {
+  const reactWorkspaces = workspaces.filter(({ pkg }) => pkgHasReact(pkg));
+  return (
+    reactWorkspaces.length > 0 &&
+    reactWorkspaces.length < workspaces.length &&
+    reactWorkspaces.every(({ hasPobConfig }) => hasPobConfig)
+  );
+};
+
+const toLintedWorkspace = ({
+  pkg,
+  context,
+}: MonorepoWorkspace): LintedWorkspace => ({
+  pkg,
+  hasPobConfig: !!context,
+});
 
 /**
  * A nested config does not inherit the ignorePatterns of the root one: the
@@ -381,13 +401,11 @@ export const lintStep = defineStep<PackageContext>({
         (isMonorepoRoot && options.workspacesHaveReact));
     const useAppConfig = hasReact && options.isApp;
     const reactScopedToWorkspaces = isMonorepoRoot
-      ? isReactScopedToWorkspaces(
-          ctx.monorepoWorkspaces.map((workspace) => workspace.pkg),
-        )
+      ? isReactScopedToWorkspaces(ctx.monorepoWorkspaces.map(toLintedWorkspace))
       : inMonorepoPackage &&
         isReactScopedToWorkspaces([
-          initialPkg,
-          ...ctx.siblingPackages.map((sibling) => sibling.pkg),
+          { pkg: initialPkg, hasPobConfig: true },
+          ...ctx.siblingPackages.map(toLintedWorkspace),
         ]);
     const rootOxlintHasReact =
       hasReact &&

@@ -215,8 +215,30 @@ export default [...pobConfig.configs.node, ...pobConfig.configs.toolsProject];
       location: `packages/${name}`,
       pkg: { name, dependencies },
     });
-    const run = (workspaces: ReturnType<typeof workspace>[]) =>
-      runTestSteps(
+    const pobWorkspace = (
+      name: string,
+      dependencies: Record<string, string>,
+    ) => {
+      const { location, pkg } = workspace(name, dependencies);
+      return createTestContext({
+        location,
+        files: {
+          "package.json": JSON.stringify(pkg),
+          ".yo-rc.json": yoRc({
+            project: { type: "app", packageManager: "pnpm", ci: false },
+            app: { type: "expo" },
+          }),
+        },
+      });
+    };
+    const reactExtends = async ({
+      pobWorkspaces = [],
+      otherWorkspaces = [],
+    }: {
+      pobWorkspaces?: ReturnType<typeof pobWorkspace>[];
+      otherWorkspaces?: ReturnType<typeof workspace>[];
+    }) => {
+      const plan = await runTestSteps(
         createTestContext({
           files: {
             "package.json": JSON.stringify({
@@ -231,30 +253,43 @@ export default [...pobConfig.configs.node, ...pobConfig.configs.toolsProject];
             }),
           },
           facts: { isMonorepoRoot: true },
-          otherWorkspaces: workspaces,
+          workspacePackages: pobWorkspaces,
+          otherWorkspaces,
         }),
         [lintStep],
       );
-    const reactExtends = async (workspaces: ReturnType<typeof workspace>[]) =>
-      (
-        parse(plannedContent(await run(workspaces), ".oxlintrc.json"))
-          .extends as string[]
+      return (
+        parse(plannedContent(plan, ".oxlintrc.json")).extends as string[]
       ).filter((value) => value.includes("typescript-react"));
+    };
+    const rootReactExtends = [
+      "./node_modules/@pob/eslint-config-typescript-react/oxlint/react.json",
+    ];
 
     expect(
-      await reactExtends([
-        workspace("webapp", { react: "19.0.0" }),
-        workspace("daemon", {}),
-      ]),
+      await reactExtends({
+        pobWorkspaces: [pobWorkspace("webapp", { react: "19.0.0" })],
+        otherWorkspaces: [workspace("daemon", {})],
+      }),
     ).toEqual([]);
     expect(
-      await reactExtends([
-        workspace("webapp", { react: "19.0.0" }),
-        workspace("ui", { react: "19.0.0" }),
-      ]),
-    ).toEqual([
-      "./node_modules/@pob/eslint-config-typescript-react/oxlint/react.json",
-    ]);
+      await reactExtends({
+        otherWorkspaces: [
+          workspace("webapp", { react: "19.0.0" }),
+          workspace("ui", { react: "19.0.0" }),
+        ],
+      }),
+    ).toEqual(rootReactExtends);
+    // storybook gets no .oxlintrc.json of its own without a pob config
+    expect(
+      await reactExtends({
+        pobWorkspaces: [pobWorkspace("webapp", { react: "19.0.0" })],
+        otherWorkspaces: [
+          workspace("storybook", { react: "19.0.0" }),
+          workspace("daemon", {}),
+        ],
+      }),
+    ).toEqual(rootReactExtends);
   });
 
   test("monorepo react package among others: its own .oxlintrc.json extends the root one", async () => {
@@ -326,5 +361,57 @@ export default [...pobConfig.configs.node, ...pobConfig.configs.toolsProject];
         "**/fixtures/",
       ],
     });
+  });
+
+  test("monorepo react package next to a react workspace without pob config: linted by the root .oxlintrc.json", async () => {
+    const plan = await runTestSteps(
+      createTestContext({
+        location: "packages/webapp",
+        files: {
+          "package.json": JSON.stringify({
+            name: "webapp",
+            type: "module",
+            dependencies: { react: "19.0.0" },
+          }),
+          ".yo-rc.json": yoRc({
+            project: { type: "app" },
+            app: { type: "expo" },
+          }),
+          ".oxlintrc.json": JSON.stringify({
+            extends: ["../../.oxlintrc.json"],
+          }),
+        },
+        facts: {
+          isRoot: false,
+          inMonorepo: {
+            rootDir: "/test",
+            relative: "packages/webapp",
+            rootPkg: {},
+            rootConfig: {
+              project: { type: "app", packageManager: "pnpm" },
+              monorepo: { eslint: true, typescript: true },
+            },
+          },
+        },
+        siblingPackages: [
+          {
+            location: "packages/daemon",
+            pkg: { name: "daemon" },
+            initial: createMemoryFiles({}),
+            context: undefined,
+          },
+          {
+            location: "packages/storybook",
+            pkg: { name: "storybook", dependencies: { react: "19.0.0" } },
+            initial: createMemoryFiles({}),
+            context: undefined,
+          },
+        ],
+      }),
+      [lintStep],
+    );
+    expect(plan.files.map(({ path, op }) => `${op} ${path}`)).toContain(
+      "delete packages/webapp/.oxlintrc.json",
+    );
   });
 });
