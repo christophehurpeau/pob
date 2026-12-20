@@ -835,6 +835,7 @@ export const fixtures: Fixture[] = [
         }),
       ),
       "src/app/index.tsx": "export default function Index() { return null; }\n",
+      ".rnstorybook/preview.tsx": "export default {};\n",
     },
   },
   {

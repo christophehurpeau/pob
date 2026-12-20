@@ -455,7 +455,9 @@ import "expo-router/entry";
     "src/**/*.tsx",
     "./*.ts",
     ".storybook/*.ts",
-    ".storybook/*.tsx"
+    ".storybook/*.tsx",
+    ".rnstorybook/*.ts",
+    ".rnstorybook/*.tsx"
   ],
   "compilerOptions": {
     "rootDir": ".",
