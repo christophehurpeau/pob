@@ -23,6 +23,18 @@ describe("typesNodeDevDependencyVersion", () => {
     );
   });
 
+  it("moves pinned devDependencies to the newer pinned major allowed by engines", () => {
+    expect(typesNodeDevDependencyVersion("22.19.3", NODE_22, PINNED)).toBe(
+      PINNED,
+    );
+  });
+
+  it("keeps a devDependencies range satisfying engines min major", () => {
+    expect(typesNodeDevDependencyVersion(">=22.0.0", NODE_22, PINNED)).toBe(
+      ">=22.0.0",
+    );
+  });
+
   it("keeps devDependencies with the same major", () => {
     expect(typesNodeDevDependencyVersion("24.1.0", NODE_24, PINNED)).toBe(
       "24.1.0",
