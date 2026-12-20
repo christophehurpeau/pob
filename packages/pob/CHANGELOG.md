@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [41.5.3](https://github.com/christophehurpeau/pob/compare/pob%4041.5.2...pob%4041.5.3) (2026-12-20)
+
+### Bug Fixes
+
+* **pob:** ignore in a workspace .oxlintrc.json what the root one ignores ([#3026](https://github.com/christophehurpeau/pob/issues/3026))
+* **pob:** keep the root oxlint overrides over the react configs in a workspace ([#3027](https://github.com/christophehurpeau/pob/issues/3027))
+
 ## [41.5.2](https://github.com/christophehurpeau/pob/compare/pob%4041.5.1...pob%4041.5.2) (2026-12-20)
 
 ### Bug Fixes
