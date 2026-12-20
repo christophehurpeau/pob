@@ -1,18 +1,52 @@
-import { Fragment as Fragment2 } from "react";
-import { Fragment } from "react/jsx-runtime";
+import { Fragment, Fragment as Fragment2 } from "react";
+import { Fragment as JsxRuntimeFragment } from "react/jsx-runtime";
 
-export const fragment1 = (
-  // oxlint-disable-next-line react/jsx-fragments -- oxlint checks <Fragment> by name, whatever its source
+export const InvalidFragment = (
+  // oxlint-disable-next-line react/jsx-fragments
   <Fragment>
     <div />
     <div />
   </Fragment>
 );
 
-// not reported by oxlint: aliased Fragment
-export const fragment2 = (
+export const InvalidAliasedFragment = (
+  // oxlint-disable-next-line react/jsx-fragments
   <Fragment2>
     <div />
     <div />
   </Fragment2>
 );
+
+// oxlint-disable-next-line react/jsx-fragments
+export const InvalidTextFragment = <Fragment>text</Fragment>;
+
+// oxlint-disable-next-line react/jsx-key
+export const InvalidFragmentWithoutKey = ["a", "b"].map((name) => (
+  // oxlint-disable-next-line react/jsx-fragments
+  <Fragment>
+    <div>{name}</div>
+    <div />
+  </Fragment>
+));
+
+// not reported by oxlint: Fragment not imported from react
+export const InvalidJsxRuntimeFragment = (
+  <JsxRuntimeFragment>
+    <div />
+    <div />
+  </JsxRuntimeFragment>
+);
+
+export const Valid = (
+  <>
+    <div />
+    <div />
+  </>
+);
+
+export const ValidWithKey = ["a", "b"].map((name) => (
+  <Fragment key={name}>
+    <div>{name}</div>
+    <div />
+  </Fragment>
+));
