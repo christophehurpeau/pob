@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [8.12.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Frollup%408.11.0...%40pob%2Frollup%408.12.0) (2026-12-20)
+
+### Features
+
+* **deps:** update dependency rollup to v4.71.0 ([#3009](https://github.com/christophehurpeau/pob/issues/3009))
+
+### Bug Fixes
+
+* **deps:** update dependency rollup to v4.71.1 ([#3014](https://github.com/christophehurpeau/pob/issues/3014))
+
 ## [8.11.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Frollup%408.10.0...%40pob%2Frollup%408.11.0) (2026-12-12)
 
 ### Features

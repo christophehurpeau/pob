@@ -3,6 +3,24 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [68.10.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-config%4068.9.1...%40pob%2Feslint-config%4068.10.0) (2026-12-20)
+
+### Features
+
+* **deps:** update dependency eslint to v10.17.0 ([#3006](https://github.com/christophehurpeau/pob/issues/3006))
+* **deps:** update dependency eslint-plugin-import-x to v4.20.3 ([#3003](https://github.com/christophehurpeau/pob/issues/3003))
+* **deps:** update dependency eslint-plugin-unicorn to v81 ([#3008](https://github.com/christophehurpeau/pob/issues/3008))
+* **deps:** update typescript-eslint monorepo to v8.76.0 ([#3015](https://github.com/christophehurpeau/pob/issues/3015))
+* **eslint-config:** move unicode-bom, no-undef, strict and n/hashbang to oxlint
+
+### Bug Fixes
+
+* **@pob/eslint-config:** remove unicorn/number-literal-case, which conflicts with oxfmt ([#3017](https://github.com/christophehurpeau/pob/issues/3017))
+* **pob:** ignore out and .vscode-test in eslint, allow webview messaging in vscode extensions ([#2995](https://github.com/christophehurpeau/pob/issues/2995))
+
+Version bump for dependency: @pob/eslint-plugin
+
+
 ## [68.9.1](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-config%4068.9.0...%40pob%2Feslint-config%4068.9.1) (2026-12-13)
 
 ### Bug Fixes

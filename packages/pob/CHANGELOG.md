@@ -3,6 +3,28 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [41.5.0](https://github.com/christophehurpeau/pob/compare/pob%4041.4.0...pob%4041.5.0) (2026-12-20)
+
+### Features
+
+* **deps:** update dependency eslint to v10.17.0 ([#3006](https://github.com/christophehurpeau/pob/issues/3006))
+* **deps:** update dependency oxfmt to v0.83.0 ([#3012](https://github.com/christophehurpeau/pob/issues/3012))
+
+### Bug Fixes
+
+* **pob:** ignore out and .vscode-test in eslint, allow webview messaging in vscode extensions ([#2995](https://github.com/christophehurpeau/pob/issues/2995))
+* **pob:** keep the comments of pnpm-workspace.yaml
+* **pob:** keep the hand-written intro of a monorepo readme
+* **pob:** scope oxlint react configs to the react workspaces of a monorepo
+
+Version bump for dependency: @pob/codemods
+Version bump for dependency: @pob/eslint-config
+Version bump for dependency: @pob/eslint-config-typescript-react
+Version bump for dependency: pob-dependencies
+Version bump for dependency: @pob/rollup-esbuild
+Version bump for dependency: @pob/root
+
+
 ## [41.4.0](https://github.com/christophehurpeau/pob/compare/pob%4041.3.1...pob%4041.4.0) (2026-12-13)
 
 ### Features

@@ -3,6 +3,23 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [29.4.0](https://github.com/christophehurpeau/pob/compare/pob-dependencies%4029.3.0...pob-dependencies%4029.4.0) (2026-12-20)
+
+### Features
+
+* **deps:** update dependency eslint to v10.17.0 ([#3006](https://github.com/christophehurpeau/pob/issues/3006))
+* **deps:** update dependency rollup to v4.71.0 ([#3009](https://github.com/christophehurpeau/pob/issues/3009))
+
+### Bug Fixes
+
+* **deps:** update dependency rollup to v4.71.1 ([#3014](https://github.com/christophehurpeau/pob/issues/3014))
+
+Version bump for dependency: @pob/eslint-config
+Version bump for dependency: @pob/eslint-config-typescript-react
+Version bump for dependency: @pob/pretty-pkg
+Version bump for dependency: @pob/rollup-esbuild
+
+
 ## [29.3.0](https://github.com/christophehurpeau/pob/compare/pob-dependencies%4029.2.0...pob-dependencies%4029.3.0) (2026-12-13)
 
 Version bump for dependency: @pob/eslint-config

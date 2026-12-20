@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.23.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fcodemods%400.22.0...%40pob%2Fcodemods%400.23.0) (2026-12-20)
+
+### Features
+
+* **eslint-config:** move unicode-bom, no-undef, strict and n/hashbang to oxlint
+
+### Bug Fixes
+
+* **deps:** update dependency @babel/parser to v7.29.19 ([#3004](https://github.com/christophehurpeau/pob/issues/3004))
+* **deps:** update dependency @babel/parser to v7.29.20 ([#3018](https://github.com/christophehurpeau/pob/issues/3018))
+
 ## [0.22.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fcodemods%400.21.1...%40pob%2Fcodemods%400.22.0) (2026-12-12)
 
 ### Features

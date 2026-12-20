@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [29.5.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4029.4.0...%40pob%2Froot%4029.5.0) (2026-12-20)
+
+### Features
+
+* **deps:** update dependency oxfmt to v0.83.0 ([#3012](https://github.com/christophehurpeau/pob/issues/3012))
+* **deps:** update dependency oxlint to v1.98.0 ([#3013](https://github.com/christophehurpeau/pob/issues/3013))
+
+Version bump for dependency: @pob/version
+Version bump for dependency: pob-dependencies
+
+
 ## [29.4.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4029.3.1...%40pob%2Froot%4029.4.0) (2026-12-13)
 
 ### Features

@@ -11,17 +11,17 @@ interface Dependencies {
   "@vitest/coverage-v8": "5.1.2";
   "@vscode/vsce": "4.1.1";
   "alp-rollup-plugin-config": "4.2.0";
-  eslint: "10.16.0";
+  eslint: "10.17.0";
   ovsx: "1.5.0";
   pinst: "3.0.0";
   playwright: "1.66.0";
-  rollup: "4.70.2";
+  rollup: "4.71.1";
   semver: "7.8.6";
   tslib: "2.9.1";
-  tsrs: "7.1.0-rc.3";
+  tsrs: "7.1.0-rc.5";
   typedoc: "0.28.20";
   typescript: "npm:@typescript/typescript6@6.0.2";
-  vite: "8.4.2";
+  vite: "8.4.4";
   vitest: "5.1.2";
 }
 
