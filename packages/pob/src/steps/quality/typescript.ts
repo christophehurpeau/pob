@@ -286,6 +286,10 @@ const tsconfigOptions = (
       // the app only imports the generated storybook.requires.ts, which loads
       // ./preview with a require() that typescript does not follow
       ...(options.storybook ? [".storybook/*.ts", ".storybook/*.tsx"] : []),
+      // the react native storybook since storybook 9, loaded the same way
+      ...(ctx.initial.exists(".rnstorybook")
+        ? [".rnstorybook/*.ts", ".rnstorybook/*.tsx"]
+        : []),
       // the web storybook rendered by vitest browser tests
       ...(ctx.initial.exists(".storybook-web")
         ? [".storybook-web/*.ts", ".storybook-web/*.tsx"]
