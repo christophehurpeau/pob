@@ -534,6 +534,11 @@ export const versionCommandAction = async (
     }
   });
 
+  if (bumpedWorkspaces.size === 0 && !changedWorkspaces.has(rootWorkspace)) {
+    logger.info("Nothing to bump");
+    return;
+  }
+
   // TODO ask for confirmation
   // if (!this.yes) {
   // }
