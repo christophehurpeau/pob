@@ -68,7 +68,8 @@ export const getPackageManagerCommands = (pm, isYarnBerry) => {
       ciPreStep: `name: Install pnpm
         uses: pnpm/action-setup@v6`,
       installOnCICommand: "pnpm install --frozen-lockfile",
-      installMutableCommand: "pnpm install",
+      // pnpm installs with --frozen-lockfile by default in CI
+      installMutableCommand: "pnpm install --no-frozen-lockfile",
       installOnDiffCommand: "pnpm install --frozen-lockfile",
     };
   }
