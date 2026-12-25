@@ -70,23 +70,20 @@ describe("createEsbuildPlugin", () => {
     fs.writeFileSync(path.join(cwd, file), content);
   };
 
-  const bundle = async (target) => {
+  const bundle = async (
+    target,
+    { input = "src/index.ts", ...options } = {},
+  ) => {
     const build = await rollup({
-      input: path.join(cwd, "src/index.ts"),
-      plugins: [
-        createEsbuildPlugin({
-          extensions,
-          target,
-          tsconfigPath: path.join(cwd, "tsconfig.json"),
-        }),
-      ],
+      input: path.join(cwd, input),
+      external: ["react/jsx-runtime"],
+      plugins: [createEsbuildPlugin({ extensions, target, ...options })],
     });
     const { output } = await build.generate({ format: "es" });
     return output[0].code;
   };
 
   it("resolves and compiles the sources of the env", async () => {
-    write("tsconfig.json", "{}");
     write(
       "src/index.ts",
       [
@@ -109,19 +106,20 @@ describe("createEsbuildPlugin", () => {
     expect(code).not.toContain(": string");
   });
 
-  it("compiles with the tsconfig of the env, extends resolved", async () => {
-    write(
-      "tsconfig.base.json",
-      '{ "compilerOptions": { "useDefineForClassFields": false } }',
-    );
-    write("tsconfig.json", '{ "extends": "./tsconfig.base.json" }');
-    write("src/index.ts", "export class A { field = 1; }");
+  it("compiles jsx with the automatic runtime when jsx is enabled", async () => {
+    write("src/index.tsx", "export const A = () => <div />;");
 
-    expect(await bundle("esnext")).toContain("this.field = 1;");
+    const code = await bundle("esnext", {
+      input: "src/index.tsx",
+      extensions: [".tsx", ...extensions],
+      jsx: true,
+    });
+
+    expect(code).toContain("from 'react/jsx-runtime'");
+    expect(code).not.toContain("React.createElement");
   });
 
   it("compiles for the given target", async () => {
-    write("tsconfig.json", "{}");
     write("src/index.ts", "export const a = (b?: { c: 1 }) => b?.c;");
 
     expect(await bundle("esnext")).toContain("b?.c");

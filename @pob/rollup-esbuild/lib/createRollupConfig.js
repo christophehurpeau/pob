@@ -117,7 +117,7 @@ export default function createRollupConfig({
         createEsbuildPlugin({
           extensions,
           target: getEsbuildTarget(env),
-          tsconfigPath: path.resolve(cwd, env.tsconfig || "tsconfig.json"),
+          jsx,
         }),
 
         nodeResolve({

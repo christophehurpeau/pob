@@ -220,9 +220,6 @@ importers:
       esbuild:
         specifier: 0.28.2
         version: 0.28.2
-      get-tsconfig:
-        specifier: 4.14.0
-        version: 4.14.0
       rollup:
         specifier: 4.71.1
         version: 4.71.1

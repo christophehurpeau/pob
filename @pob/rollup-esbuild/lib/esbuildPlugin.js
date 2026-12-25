@@ -1,7 +1,6 @@
-import { existsSync, statSync } from "node:fs";
+import { statSync } from "node:fs";
 import path from "node:path";
 import { transform } from "esbuild";
-import { parseTsconfig } from "get-tsconfig";
 
 const sourceExtensionPattern = /\.[jt]sx?$/;
 
@@ -32,58 +31,51 @@ const resolveRelativeImport = (importPath, extensions) =>
     ? findFile(getIndexCandidates(importPath, extensions))
     : undefined);
 
-const readTsconfig = (tsconfigPath) =>
-  existsSync(tsconfigPath) ? parseTsconfig(tsconfigPath) : undefined;
-
 /**
  * Compiles the source files of a pob package with esbuild, one file at a time:
  * rollup does the bundling. `extensions` are the source extensions of the env,
  * in resolution order (`.web.ts` before `.ts`).
+ *
+ * The tsconfig is not read: pob generates it from the same config, and the
+ * only option it writes that changes esbuild's output is `"jsx": "react-jsx"`
+ * when `jsx` is enabled, which is `jsx: "automatic"` here.
  */
-export const createEsbuildPlugin = ({ extensions, target, tsconfigPath }) => {
-  let tsconfigRaw;
+export const createEsbuildPlugin = ({ extensions, target, jsx = false }) => ({
+  name: "@pob/rollup-esbuild/esbuild-plugin",
 
-  return {
-    name: "@pob/rollup-esbuild/esbuild-plugin",
+  resolveId(source, importer) {
+    if (!importer || !source.startsWith(".")) return null;
+    return (
+      resolveRelativeImport(
+        path.resolve(path.dirname(importer), source),
+        extensions,
+      ) ?? null
+    );
+  },
 
-    buildStart() {
-      tsconfigRaw = readTsconfig(tsconfigPath);
-    },
+  async transform(code, id) {
+    if (id.includes("\0")) return null;
+    const loader = getLoader(id, extensions);
+    if (!loader) return null;
 
-    resolveId(source, importer) {
-      if (!importer || !source.startsWith(".")) return null;
-      return (
-        resolveRelativeImport(
-          path.resolve(path.dirname(importer), source),
-          extensions,
-        ) ?? null
+    const result = await transform(code, {
+      loader,
+      format: loader === "json" ? "esm" : undefined,
+      target,
+      jsx: jsx ? "automatic" : undefined,
+      sourcefile: id,
+      sourcemap: true,
+    });
+
+    for (const warning of result.warnings) {
+      this.warn(
+        warning.text,
+        warning.location
+          ? { line: warning.location.line, column: warning.location.column }
+          : undefined,
       );
-    },
+    }
 
-    async transform(code, id) {
-      if (id.includes("\0")) return null;
-      const loader = getLoader(id, extensions);
-      if (!loader) return null;
-
-      const result = await transform(code, {
-        loader,
-        format: loader === "json" ? "esm" : undefined,
-        target,
-        tsconfigRaw,
-        sourcefile: id,
-        sourcemap: true,
-      });
-
-      for (const warning of result.warnings) {
-        this.warn(
-          warning.text,
-          warning.location
-            ? { line: warning.location.line, column: warning.location.column }
-            : undefined,
-        );
-      }
-
-      return { code: result.code, map: result.map };
-    },
-  };
-};
+    return { code: result.code, map: result.map };
+  },
+});
