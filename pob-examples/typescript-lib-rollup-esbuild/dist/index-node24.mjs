@@ -3,4 +3,4 @@ function simpleLib() {
 }
 
 export { simpleLib as default };
-//# sourceMappingURL=index-node22.mjs.map
+//# sourceMappingURL=index-node24.mjs.map

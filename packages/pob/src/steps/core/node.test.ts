@@ -1,11 +1,12 @@
 import { describe, expect, test } from "vitest";
 import type { PackageContext } from "../../engine/context.ts";
 import { createTestContext, runTestSteps } from "../../engine/testing.ts";
+import { nodeMinVersions } from "../../utils/nodeMinVersions.ts";
 import { getOnlyLatestLTS, nodeStep, nodeTypesDependencyStep } from "./node.ts";
 import { json, rootProject, yoRc } from "./testUtils.ts";
 
-const NODE_22 = "^22.23.4 || ^24.22.1 || >=26.13.0";
-const NODE_24 = "^24.22.1 || >=26.13.0";
+const NODE_24 = `^${nodeMinVersions["24"]} || >=${nodeMinVersions["26"]}`;
+const NODE_26 = `>=${nodeMinVersions["26"]}`;
 
 const createContext = (
   pob: Record<string, unknown>,
@@ -29,7 +30,7 @@ describe("getOnlyLatestLTS", () => {
       getOnlyLatestLTS(
         createContext(
           { lib: {} },
-          { pob: { envs: [{ target: "node", version: "24" }] } },
+          { pob: { envs: [{ target: "node", version: "26" }] } },
         ),
       ),
     ).toBe(true);
@@ -37,7 +38,7 @@ describe("getOnlyLatestLTS", () => {
       getOnlyLatestLTS(
         createContext(
           { lib: {} },
-          { pob: { envs: [{ target: "node", version: "22" }] } },
+          { pob: { envs: [{ target: "node", version: "24" }] } },
         ),
       ),
     ).toBe(false);
@@ -46,18 +47,84 @@ describe("getOnlyLatestLTS", () => {
     );
   });
 
-  test("app: node app types only", () => {
-    const appContext = (type: string): PackageContext =>
-      createContext(
-        { project: { ...rootProject, type: "app" }, app: { type } },
-        {},
+  describe("app", () => {
+    const appContext = ({
+      type = "node",
+      project = {},
+      pob,
+      rootOnlyLatestLTS,
+    }: {
+      type?: string;
+      project?: Record<string, unknown>;
+      pob?: Record<string, unknown>;
+      rootOnlyLatestLTS?: boolean;
+    }): PackageContext =>
+      createTestContext({
+        ...(rootOnlyLatestLTS === undefined
+          ? {}
+          : {
+              location: "packages/app",
+              facts: {
+                isRoot: false,
+                inMonorepo: {
+                  rootConfig: {
+                    project: { type: "lib", onlyLatestLTS: rootOnlyLatestLTS },
+                  },
+                  rootPkg: { name: "root" },
+                  rootDir: "/repo",
+                  relative: "../..",
+                },
+              },
+            }),
+        files: {
+          ".yo-rc.json": yoRc({
+            project: { ...rootProject, type: "app", ...project },
+            app: { type },
+          }),
+          "package.json": json({ name: "test", ...(pob ? { pob } : {}) }),
+        },
+      });
+    const envs = (version: string) => ({
+      envs: [{ target: "node", version }],
+    });
+
+    test.each(["node", "node-library", "alp-node", "untranspiled-node"])(
+      "%s: supports the maintenance LTS unless onlyLatestLTS",
+      (type) => {
+        expect(getOnlyLatestLTS(appContext({ type }))).toBe(false);
+        expect(
+          getOnlyLatestLTS(
+            appContext({ type, project: { onlyLatestLTS: true } }),
+          ),
+        ).toBe(true);
+      },
+    );
+
+    test("envs all targeting the latest LTS", () => {
+      expect(getOnlyLatestLTS(appContext({ pob: envs("26") }))).toBe(true);
+      expect(getOnlyLatestLTS(appContext({ pob: envs("24") }))).toBe(false);
+    });
+
+    test("uses the option of the monorepo root, its own first", () => {
+      expect(getOnlyLatestLTS(appContext({ rootOnlyLatestLTS: true }))).toBe(
+        true,
       );
-    expect(getOnlyLatestLTS(appContext("node"))).toBe(true);
-    expect(getOnlyLatestLTS(appContext("alp-node"))).toBe(true);
-    expect(getOnlyLatestLTS(appContext("vite"))).toBe(false);
+      expect(
+        getOnlyLatestLTS(
+          appContext({
+            rootOnlyLatestLTS: true,
+            project: { onlyLatestLTS: false },
+          }),
+        ),
+      ).toBe(false);
+    });
+
+    test("other app types do not use the option", () => {
+      expect(getOnlyLatestLTS(appContext({ type: "vite" }))).toBe(false);
+    });
   });
 
-  test("monorepo root: app project or onlyLatestLTS", () => {
+  test("monorepo root: supports the maintenance LTS unless onlyLatestLTS", () => {
     const monorepoContext = (project: Record<string, unknown>) =>
       createTestContext({
         facts: { isMonorepoRoot: true },
@@ -76,7 +143,10 @@ describe("getOnlyLatestLTS", () => {
     expect(getOnlyLatestLTS(monorepoContext({ supportsNode14: false }))).toBe(
       true,
     );
-    expect(getOnlyLatestLTS(monorepoContext({ type: "app" }))).toBe(true);
+    expect(getOnlyLatestLTS(monorepoContext({ type: "app" }))).toBe(false);
+    expect(
+      getOnlyLatestLTS(monorepoContext({ type: "app", onlyLatestLTS: true })),
+    ).toBe(true);
   });
 });
 
@@ -104,7 +174,7 @@ describe("node", () => {
     const pkg = await runNode(
       createContext({ lib: {} }, { engines: { pnpm: ">=10" } }),
     );
-    expect(pkg).toMatchObject({ engines: { node: NODE_22, pnpm: ">=10" } });
+    expect(pkg).toMatchObject({ engines: { node: NODE_24, pnpm: ">=10" } });
   });
 
   test("removes @types/node without a node target", async () => {
@@ -121,6 +191,6 @@ describe("node", () => {
     expect(pkg.dependencies).toBeUndefined();
     expect(pkg.devDependencies).toEqual({ typescript: "6.0.0" });
     // a lib without node env only supports the latest LTS
-    expect(pkg.engines).toEqual({ node: NODE_24 });
+    expect(pkg.engines).toEqual({ node: NODE_26 });
   });
 });

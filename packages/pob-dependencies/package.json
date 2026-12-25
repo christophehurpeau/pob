@@ -45,7 +45,7 @@
     "@pob/pretty-pkg": "workspace:*",
     "@pob/rollup-esbuild": "workspace:*",
     "@pob/rollup-typescript": "workspace:*",
-    "@types/node": "24.19.5",
+    "@types/node": "26.6.12",
     "@typescript/native": "npm:typescript@7.1.2",
     "@vitest/coverage-v8": "5.1.2",
     "@vscode/vsce": "4.1.1",
@@ -65,6 +65,6 @@
     "vitest": "5.1.2"
   },
   "engines": {
-    "node": "^22.23.4 || ^24.22.1 || >=26.13.0"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }

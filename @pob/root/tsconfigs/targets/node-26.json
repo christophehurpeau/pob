@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "display": "@pob:target:Node26",
+  "extends": "./base-node.json",
+  "compilerOptions": {
+    "target": "es2025",
+    "lib": [
+      "es2025",
+      "ESNext.Array",
+      "ESNext.Collection",
+      "ESNext.Error",
+      "ESNext.Temporal"
+    ],
+    "allowImportingTsExtensions": true
+  }
+}

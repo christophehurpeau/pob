@@ -5,8 +5,16 @@
  */
 import type { AppType, BuildConfig, BuildEnv } from "../../engine/config.ts";
 import type { PackageContext } from "../../engine/context.ts";
-import { latestLTS, maintenanceLTS } from "../../utils/misc.ts";
-import { getProjectKind } from "../settings.ts";
+import {
+  latestLTS,
+  maintenanceLTS,
+  unsupportedNodeMajors,
+} from "../../utils/misc.ts";
+import {
+  getAppOnlyLatestLTS,
+  getProjectKind,
+  targetsOnlyLatestLTS,
+} from "../settings.ts";
 
 /** app types composing pob:common:babel and pob:common:transpiler */
 const transpiledAppTypes: readonly AppType[] = [
@@ -34,14 +42,6 @@ export interface TranspilerOptions {
   onlyLatestLTS: boolean;
 }
 
-/** PobLibGenerator.initializing: every node env targets the latest LTS */
-const getLibOnlyLatestLTS = (build: BuildConfig | undefined): boolean =>
-  build?.envs
-    ? build.envs
-        .filter((env) => env.target === "node")
-        .every((env) => env.version === latestLTS)
-    : false;
-
 export const getTranspilerOptions = (
   ctx: PackageContext,
 ): TranspilerOptions => {
@@ -52,7 +52,7 @@ export const getTranspilerOptions = (
       useAppConfig: false,
       srcDirectory: "src",
       buildDirectory: "dist",
-      onlyLatestLTS: getLibOnlyLatestLTS(ctx.config.build),
+      onlyLatestLTS: targetsOnlyLatestLTS(ctx.config.build),
     };
   }
   const app = ctx.config.app;
@@ -63,7 +63,7 @@ export const getTranspilerOptions = (
     useAppConfig: app.type === "alp-node",
     srcDirectory: "src",
     buildDirectory: app.distribute ? "dist" : "build",
-    onlyLatestLTS: true,
+    onlyLatestLTS: getAppOnlyLatestLTS(ctx),
   };
 };
 
@@ -100,9 +100,7 @@ const updateNodeEnvs = (
     envs.some(
       (env) =>
         env.target === "node" &&
-        (["4", "6", "8", "10", "12", "14", "16", "18", "20"].includes(
-          String(env.version),
-        ) ||
+        (unsupportedNodeMajors.has(String(env.version)) ||
           (onlyLatestLTS && String(env.version) === maintenanceLTS)),
     )
   ) {
@@ -111,6 +109,9 @@ const updateNodeEnvs = (
       version: lts,
       ...(onlyLatestLTS || envs.length === 1
         ? { omitVersionInFileName: true }
+        : {}),
+      ...(envs.some((env) => env.target === "node" && env.executable)
+        ? { executable: true }
         : {}),
     });
   }
