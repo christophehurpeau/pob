@@ -106,6 +106,19 @@ describe("createEsbuildPlugin", () => {
     expect(code).not.toContain(": string");
   });
 
+  it("compiles json imported with import attributes", async () => {
+    write(
+      "src/index.ts",
+      [
+        'import data from "./data.json" with { type: "json" };',
+        "export const value: string = data.key;",
+      ].join("\n"),
+    );
+    write("src/data.json", '{ "key": "json" }');
+
+    expect(await bundle("esnext")).toContain('var key = "json";');
+  });
+
   it("compiles jsx with the automatic runtime when jsx is enabled", async () => {
     write("src/index.tsx", "export const A = () => <div />;");
 
