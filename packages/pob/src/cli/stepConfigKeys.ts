@@ -335,6 +335,7 @@ export const stepConfigKeys: Readonly<Record<string, readonly string[]>> = {
     "project.onlyLatestLTS",
     "project.packageManager",
     "project.type",
+    "tsconfigInclude",
   ],
   vscode: [
     "app.alouette",

@@ -85,6 +85,9 @@ export const normalizeConfig = (ctx: PackageContext): PobConfig => {
     ...(build ? { build } : {}),
     ...(config.gitignore ? { gitignore: config.gitignore } : {}),
     ...(config.lintIgnore ? { lintIgnore: config.lintIgnore } : {}),
+    ...(config.tsconfigInclude
+      ? { tsconfigInclude: config.tsconfigInclude }
+      : {}),
   };
 };
 

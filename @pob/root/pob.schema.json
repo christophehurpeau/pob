@@ -200,6 +200,11 @@
       "description": "paths that oxfmt and oxlint ignore, for files pob does not know about (test fixtures)",
       "type": "array",
       "items": { "type": "string" }
+    },
+    "tsconfigInclude": {
+      "description": "paths added to the include of the generated tsconfig.json, for files pob does not know about (a declaration file outside the sources)",
+      "type": "array",
+      "items": { "type": "string" }
     }
   },
   "required": ["project"],

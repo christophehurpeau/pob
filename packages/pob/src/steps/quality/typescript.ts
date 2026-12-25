@@ -225,6 +225,17 @@ const getMonorepoReferences = (
   };
 };
 
+const getConfigTsconfigInclude = (ctx: PackageContext): string[] => {
+  const paths: unknown = ctx.config.tsconfigInclude ?? [];
+  if (
+    !Array.isArray(paths) ||
+    !paths.every((path): path is string => typeof path === "string")
+  ) {
+    throw new TypeError("pob.json: tsconfigInclude must be an array of paths");
+  }
+  return paths;
+};
+
 const scriptsIncludes = [
   "scripts/**/*.ts",
   "scripts/**/*.mts",
@@ -294,6 +305,7 @@ const tsconfigOptions = (
       ...(ctx.initial.exists(".storybook-web")
         ? [".storybook-web/*.ts", ".storybook-web/*.tsx"]
         : []),
+      ...getConfigTsconfigInclude(ctx),
     ],
     presets: getPresets(ctx, options, withBun),
   };
