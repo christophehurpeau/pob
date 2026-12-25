@@ -130,9 +130,8 @@
       "reviewers": ["christophehurpeau"]
     },
     {
-      "description": "tsrs only publishes prereleases (e.g. 0.18.0-ts7.1.0-dev.20260929), which Renovate skips by default",
+      "description": "tsrs updates request a review",
       "matchPackageNames": ["tsrs"],
-      "ignoreUnstable": false,
       "reviewers": ["christophehurpeau"]
     },
     {
