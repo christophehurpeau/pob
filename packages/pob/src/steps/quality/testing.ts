@@ -59,6 +59,13 @@ const nodeTestCommand = (
   }--test${coverageOptions} '${workspacesPrefix}${testFiles}.${extension}'`;
 };
 
+/**
+ * vitest finds the tests of the copies of the repository made by Claude Code:
+ * it does not read .gitignore. Matched relative to the root, so the tests of a
+ * copy still run from inside it.
+ */
+const claudeWorktreesTestGlob = "**/.claude/worktrees/**";
+
 const createTestCommand = (
   context: TestCommandContext,
   commandOptions: TestCommandOptions,
@@ -84,7 +91,7 @@ const createTestCommand = (
         coverage
           ? `POB_VITEST_COVERAGE=json${coverage === "generate" ? "" : ",text"} `
           : ""
-      }vitest${watch ? " --watch" : ""}${coverage ? " run --coverage" : ""}`;
+      }vitest${watch ? " --watch" : ""}${coverage ? " run --coverage" : ""} --exclude '${claudeWorktreesTestGlob}'`;
     case undefined:
     default:
       throw new Error(`Invalid runner: "${String(context.testRunner)}"`);

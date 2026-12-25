@@ -69,6 +69,7 @@ export default [...pobConfig.configs.node, ...pobConfig.configs.toolsProject];
         "**/.next/",
         "**/.tamagui/",
         "**/.expo/",
+        "**/.claude/worktrees/",
         "**/*.d.ts",
         "/dist",
       ],
@@ -92,6 +93,9 @@ export default [...pobConfig.configs.node, ...pobConfig.configs.toolsProject];
     );
     expect(plannedContent(plan, ".oxfmtrc.jsonc")).toContain(
       '"**/__fixtures__/**",',
+    );
+    expect(plannedContent(plan, ".oxfmtrc.jsonc")).toContain(
+      '"**/.claude/worktrees/",',
     );
     expect(
       parse(plannedContent(plan, ".oxlintrc.json")).ignorePatterns,
@@ -328,6 +332,7 @@ export default [...pobConfig.configs.node, ...pobConfig.configs.toolsProject];
         "**/.next/",
         "**/.tamagui/",
         "**/.expo/",
+        "**/.claude/worktrees/",
         "**/*.d.ts",
         "/src/generated.ts",
         "**/fixtures/",
@@ -386,6 +391,7 @@ export default [...pobConfig.configs.node, ...pobConfig.configs.toolsProject];
       "**/.next/",
       "**/.tamagui/",
       "**/.expo/",
+      "**/.claude/worktrees/",
       "**/*.d.ts",
       "**/storybook-static/",
       "**/.rnstorybook/",

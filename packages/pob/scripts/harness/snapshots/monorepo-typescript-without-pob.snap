@@ -89,7 +89,12 @@ yarn-error.log*
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "printWidth": 80,
   "sortPackageJson": { "sortScripts": true },
-  "ignorePatterns": ["/generated-docs", "/packages/*/dist", "CHANGELOG.md"],
+  "ignorePatterns": [
+    "/generated-docs",
+    "/packages/*/dist",
+    "**/.claude/worktrees/",
+    "CHANGELOG.md",
+  ],
 }
 >>>>> pob-harness created: .oxlintrc.json
 {
@@ -107,6 +112,7 @@ yarn-error.log*
     "**/.next/",
     "**/.tamagui/",
     "**/.expo/",
+    "**/.claude/worktrees/",
     "**/*.d.ts",
     "/generated-docs",
     "/rollup.config.mjs"

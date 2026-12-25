@@ -244,6 +244,7 @@ jobs:
     "/@pob/*/build",
     "/pob-examples/*/dist",
     "/pob-examples/*/build",
+    "**/.claude/worktrees/",
     "CHANGELOG.md",
   ],
 }
@@ -263,6 +264,7 @@ jobs:
     "**/.next/",
     "**/.tamagui/",
     "**/.expo/",
+    "**/.claude/worktrees/",
     "**/*.d.ts",
     "/rollup.config.mjs"
   ],
@@ -1533,10 +1535,10 @@ jobs:
     "lint:eslint": "NODE_OPTIONS=--max_old_space_size=4096 eslint --quiet .",
     "lint:oxlint": "oxlint --quiet",
     "prepare": "node @pob/root/bin/pob-root-postinstall.js",
-    "test": "TZ=UTC vitest",
-    "test:coverage": "TZ=UTC POB_VITEST_COVERAGE=json,text vitest run --coverage",
-    "test:coverage:generate": "TZ=UTC POB_VITEST_COVERAGE=json vitest run --coverage",
-    "test:watch": "TZ=UTC vitest --watch",
+    "test": "TZ=UTC vitest --exclude '**/.claude/worktrees/**'",
+    "test:coverage": "TZ=UTC POB_VITEST_COVERAGE=json,text vitest run --coverage --exclude '**/.claude/worktrees/**'",
+    "test:coverage:generate": "TZ=UTC POB_VITEST_COVERAGE=json vitest run --coverage --exclude '**/.claude/worktrees/**'",
+    "test:watch": "TZ=UTC vitest --watch --exclude '**/.claude/worktrees/**'",
     "tsc": "tsrs -b",
     "tsc:go": "tsc -b",
     "watch": "pnpm run clean:build && rollup --config rollup.config.mjs --watch"

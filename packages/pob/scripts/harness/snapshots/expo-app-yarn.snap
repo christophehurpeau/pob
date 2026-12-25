@@ -184,6 +184,7 @@ yarn-error.log*
     "*.mobileprovision",
     "*.orig.*",
     "*.icon/",
+    "**/.claude/worktrees/",
     "CHANGELOG.md",
   ],
 }
@@ -204,6 +205,7 @@ yarn-error.log*
     "**/.next/",
     "**/.tamagui/",
     "**/.expo/",
+    "**/.claude/worktrees/",
     "**/*.d.ts",
     "/.expo",
     "/.expo/",
