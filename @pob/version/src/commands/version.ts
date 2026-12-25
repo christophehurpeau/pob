@@ -12,6 +12,7 @@ import type { BumpType } from "../utils/bumpTypeUtils.ts";
 import {
   calcBumpRange,
   calcBumpType,
+  formatNoBumpReason,
   getHighestBumpType,
   incrementVersion,
 } from "../utils/bumpTypeUtils.ts";
@@ -315,7 +316,7 @@ export const versionCommandAction = async (
 
   await logger.group("Finding changed workspaces", async () => {
     for (const { workspace, workspaceName } of bumpableWorkspaces) {
-      let bumpType: BumpType | null = null;
+      let bumpType: BumpType;
       let bumpReason: string | undefined;
 
       if (options.force) {
@@ -336,29 +337,35 @@ export const versionCommandAction = async (
         );
         bumpReason = reason;
 
-        if (releaseType) {
-          bumpType = releaseType satisfies BumpType;
-        }
-      }
-
-      if (bumpType) {
-        if (isMonorepo && !workspace.pkg.name) {
-          throw new Error("Workspace name is required");
-        }
-
-        const currentVersion = workspace.pkg.version;
-
-        if (!currentVersion) {
-          throw new UsageError(
-            `Invalid "${getWorkspaceName(workspace)}" version`,
+        if (!releaseType) {
+          logger.info(
+            `${workspaceName}: skipped (${formatNoBumpReason(
+              commits.length,
+              options.preset,
+            )})`,
           );
+          continue;
         }
 
-        changedWorkspaces.set(workspace, {
-          bumpType,
-          bumpReason,
-        });
+        bumpType = releaseType satisfies BumpType;
       }
+
+      if (isMonorepo && !workspace.pkg.name) {
+        throw new Error("Workspace name is required");
+      }
+
+      const currentVersion = workspace.pkg.version;
+
+      if (!currentVersion) {
+        throw new UsageError(
+          `Invalid "${getWorkspaceName(workspace)}" version`,
+        );
+      }
+
+      changedWorkspaces.set(workspace, {
+        bumpType,
+        bumpReason,
+      });
     }
 
     if (changedWorkspaces.size === 0) {
@@ -471,11 +478,10 @@ export const versionCommandAction = async (
           }
         } else if (!bumpType) {
           logger.info(
-            `${workspaceName}: skipped (${
-              changedWorkspace
-                ? `no bump recommended by ${options.preset}`
-                : "no changes"
-            })`,
+            `${workspaceName}: skipped (${formatNoBumpReason(
+              commitsByWorkspace?.get(workspace)?.length ?? 0,
+              options.preset,
+            )})`,
           );
         } else {
           const newVersion = incrementVersion(
