@@ -9,7 +9,18 @@ import {
 import { nodeResolve } from "@rollup/plugin-node-resolve";
 import replace from "@rollup/plugin-replace";
 import configExternalDependencies from "rollup-config-external-dependencies";
-import esbuild from "rollup-plugin-esbuild";
+import { createEsbuildPlugin } from "./esbuildPlugin.js";
+
+/**
+ * Browser builds are libraries that an application bundles again: its bundler
+ * knows the browsers the application supports and lowers the syntax for them.
+ * pob ships the syntax as written, top-level await included, which es2020 and
+ * older targets reject.
+ */
+const browserTarget = "esnext";
+
+const getEsbuildTarget = (env) =>
+  env.target === "node" ? `node${env.version}` : browserTarget;
 
 /**
  * The build config of the package: the build key of pob.json, or
@@ -103,24 +114,10 @@ export default function createRollupConfig({
       plugins: [
         sourceWorkspaceDependencies.plugin,
         createWatchWorkspaceDependencies(cwd, pkg),
-        esbuild({
-          loaders: {
-            // https://github.com/egoist/rollup-plugin-esbuild/issues/384
-            js: false,
-            jsx: false,
-            ts: false,
-            tsx: false,
-            ...Object.fromEntries(
-              extensions.map((ext) => [
-                ext,
-                path.extname(`filename${ext}`).slice(1),
-              ]),
-            ),
-          },
-          sourceMap: true,
-          minify: false,
-          tsconfig: path.resolve(cwd, env.tsconfig || "tsconfig.json"),
-          target: env.target === "node" ? `node${env.version}` : undefined,
+        createEsbuildPlugin({
+          extensions,
+          target: getEsbuildTarget(env),
+          jsx,
         }),
 
         nodeResolve({
