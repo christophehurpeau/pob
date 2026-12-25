@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [10.1.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fversion%4010.0.0...%40pob%2Fversion%4010.1.0) (2026-12-25)
+
+### Features
+
+* **deps:** update dependency nightingale to v19 ([#3066](https://github.com/christophehurpeau/pob/issues/3066))
+* **pob:** stop generating the tsc:go script ([#3063](https://github.com/christophehurpeau/pob/issues/3063))
+
 ## [10.0.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fversion%409.6.0...%40pob%2Fversion%4010.0.0) (2026-12-25)
 
 ### ⚠ BREAKING CHANGES

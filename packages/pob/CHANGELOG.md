@@ -3,6 +3,24 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [42.2.0](https://github.com/christophehurpeau/pob/compare/pob%4042.1.0...pob%4042.2.0) (2026-12-25)
+
+### Features
+
+* **pob:** fail when the root holds several lockfiles ([#3062](https://github.com/christophehurpeau/pob/issues/3062))
+* **pob:** ignore Claude Code worktrees in oxlint, oxfmt, eslint and vitest ([#3064](https://github.com/christophehurpeau/pob/issues/3064))
+* **pob:** publish-only input in the release workflow
+* **pob:** stop generating the tsc:go script ([#3063](https://github.com/christophehurpeau/pob/issues/3063))
+
+Version bump for dependency: @pob/codemods
+Version bump for dependency: @pob/eslint-config
+Version bump for dependency: @pob/eslint-config-typescript-react
+Version bump for dependency: @pob/sort-object
+Version bump for dependency: @pob/sort-pkg
+Version bump for dependency: pob-dependencies
+Version bump for dependency: @pob/root
+
+
 ## [42.1.0](https://github.com/christophehurpeau/pob/compare/pob%4042.0.1...pob%4042.1.0) (2026-12-25)
 
 ### Features

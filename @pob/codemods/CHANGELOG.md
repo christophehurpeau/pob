@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.25.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fcodemods%400.24.0...%40pob%2Fcodemods%400.25.0) (2026-12-25)
+
+### Features
+
+* **pob:** stop generating the tsc:go script ([#3063](https://github.com/christophehurpeau/pob/issues/3063))
+
 ## [0.24.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fcodemods%400.23.2...%40pob%2Fcodemods%400.24.0) (2026-12-25)
 
 ### ⚠ BREAKING CHANGES

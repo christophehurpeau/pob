@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [69.1.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-config%4069.0.0...%40pob%2Feslint-config%4069.1.0) (2026-12-25)
+
+### Features
+
+* **pob:** ignore Claude Code worktrees in oxlint, oxfmt, eslint and vitest ([#3064](https://github.com/christophehurpeau/pob/issues/3064))
+* **pob:** stop generating the tsc:go script ([#3063](https://github.com/christophehurpeau/pob/issues/3063))
+
+Version bump for dependency: @pob/eslint-plugin
+
+
 ## [69.0.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-config%4068.11.0...%40pob%2Feslint-config%4069.0.0) (2026-12-25)
 
 ### ⚠ BREAKING CHANGES

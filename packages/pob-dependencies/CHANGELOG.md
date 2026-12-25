@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [30.1.0](https://github.com/christophehurpeau/pob/compare/pob-dependencies%4030.0.0...pob-dependencies%4030.1.0) (2026-12-25)
+
+### Features
+
+* **pob:** stop generating the tsc:go script ([#3063](https://github.com/christophehurpeau/pob/issues/3063))
+
+Version bump for dependency: @pob/eslint-config
+Version bump for dependency: @pob/eslint-config-typescript-react
+
+
 ## [30.0.0](https://github.com/christophehurpeau/pob/compare/pob-dependencies%4029.6.0...pob-dependencies%4030.0.0) (2026-12-25)
 
 ### ⚠ BREAKING CHANGES
