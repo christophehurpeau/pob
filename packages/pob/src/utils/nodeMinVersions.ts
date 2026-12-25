@@ -1,5 +1,6 @@
 /**
- * Min version of each supported node major: its last security release.
+ * Min version of each supported node major: its last security release, raised
+ * by packages/pob/scripts/update-node-min-versions.ts.
  */
 export const nodeMinVersions = {
   "24": "24.24.0",
