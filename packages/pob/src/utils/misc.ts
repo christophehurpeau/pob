@@ -4,8 +4,22 @@
 import type { AppType, PobConfig } from "../engine/config.ts";
 import type { JsonObject } from "../engine/model.ts";
 
-export const latestLTS = "24";
-export const maintenanceLTS = "22";
+export const latestLTS = "26";
+export const maintenanceLTS = "24";
+
+/** Majors older than the maintenance LTS, migrated to a supported one. */
+export const unsupportedNodeMajors: ReadonlySet<string> = new Set([
+  "4",
+  "6",
+  "8",
+  "10",
+  "12",
+  "14",
+  "16",
+  "18",
+  "20",
+  "22",
+]);
 
 /**
  * Packages exempt from the minimum release age, so a repository can use a

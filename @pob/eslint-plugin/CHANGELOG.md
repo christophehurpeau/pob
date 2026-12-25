@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [68.0.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-plugin%4067.9.0...%40pob%2Feslint-plugin%4068.0.0) (2026-12-25)
+
+### ⚠ BREAKING CHANGES
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+
+### Features
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+
 ## [67.9.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-plugin%4067.8.0...%40pob%2Feslint-plugin%4067.9.0) (2026-12-25)
 
 ### Features

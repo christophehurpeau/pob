@@ -9,6 +9,7 @@ import { isDeepStrictEqual } from "node:util";
 export type PackageManager = "yarn" | "npm" | "pnpm" | "bun";
 export type YarnNodeLinker = "node-modules" | "pnp" | "pnpm";
 export type TestRunner = "vitest" | "node";
+export type EnvLoader = "varlock";
 
 export type AppType =
   | "alp"
@@ -42,7 +43,10 @@ export interface ProjectConfig {
   ci?: boolean;
   /** see https://yarnpkg.com/features/caching#offline-mirror, default true */
   disableYarnGitCache?: boolean;
-  /** only support the latest LTS of node in a monorepo */
+  /**
+   * only support the latest LTS of node, default false. Read at the root of a
+   * monorepo and in node apps, which use the option of the root by default
+   */
   onlyLatestLTS?: boolean;
   /** @deprecated replaced by onlyLatestLTS */
   supportsNode14?: boolean;
@@ -76,6 +80,12 @@ export interface AppConfig {
   storybook?: boolean;
   /** expo: alouette (tailwind with nativewind) */
   alouette?: boolean;
+  /**
+   * node, alp-node, untranspiled-node: what loads the env. varlock validates it
+   * against .env.schema, and is the default when it is a dependency. false
+   * removes what pob generated for it
+   */
+  envLoader?: EnvLoader | false;
   /** next.js: next export */
   export?: boolean;
 }

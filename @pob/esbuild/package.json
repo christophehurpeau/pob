@@ -1,6 +1,6 @@
 {
   "name": "@pob/esbuild",
-  "version": "8.1.0",
+  "version": "9.0.0",
   "description": "esbuild configuration for pob",
   "keywords": [],
   "homepage": "https://github.com/christophehurpeau/pob",
@@ -51,6 +51,6 @@
     }
   },
   "engines": {
-    "node": "^22.23.4 || ^24.22.1 || >=26.13.0"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }

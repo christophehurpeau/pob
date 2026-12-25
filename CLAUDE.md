@@ -22,6 +22,7 @@ Library generator/tools/scripts. pnpm monorepo. ESM only (`"type": "module"`).
 - Formatting: oxfmt, printWidth 80, config in [.oxfmtrc.jsonc](.oxfmtrc.jsonc). A PostToolUse hook runs lint-staged after every Edit/Write.
 - Source lives in `src/`, builds to `dist/` (rollup packages). Tests are `*.test.ts` colocated in `src/`.
 - pob output parity: `pnpm --filter pob run harness` runs pob on the fixtures of `packages/pob/scripts/harness/` and compares with the snapshots (`--converge`, `--steps`, `--update`: see `scripts/harness/run.ts`).
+- Min node versions: [nodeMinVersions.ts](packages/pob/src/utils/nodeMinVersions.ts), raised with every `engines.node` by `node packages/pob/scripts/update-node-min-versions.ts` (daily workflow, opens a PR on node security releases). Adding or dropping a major is manual.
 - Dependency hygiene enforced in-lint via `check-package-dependencies` (see the file-scoped rule blocks in [eslint.config.js](eslint.config.js)).
 
 ## Central aggregating configs (edit when adding/removing a package)

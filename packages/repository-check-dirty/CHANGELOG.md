@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [13.0.0](https://github.com/christophehurpeau/pob/compare/repository-check-dirty%4012.4.0...repository-check-dirty%4013.0.0) (2026-12-25)
+
+### ⚠ BREAKING CHANGES
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+
+### Features
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+
 ## [12.4.0](https://github.com/christophehurpeau/pob/compare/repository-check-dirty%4012.3.1...repository-check-dirty%4012.4.0) (2026-12-12)
 
 ### Features

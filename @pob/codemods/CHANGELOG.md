@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.24.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fcodemods%400.23.2...%40pob%2Fcodemods%400.24.0) (2026-12-25)
+
+### ⚠ BREAKING CHANGES
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+
+### Features
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+
 ## [0.23.2](https://github.com/christophehurpeau/pob/compare/%40pob%2Fcodemods%400.23.1...%40pob%2Fcodemods%400.23.2) (2026-12-25)
 
 ### Bug Fixes

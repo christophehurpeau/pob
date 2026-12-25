@@ -13,6 +13,7 @@ import type {
 } from "../engine/config.ts";
 import type { PackageContext } from "../engine/context.ts";
 import type { JsonObject } from "../engine/model.ts";
+import { latestLTS, maintenanceLTS, nodeAppTypes } from "../utils/misc.ts";
 
 export type ProjectKind = "lib" | "app" | "monorepo";
 
@@ -29,6 +30,25 @@ export const appsWithTypescript: readonly AppType[] = [
   "expo",
   "yarn-plugin",
 ];
+
+const envLoaderAppTypes: readonly (AppType | undefined)[] = [
+  "node",
+  "alp-node",
+  "untranspiled-node",
+];
+
+export const supportsEnvLoader = (appType: AppType | undefined): boolean =>
+  envLoaderAppTypes.includes(appType);
+
+/** undefined when pob does not manage how the app loads its env */
+export const getEnvLoader = (
+  app: AppConfig | undefined,
+): AppConfig["envLoader"] =>
+  supportsEnvLoader(app?.type) ? app?.envLoader : undefined;
+
+/** a devDependency is only a tool of the project, not how its app loads its env */
+export const detectVarlock = (pkg: JsonObject): boolean =>
+  (pkg.dependencies as JsonObject | undefined)?.varlock !== undefined;
 
 const srcDirectoriesFromAppType: Partial<Record<AppType, string>> = {
   "yarn-plugin": "sources",
@@ -48,7 +68,7 @@ export const hasVitestBrowserPlaywright = (pkg: JsonObject): boolean =>
       ],
   );
 
-const defaultEnvs: BuildEnv[] = [{ target: "node", version: "22" }];
+const defaultEnvs: BuildEnv[] = [{ target: "node", version: maintenanceLTS }];
 
 const envKey = (env: BuildEnv): string =>
   JSON.stringify([env.target, env.version ?? null, env.formats ?? null]);
@@ -119,6 +139,34 @@ export const getLibSettings = (config: PobConfig): LibSettings => {
     buildDirectory: withBabel || withTypescript ? "dist" : "",
     srcDirectory: withBabel || withTypescript ? "src" : "lib",
   };
+};
+
+/** Every node env targets the latest LTS. */
+export const targetsOnlyLatestLTS = (build: BuildConfig | undefined): boolean =>
+  build?.envs
+    ? build.envs
+        .filter((env) => env.target === "node")
+        .every((env) => env.version === latestLTS)
+    : false;
+
+/** Of the monorepo root: its workflows run on the resulting node versions. */
+export const getMonorepoOnlyLatestLTS = ({ project }: PobConfig): boolean =>
+  // oxlint-disable-next-line typescript/no-deprecated -- still read from old configs
+  project.supportsNode14 === false || project.onlyLatestLTS === true;
+
+/** App types run by node, built or from their sources. */
+export const isRunByNode = (appType: AppType | undefined): boolean =>
+  !!appType &&
+  (nodeAppTypes.includes(appType) || appType === "untranspiled-node");
+
+/** Only apps run by node can support the maintenance LTS. */
+export const getAppOnlyLatestLTS = (ctx: PackageContext): boolean => {
+  if (!isRunByNode(ctx.config.app?.type)) return true;
+  return (
+    ctx.config.project.onlyLatestLTS ??
+    ctx.facts.inMonorepo?.rootConfig.project.onlyLatestLTS ??
+    targetsOnlyLatestLTS(ctx.config.build)
+  );
 };
 
 export interface AppSettings {

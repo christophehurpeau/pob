@@ -1,6 +1,6 @@
 {
   "name": "@pob/version",
-  "version": "9.6.0",
+  "version": "10.0.0",
   "description": "simple versioning using conventional commits",
   "keywords": [
     "bun",
@@ -67,7 +67,7 @@
   },
   "devDependencies": {
     "@pob/rollup-esbuild": "workspace:*",
-    "@types/node": "24.19.5",
+    "@types/node": "26.6.12",
     "@types/semver": "7.8.0",
     "@typescript/native": "npm:typescript@7.1.2",
     "tsrs": "7.1.0",
@@ -75,6 +75,6 @@
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "engines": {
-    "node": "^24.22.1 || >=26.13.0"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }

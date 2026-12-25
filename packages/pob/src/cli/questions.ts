@@ -4,12 +4,14 @@
  * confirm, string -> input), with the defaults of the old yeoman prompts.
  * Only the keys that are missing are asked.
  */
-import type { AppType } from "../engine/config.ts";
+import type { AppType, EnvLoader } from "../engine/config.ts";
 import type { JsonObject } from "../engine/model.ts";
 import { getAtPath } from "../engine/tracker.ts";
 import {
   detectStorybook,
   detectStorybookReactNative,
+  detectVarlock,
+  supportsEnvLoader,
 } from "../steps/settings.ts";
 import {
   detectAlouette,
@@ -145,6 +147,10 @@ const transpiledAppTypes: readonly unknown[] = [
   "node-library",
   "alp-node",
 ];
+
+const NO_ENV_LOADER = "none";
+
+const envLoaders: readonly EnvLoader[] = ["varlock"];
 
 const NO_BUNDLER = "none";
 
@@ -461,6 +467,25 @@ export const questions: readonly Question[] = [
     optional: true,
     when: (state) =>
       isAppPackage(state) && config(state, "app.type") === "expo",
+  },
+  {
+    file: "pob.json",
+    key: "app.envLoader",
+    kind: "select",
+    message: "What loads the env ?",
+    choices: [NO_ENV_LOADER, ...envLoaders],
+    default: (state) => (detectVarlock(state.pkg) ? "varlock" : NO_ENV_LOADER),
+    optional: true,
+    when: (state) =>
+      isAppPackage(state) &&
+      supportsEnvLoader(config(state, "app.type") as AppType | undefined),
+    apply: (state, value) => {
+      setAtPath(
+        state.config,
+        ["app", "envLoader"],
+        value === NO_ENV_LOADER ? false : value,
+      );
+    },
   },
 
   // build config (package.json#pob before): the old typescript prompt of

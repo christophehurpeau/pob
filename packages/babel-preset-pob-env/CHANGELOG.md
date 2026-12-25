@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [19.0.0](https://github.com/christophehurpeau/pob/compare/babel-preset-pob-env%4018.4.0...babel-preset-pob-env%4019.0.0) (2026-12-25)
+
+### ⚠ BREAKING CHANGES
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+
+### Features
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+
 ## [18.4.0](https://github.com/christophehurpeau/pob/compare/babel-preset-pob-env%4018.3.1...babel-preset-pob-env%4018.4.0) (2026-12-12)
 
 ### Features

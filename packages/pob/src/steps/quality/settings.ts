@@ -4,21 +4,20 @@
  * pob:common:testing, to pob:core:ci. Booleans are normalized like yeoman did
  * (`Boolean(value)`, an explicit `undefined` becomes `false`).
  */
-import type {
-  BuildConfig,
-  MonorepoConfig,
-  PackageManager,
-} from "../../engine/config.ts";
+import type { MonorepoConfig, PackageManager } from "../../engine/config.ts";
 import type { PackageContext } from "../../engine/context.ts";
 import type { JsonObject } from "../../engine/model.ts";
-import { appsWithBrowser, latestLTS, nodeAppTypes } from "../../utils/misc.ts";
+import { appsWithBrowser, nodeAppTypes } from "../../utils/misc.ts";
 import {
+  getAppOnlyLatestLTS,
   getAppSettings,
   getLibSettings,
+  getMonorepoOnlyLatestLTS,
   getMonorepoSettings,
   getProjectKind,
   hasReact,
   hasVitestBrowserPlaywright,
+  targetsOnlyLatestLTS,
 } from "../settings.ts";
 
 /** monorepo config of the root, from a package or from the root itself */
@@ -31,14 +30,6 @@ export const getRootMonorepoConfig = (
 
 const initialPkg = (ctx: PackageContext): JsonObject =>
   ctx.initial.readJson<JsonObject>("package.json") ?? {};
-
-/** pob:lib computed it from the node envs of the package */
-export const getLibOnlyLatestLTS = (build: BuildConfig | undefined): boolean =>
-  build?.envs
-    ? build.envs
-        .filter((env) => env.target === "node")
-        .every((env) => env.version === latestLTS)
-    : false;
 
 export interface TypescriptOptions {
   enable: boolean;
@@ -109,7 +100,7 @@ export const getTypescriptOptions = (
         jsx:
           (settings.withBabel || settings.withTypescript) && build.jsx === true,
         builddefs: true,
-        onlyLatestLTS: getLibOnlyLatestLTS(ctx.config.build),
+        onlyLatestLTS: targetsOnlyLatestLTS(ctx.config.build),
         rootDir: "src",
         srcDirectory: settings.withTypescript ? "src" : "lib",
       };
@@ -142,7 +133,7 @@ export const getTypescriptOptions = (
         forceExcludeNodeModules: type === "next.js",
         forceAllowJs: type === "next.js",
         resolveJsonModule: true,
-        onlyLatestLTS: true,
+        onlyLatestLTS: getAppOnlyLatestLTS(ctx),
         enableHashSlash: hashSlashAppTypes.has(type),
         storybook: !!settings.app.storybook,
         untranspiledNode: type === "untranspiled-node",
@@ -224,7 +215,7 @@ export const getTestingOptions = (ctx: PackageContext): TestingOptions => {
         codecov: settings.codecov,
         isApp: false,
         srcDirectory: build ? "src" : "lib",
-        onlyLatestLTS: getLibOnlyLatestLTS(ctx.config.build),
+        onlyLatestLTS: targetsOnlyLatestLTS(ctx.config.build),
       };
     }
     case "app": {
@@ -242,7 +233,7 @@ export const getTestingOptions = (ctx: PackageContext): TestingOptions => {
         documentation: false,
         codecov: !!app.codecov,
         isApp: true,
-        onlyLatestLTS: true,
+        onlyLatestLTS: getAppOnlyLatestLTS(ctx),
         srcDirectory: settings.srcDirectory,
       };
     }
@@ -262,11 +253,7 @@ export const getTestingOptions = (ctx: PackageContext): TestingOptions => {
         ci: !!monorepo.ci,
         disablePushWorkflow: !!monorepo.disablePushWorkflow,
         isApp: settings.isAppProject,
-        onlyLatestLTS:
-          project.type === "app" ||
-          // oxlint-disable-next-line typescript/no-deprecated -- still read from old configs
-          project.supportsNode14 === false ||
-          project.onlyLatestLTS === true,
+        onlyLatestLTS: getMonorepoOnlyLatestLTS(ctx.config),
         splitCIJobs: settings.packages.length > 8,
         srcDirectory: "src",
         playwrightBrowserTestingPath:
