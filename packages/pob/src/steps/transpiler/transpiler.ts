@@ -213,28 +213,23 @@ const writeOrDelete = (
   else ctx.pkg.set(key, value);
 };
 
-const browserslistProduction = [
-  "defaults",
-  "> 0.2%",
-  "not ie < 12",
-  "not safari < 10",
-  "not ios_saf < 10",
-];
+/**
+ * No bundler pob configures reads browserslist: the browser builds target
+ * esnext and the application bundling them lowers the syntax for its own
+ * browsers. The lint rule unicorn-js/no-unnecessary-polyfills reads it, and
+ * without it falls back to the node versions of `engines`, wrong for a browser
+ * build.
+ */
+const browserslistProduction = ["defaults"];
 
 const getBrowserslist = (
   current: unknown,
   hasTargetBrowser: boolean,
-  options: TranspilerOptions,
 ): unknown => {
-  if (hasTargetBrowser) {
-    const { modern: _, ...userQueries } =
-      Array.isArray(current) || !current ? {} : (current as JsonObject);
-    return { ...userQueries, production: browserslistProduction };
-  }
-  if (options.isApp && !options.isAppLibrary && current) {
-    return { ...(current as JsonObject), production: browserslistProduction };
-  }
-  return undefined;
+  if (!hasTargetBrowser) return undefined;
+  const { modern: _, ...userQueries } =
+    Array.isArray(current) || !current ? {} : (current as JsonObject);
+  return { ...userQueries, production: browserslistProduction };
 };
 
 interface RollupConfigOptions {
@@ -339,7 +334,6 @@ export const transpilerStep = defineStep<PackageContext>({
       getBrowserslist(
         pkg.get("browserslist"),
         !!packageEnvs?.some((env) => env.target === "browser"),
-        options,
       ),
     );
     writeRollupConfig(ctx, {

@@ -41,6 +41,17 @@ const pkg = (
   ...extra,
 });
 
+/** written by pob before it owned browserslist from the envs */
+const oldBrowserslist = {
+  production: [
+    "defaults",
+    "> 0.2%",
+    "not ie < 12",
+    "not safari < 10",
+    "not ios_saf < 10",
+  ],
+};
+
 const tsSource = 'export const hello = (): string => "hello";\n';
 const jsSource = 'export const hello = () => "hello";\n';
 
@@ -316,7 +327,7 @@ export const fixtures: Fixture[] = [
   {
     name: "pnpm-monorepo",
     description:
-      "pnpm monorepo with a typescript library and a node app, and a pnpm floor raised by hand",
+      "pnpm monorepo with a typescript library and a node app, a pnpm floor raised by hand, and old browserslist blocks without a browser env",
     files: {
       ".yo-rc.json": rootYoRc({
         project: { type: "lib", packageManager: "pnpm", ci: true },
@@ -342,6 +353,7 @@ export const fixtures: Fixture[] = [
         author,
         type: "module",
         workspaces: ["packages/*"],
+        browserslist: oldBrowserslist,
         devEngines: {
           packageManager: {
             name: "pnpm",
@@ -361,6 +373,7 @@ export const fixtures: Fixture[] = [
       }),
       "packages/lib-a/package.json": json(
         pkg("@pnpm-monorepo/lib-a", {
+          browserslist: oldBrowserslist,
           pob: {
             bundler: "rollup-esbuild",
             entries: ["index"],
@@ -385,6 +398,7 @@ export const fixtures: Fixture[] = [
         pkg("@pnpm-monorepo/app-b", {
           private: true,
           dependencies: { "@pnpm-monorepo/lib-a": "workspace:*" },
+          browserslist: oldBrowserslist,
           pob: {
             bundler: "rollup-esbuild",
             entries: ["index"],
