@@ -461,13 +461,13 @@ insert_final_newline = true
     "directory": "packages/app-b"
   },
   "type": "module",
-  "main": "./build/index-node.mjs",
+  "main": "./build/index-node24.mjs",
   "exports": {
     "./package.json": "./package.json",
     ".": {
       "types": "./src/index.ts",
       "node": {
-        "import": "./build/index-node.mjs"
+        "import": "./build/index-node24.mjs"
       }
     }
   },
@@ -493,7 +493,7 @@ insert_final_newline = true
     "typescript": "<pob-dependencies>"
   },
   "engines": {
-    "node": ">=26.15.0"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: packages/app-b/pob.json
@@ -515,8 +515,7 @@ insert_final_newline = true
     "envs": [
       {
         "target": "node",
-        "version": "26",
-        "omitVersionInFileName": true
+        "version": "24"
       }
     ],
     "typescript": true
@@ -541,7 +540,7 @@ export default createRollupConfig({
 {
   "extends": [
     "@pob/root/tsconfigs/strict.json",
-    "@pob/root/tsconfigs/targets/rollup-node-26.json"
+    "@pob/root/tsconfigs/targets/rollup-node-24.json"
   ],
   "include": [
     "src/**/*.ts",

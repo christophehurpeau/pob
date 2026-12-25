@@ -862,6 +862,34 @@ export const fixtures: Fixture[] = [
     },
   },
   {
+    name: "node-app-only-latest-lts",
+    description:
+      "node app built for node 24 with onlyLatestLTS: moves to the latest LTS",
+    files: {
+      ".yo-rc.json": rootYoRc({
+        project: {
+          type: "app",
+          packageManager: "pnpm",
+          ci: true,
+          onlyLatestLTS: true,
+        },
+        app: { type: "node", testing: false, codecov: false, e2e: false },
+      }),
+      "package.json": json(
+        pkg("node-app-only-latest-lts", {
+          private: true,
+          engines: { node: ">=24.0.0" },
+          pob: {
+            bundler: "rollup-esbuild",
+            entries: ["index"],
+            envs: [{ target: "node", version: "24" }],
+          },
+        }),
+      ),
+      "src/index.ts": tsSource,
+    },
+  },
+  {
     name: "lib-rollup-node-22",
     description:
       "library built with rollup-esbuild for node 22, without typescript: true",

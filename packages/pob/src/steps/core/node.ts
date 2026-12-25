@@ -1,8 +1,12 @@
 import type { PackageContext } from "../../engine/context.ts";
 import type { JsonObject } from "../../engine/model.ts";
 import { defineStep } from "../../engine/step.ts";
-import { latestLTS, nodeAppTypes } from "../../utils/misc.ts";
-import { getAppOnlyLatestLTS, getProjectKind } from "../settings.ts";
+import { nodeAppTypes } from "../../utils/misc.ts";
+import {
+  getAppOnlyLatestLTS,
+  getProjectKind,
+  targetsOnlyLatestLTS,
+} from "../settings.ts";
 import {
   computeEnginesNode,
   getBuildEnvs,
@@ -14,20 +18,14 @@ import {
 /** The onlyLatestLTS option each orchestrator gave to pob:core:node */
 export const getOnlyLatestLTS = (ctx: PackageContext): boolean => {
   switch (getProjectKind(ctx)) {
-    case "lib": {
-      const envs = ctx.config.build?.envs;
-      return envs
-        ? envs
-            .filter((env) => env.target === "node")
-            .every((env) => env.version === latestLTS)
-        : false;
-    }
+    case "lib":
+      return targetsOnlyLatestLTS(ctx.config.build);
     case "app": {
       const appType = ctx.config.app?.type;
       return (
         !!appType &&
-        getAppOnlyLatestLTS(ctx.config) &&
-        (nodeAppTypes.includes(appType) || appType === "untranspiled-node")
+        (nodeAppTypes.includes(appType) || appType === "untranspiled-node") &&
+        getAppOnlyLatestLTS(ctx)
       );
     }
     case "monorepo": {

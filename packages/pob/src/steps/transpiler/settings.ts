@@ -10,7 +10,11 @@ import {
   maintenanceLTS,
   unsupportedNodeMajors,
 } from "../../utils/misc.ts";
-import { getAppOnlyLatestLTS, getProjectKind } from "../settings.ts";
+import {
+  getAppOnlyLatestLTS,
+  getProjectKind,
+  targetsOnlyLatestLTS,
+} from "../settings.ts";
 
 /** app types composing pob:common:babel and pob:common:transpiler */
 const transpiledAppTypes: readonly AppType[] = [
@@ -38,14 +42,6 @@ export interface TranspilerOptions {
   onlyLatestLTS: boolean;
 }
 
-/** PobLibGenerator.initializing: every node env targets the latest LTS */
-const getLibOnlyLatestLTS = (build: BuildConfig | undefined): boolean =>
-  build?.envs
-    ? build.envs
-        .filter((env) => env.target === "node")
-        .every((env) => env.version === latestLTS)
-    : false;
-
 export const getTranspilerOptions = (
   ctx: PackageContext,
 ): TranspilerOptions => {
@@ -56,7 +52,7 @@ export const getTranspilerOptions = (
       useAppConfig: false,
       srcDirectory: "src",
       buildDirectory: "dist",
-      onlyLatestLTS: getLibOnlyLatestLTS(ctx.config.build),
+      onlyLatestLTS: targetsOnlyLatestLTS(ctx.config.build),
     };
   }
   const app = ctx.config.app;
@@ -67,7 +63,7 @@ export const getTranspilerOptions = (
     useAppConfig: app.type === "alp-node",
     srcDirectory: "src",
     buildDirectory: app.distribute ? "dist" : "build",
-    onlyLatestLTS: getAppOnlyLatestLTS(ctx.config),
+    onlyLatestLTS: getAppOnlyLatestLTS(ctx),
   };
 };
 
