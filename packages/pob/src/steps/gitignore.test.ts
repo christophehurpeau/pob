@@ -208,7 +208,7 @@ yarn-error.log*
   };
 
   test("varlock app: env files ignored, except the schema it creates", async () => {
-    expect(await nodeAppGitignore({ varlock: true })).toContain(
+    expect(await nodeAppGitignore({ envLoader: "varlock" })).toContain(
       "\n/build\n/.env*\n!/.env.schema\n\n# IDE",
     );
   });

@@ -1,14 +1,14 @@
 # varlock
 
-`app.varlock` loads and validates the env of a node app with [varlock](https://varlock.dev), from a committed `.env.schema`. For the app types `node`, `alp-node` and `untranspiled-node`:
+`app.envLoader: "varlock"` loads and validates the env of a node app with [varlock](https://varlock.dev), from a committed `.env.schema`. For the app types `node`, `alp-node` and `untranspiled-node`:
 
 ```json
 {
-  "app": { "type": "node", "varlock": true }
+  "app": { "type": "node", "envLoader": "varlock" }
 }
 ```
 
-An app that already has `varlock` in its `dependencies` gets `"varlock": true` on the next `pob update`.
+An app that already has `varlock` in its `dependencies` gets `"envLoader": "varlock"` on the next `pob update`.
 
 ## What pob generates
 
@@ -17,7 +17,7 @@ An app that already has `varlock` in its `dependencies` gets `"varlock": true` o
 - `scripts.dev`: `varlock run -- <package manager> run start`, when there is a `start` script and no other `dev` script. The env is resolved once, not on each restart by the watcher.
 - `.gitignore`: `/.env*`, except `.env.schema`.
 
-`"varlock": false` removes the dependency and the generated `dev` script, and keeps `.env.schema`.
+`"envLoader": false` removes the dependency and the generated `dev` script, and keeps `.env.schema`.
 
 ## What the project provides
 

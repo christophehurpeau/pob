@@ -5,10 +5,10 @@ import {
   detectStorybook,
   getAppIgnorePaths,
   getAppSettings,
+  getEnvLoader,
   getLibSettings,
   getMonorepoSettings,
   getProjectKind,
-  supportsVarlock,
 } from "./settings.ts";
 
 export interface GitignoreOptions {
@@ -82,8 +82,7 @@ export const renderGitignore = (options: GitignoreOptions): string => {
 
 /** The env files hold secrets, except the one documenting the variables. */
 const getEnvIgnorePaths = (ctx: PackageContext): string[] => {
-  const app = ctx.config.app;
-  const createsSchema = supportsVarlock(app?.type) && !!app?.varlock;
+  const createsSchema = getEnvLoader(ctx.config.app) === "varlock";
   const committedPaths = [
     ...(ctx.initial.exists(".env.example") ? [".env.example"] : []),
     ...(createsSchema || ctx.initial.exists(".env.schema")

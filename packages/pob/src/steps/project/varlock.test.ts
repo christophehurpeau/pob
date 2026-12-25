@@ -37,17 +37,17 @@ const runVarlockSteps = ({ app, pkg, files }: AppOptions): Promise<Plan> =>
     [configStep, appVarlockStep, appVarlockDevStep],
   );
 
-const plannedVarlockConfig = (plan: Plan): unknown =>
+const plannedEnvLoader = (plan: Plan): unknown =>
   (
     JSON.parse(plannedContent(plan, "pob.json") ?? "{}") as {
-      app?: { varlock?: unknown };
+      app?: { envLoader?: unknown };
     }
-  ).app?.varlock;
+  ).app?.envLoader;
 
 describe("app:varlock", () => {
   test("enabled: dependency, dev script and seeded schema", async () => {
     const plan = await runVarlockSteps({
-      app: { type: "untranspiled-node", varlock: true },
+      app: { type: "untranspiled-node", envLoader: "varlock" },
       pkg: { devDependencies: { varlock: "1.0.0" } },
     });
     const pkg = plannedPkg(plan);
@@ -62,7 +62,7 @@ describe("app:varlock", () => {
   test("an existing schema and a dev script written by hand are kept", async () => {
     const dev = "varlock run -- node --watch src/index.ts";
     const plan = await runVarlockSteps({
-      app: { type: "node", varlock: true },
+      app: { type: "node", envLoader: "varlock" },
       pkg: { scripts: { start: "node src/index.ts", dev } },
       files: { ".env.schema": "PORT=\n" },
     });
@@ -73,7 +73,7 @@ describe("app:varlock", () => {
 
   test("without a start script: no dev script", async () => {
     const plan = await runVarlockSteps({
-      app: { type: "untranspiled-node", varlock: true },
+      app: { type: "untranspiled-node", envLoader: "varlock" },
       pkg: { scripts: {} },
     });
     expect(plannedPkg(plan).scripts ?? {}).not.toHaveProperty("dev");
@@ -81,7 +81,7 @@ describe("app:varlock", () => {
 
   test("disabled: dependency and generated dev script removed", async () => {
     const plan = await runVarlockSteps({
-      app: { type: "node", varlock: false },
+      app: { type: "node", envLoader: false },
       pkg: {
         dependencies: { varlock: "1.0.0" },
         scripts: { start: "node src/index.ts", dev: devScript },
@@ -99,7 +99,7 @@ describe("app:varlock", () => {
       app: { type: "node" },
       pkg: { dependencies: { varlock: "1.0.0" } },
     });
-    expect(plannedVarlockConfig(plan)).toBe(true);
+    expect(plannedEnvLoader(plan)).toBe("varlock");
     expect(plannedContent(plan, ".env.schema")).toContain("NODE_ENV=");
   });
 
@@ -108,7 +108,7 @@ describe("app:varlock", () => {
     { type: "vite", pkg: { dependencies: { varlock: "1.0.0" } } },
   ])("$type app not enabled by its dependencies", async ({ type, pkg }) => {
     const plan = await runVarlockSteps({ app: { type }, pkg });
-    expect(plannedVarlockConfig(plan)).toBeUndefined();
+    expect(plannedEnvLoader(plan)).toBeUndefined();
     expect(plannedContent(plan, ".env.schema")).toBeUndefined();
   });
 });

@@ -1,7 +1,7 @@
 import type { PackageContext } from "../../engine/context.ts";
 import { defineStep } from "../../engine/step.ts";
 import { packageManagerRun } from "../../utils/packageManager.ts";
-import { getProjectKind, supportsVarlock } from "../settings.ts";
+import { getEnvLoader, getProjectKind } from "../settings.ts";
 
 const schemaPath = ".env.schema";
 
@@ -20,10 +20,12 @@ const schemaTemplate = (
 NODE_ENV=
 `;
 
+const isVarlockEnabled = (ctx: PackageContext): boolean =>
+  getEnvLoader(ctx.config.app) === "varlock";
+
 const managesVarlock = (ctx: PackageContext): boolean =>
   getProjectKind(ctx) === "app" &&
-  supportsVarlock(ctx.config.app?.type) &&
-  ctx.config.app?.varlock !== undefined;
+  (isVarlockEnabled(ctx) || getEnvLoader(ctx.config.app) === false);
 
 /**
  * The env of a node app, validated by varlock against .env.schema. The app
@@ -36,7 +38,7 @@ export const appVarlockStep = defineStep<PackageContext>({
   writes: ["pkg.dependencies", "pkg.devDependencies", `files:${schemaPath}`],
   run(ctx) {
     const { pkg, output } = ctx;
-    const enabled = ctx.config.app?.varlock;
+    const enabled = isVarlockEnabled(ctx);
     pkg.removeDevDependencies(["varlock"]);
     pkg.addOrRemoveDependencies(enabled, ["varlock"]);
     if (enabled) {
@@ -63,9 +65,8 @@ export const appVarlockDevStep = defineStep<PackageContext>({
     const devScript = `varlock run -- ${packageManagerRun(ctx.facts.packageManager, "start")}`;
     const currentScript = pkg.get("scripts.dev");
     if (currentScript !== undefined && currentScript !== devScript) return;
-    pkg.addOrRemoveScripts(
-      ctx.config.app?.varlock && pkg.get("scripts.start"),
-      { dev: devScript },
-    );
+    pkg.addOrRemoveScripts(isVarlockEnabled(ctx) && pkg.get("scripts.start"), {
+      dev: devScript,
+    });
   },
 });

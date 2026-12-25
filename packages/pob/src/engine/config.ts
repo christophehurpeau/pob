@@ -9,6 +9,7 @@ import { isDeepStrictEqual } from "node:util";
 export type PackageManager = "yarn" | "npm" | "pnpm" | "bun";
 export type YarnNodeLinker = "node-modules" | "pnp" | "pnpm";
 export type TestRunner = "vitest" | "node";
+export type EnvLoader = "varlock";
 
 export type AppType =
   | "alp"
@@ -77,10 +78,11 @@ export interface AppConfig {
   /** expo: alouette (tailwind with nativewind) */
   alouette?: boolean;
   /**
-   * node, alp-node, untranspiled-node: env loaded and validated by varlock
-   * from .env.schema. Default true when varlock is a dependency
+   * node, alp-node, untranspiled-node: what loads the env. varlock validates it
+   * against .env.schema, and is the default when it is a dependency. false
+   * removes what pob generated for it
    */
-  varlock?: boolean;
+  envLoader?: EnvLoader | false;
   /** next.js: next export */
   export?: boolean;
 }

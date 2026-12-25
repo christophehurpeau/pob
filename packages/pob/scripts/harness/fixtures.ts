@@ -243,7 +243,7 @@ export const fixtures: Fixture[] = [
     files: {
       "pob.json": json({
         project: { type: "app", packageManager: "pnpm", ci: true },
-        app: { type: "node", testing: false, e2e: false, varlock: true },
+        app: { type: "node", testing: false, e2e: false, envLoader: "varlock" },
         renovate: { enable: true },
         build: {
           bundler: "rollup-esbuild",

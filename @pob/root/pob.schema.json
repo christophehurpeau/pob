@@ -100,9 +100,9 @@
           "description": "expo: alouette (tailwind with nativewind)",
           "type": "boolean"
         },
-        "varlock": {
-          "description": "node, alp-node, untranspiled-node: env loaded and validated by varlock\nfrom .env.schema. Default true when varlock is a dependency",
-          "type": "boolean"
+        "envLoader": {
+          "description": "node, alp-node, untranspiled-node: what loads the env. varlock validates it\nagainst .env.schema, and is the default when it is a dependency. false\nremoves what pob generated for it",
+          "anyOf": [{ "const": false }, { "const": "varlock" }]
         },
         "export": { "description": "next.js: next export", "type": "boolean" }
       },

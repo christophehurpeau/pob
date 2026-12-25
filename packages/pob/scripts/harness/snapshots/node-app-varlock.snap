@@ -382,7 +382,7 @@ trustPolicyExcludePrune: true
     "type": "node",
     "testing": false,
     "e2e": false,
-    "varlock": true
+    "envLoader": "varlock"
   },
   "renovate": {
     "enable": true

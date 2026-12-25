@@ -30,14 +30,20 @@ export const appsWithTypescript: readonly AppType[] = [
   "yarn-plugin",
 ];
 
-const varlockAppTypes: readonly (AppType | undefined)[] = [
+const envLoaderAppTypes: readonly (AppType | undefined)[] = [
   "node",
   "alp-node",
   "untranspiled-node",
 ];
 
-export const supportsVarlock = (appType: AppType | undefined): boolean =>
-  varlockAppTypes.includes(appType);
+export const supportsEnvLoader = (appType: AppType | undefined): boolean =>
+  envLoaderAppTypes.includes(appType);
+
+/** undefined when pob does not manage how the app loads its env */
+export const getEnvLoader = (
+  app: AppConfig | undefined,
+): AppConfig["envLoader"] =>
+  supportsEnvLoader(app?.type) ? app?.envLoader : undefined;
 
 /** a devDependency is only a tool of the project, not how its app loads its env */
 export const detectVarlock = (pkg: JsonObject): boolean =>

@@ -7,7 +7,7 @@ import {
   detectStorybookReactNative,
   detectVarlock,
   getProjectKind,
-  supportsVarlock,
+  supportsEnvLoader,
 } from "./settings.ts";
 import {
   getTranspilerOptions,
@@ -44,11 +44,11 @@ const getAppConfig = (ctx: PackageContext): PobConfig["app"] => {
   if (!app) return app;
   const pkg = ctx.initial.readJson<JsonObject>("package.json") ?? {};
   if (
-    supportsVarlock(app.type) &&
-    app.varlock === undefined &&
+    supportsEnvLoader(app.type) &&
+    app.envLoader === undefined &&
     detectVarlock(pkg)
   ) {
-    return { ...app, varlock: true };
+    return { ...app, envLoader: "varlock" };
   }
   if (app.type !== "expo") return app;
   return {
