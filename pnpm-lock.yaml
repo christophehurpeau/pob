@@ -251,13 +251,13 @@ importers:
         version: link:../version
       conventional-changelog-conventionalcommits:
         specifier: ^10.0.0
-        version: 10.4.1
+        version: 10.4.3
       conventional-changelog-writer:
         specifier: ^9.0.0
         version: 9.3.0
       conventional-commits-parser:
         specifier: ^7.0.0
-        version: 7.1.5
+        version: 7.1.6
       json5:
         specifier: ^2.2.3
         version: 2.2.3
@@ -320,8 +320,8 @@ importers:
         specifier: 15.1.0
         version: 15.1.0
       conventional-changelog-conventionalcommits:
-        specifier: 10.4.1
-        version: 10.4.1
+        specifier: 10.4.3
+        version: 10.4.3
       conventional-changelog-preset-loader:
         specifier: 6.0.1
         version: 6.0.1
@@ -329,8 +329,8 @@ importers:
         specifier: 9.3.0
         version: 9.3.0
       conventional-commits-parser:
-        specifier: 7.1.5
-        version: 7.1.5
+        specifier: 7.1.6
+        version: 7.1.6
       nightingale:
         specifier: 18.3.0
         version: 18.3.0
@@ -841,8 +841,8 @@ packages:
     resolution: {integrity: sha512-3tg5Ea8vNvA1a1oBoyTcRXNJwVWZec9LBxud8XYmljNeYtya2ZToaGUyFlAfctiHIHDmf1Ijq5F8zXmnEY9r2w==}
     engines: {node: '>=22.12.0'}
 
-  '@conventional-changelog/template@1.4.0':
-    resolution: {integrity: sha512-aalGyl7dbB5PArRebDIX43ZvBlXrYm9uWzGJ26t+4SzJVPsOuvfILGGbw5X4yX7i50YEmJ8zvbiWnqH/AAnZqg==}
+  '@conventional-changelog/template@1.4.2':
+    resolution: {integrity: sha512-yi7WlxTPq/SzXDCAKAo5IaaacwUh7qiWyosGKbnBrSUIs3gh/ygQ4kV1AQ7OoVDQBF9qmwGxpfvyEosws9abKQ==}
     engines: {node: '>=22'}
 
   '@esbuild/aix-ppc64@0.28.2':
@@ -2059,8 +2059,8 @@ packages:
   '@shikijs/vscode-textmate@10.0.2':
     resolution: {integrity: sha512-83yeghZ2xxin3Nj8z1NMd/NCuca+gsYXswywDy5bHvwlWL8tpTQmzGeUuHd9FC3E/SBEMvzJRwWEOz5gGes9Qg==}
 
-  '@simple-libs/stream-utils@2.0.0':
-    resolution: {integrity: sha512-fCTuZK4QBa+39Oz9l4OGfJfz+GpwCp3AqO7Zch3to99xHPgstVsRFpeQ8LNd2o1Gv8raL2mCFwiaHh7bFSp5DQ==}
+  '@simple-libs/stream-utils@2.0.1':
+    resolution: {integrity: sha512-9UmAXNphfTtCuaecuE3TSfLxRL2v5Tc2N9DrAtGP0Zr/y6z3m3F/LytrO+8OvuxgV+W0vMrp2y7cOQEHmJAq3g==}
     engines: {node: '>=22'}
 
   '@tsrs/darwin-arm64@7.1.0-rc.5':
@@ -2751,8 +2751,8 @@ packages:
     resolution: {integrity: sha512-HdxRxuS8bBXVIuo4V82gvSwAXT0vYQUizrjs/izmPg5JdDstr8v8I5hduGL3iQbG+o310dUDxC4+LetuS5hu9w==}
     engines: {node: '>=22'}
 
-  conventional-changelog-conventionalcommits@10.4.1:
-    resolution: {integrity: sha512-jS1LRFSbRoAr6JbhhRy1JYfNNUj5LM3+v49hRE03CgccsiYqgdVj/RTmrw4J1rylrqijHwdOlJWiJa61JHOgHg==}
+  conventional-changelog-conventionalcommits@10.4.3:
+    resolution: {integrity: sha512-QdZaVUsgAa2TGNmpiUi+oIcqW/jL4q2N4hoG9z6qoTk7LRY7/+PLBeDEqkdVtXTan1LRF7utdp3tOONOkmb+6w==}
     engines: {node: '>=22'}
 
   conventional-changelog-preset-loader@6.0.1:
@@ -2768,8 +2768,8 @@ packages:
     resolution: {integrity: sha512-cs+LadpH7Kpw0M3k8wurk+sOVVDAENA0iK4OBOrkL94j5lEVYRJ4j3zd2bhY9qgzyrPqthdcYT3axzRN7AliMg==}
     engines: {node: '>=22'}
 
-  conventional-commits-parser@7.1.5:
-    resolution: {integrity: sha512-k+KGBaz5+kLad1LGWR2QbmOnFAX66AmKYfsmm4fXUjpVSFI6c6WgL9Vr8P71OXZyXpWPXS0yxKvrSPGNDCFchw==}
+  conventional-commits-parser@7.1.6:
+    resolution: {integrity: sha512-24xPCpLfsfrvxODfeEQAWy075a3+3hmi2ROWTk8yTS9vM61gI2xhjDJzWAf/gfMG1dp+s9YipCbKAewD+QjBVA==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -4554,7 +4554,7 @@ snapshots:
     dependencies:
       '@commitlint/types': 21.3.0
       conventional-changelog-angular: 9.4.0
-      conventional-commits-parser: 7.1.5
+      conventional-commits-parser: 7.1.6
 
   '@commitlint/rules@21.3.0':
     dependencies:
@@ -4567,10 +4567,10 @@ snapshots:
 
   '@commitlint/types@21.3.0':
     dependencies:
-      conventional-commits-parser: 7.1.5
+      conventional-commits-parser: 7.1.6
       picocolors: 1.1.1
 
-  '@conventional-changelog/template@1.4.0': {}
+  '@conventional-changelog/template@1.4.2': {}
 
   '@esbuild/aix-ppc64@0.28.2':
     optional: true
@@ -5408,7 +5408,7 @@ snapshots:
 
   '@shikijs/vscode-textmate@10.0.2': {}
 
-  '@simple-libs/stream-utils@2.0.0': {}
+  '@simple-libs/stream-utils@2.0.1': {}
 
   '@tsrs/darwin-arm64@7.1.0-rc.5':
     optional: true
@@ -5984,27 +5984,27 @@ snapshots:
 
   conventional-changelog-angular@9.4.0:
     dependencies:
-      '@conventional-changelog/template': 1.4.0
+      '@conventional-changelog/template': 1.4.2
 
-  conventional-changelog-conventionalcommits@10.4.1:
+  conventional-changelog-conventionalcommits@10.4.3:
     dependencies:
-      '@conventional-changelog/template': 1.4.0
+      '@conventional-changelog/template': 1.4.2
 
   conventional-changelog-preset-loader@6.0.1: {}
 
   conventional-changelog-writer@9.3.0:
     dependencies:
-      '@conventional-changelog/template': 1.4.0
-      '@simple-libs/stream-utils': 2.0.0
+      '@conventional-changelog/template': 1.4.2
+      '@simple-libs/stream-utils': 2.0.1
       argue-cli: 3.2.0
       conventional-commits-filter: 6.0.1
       verkit: 0.5.0
 
   conventional-commits-filter@6.0.1: {}
 
-  conventional-commits-parser@7.1.5:
+  conventional-commits-parser@7.1.6:
     dependencies:
-      '@simple-libs/stream-utils': 2.0.0
+      '@simple-libs/stream-utils': 2.0.1
       argue-cli: 3.2.0
 
   convert-source-map@2.0.0: {}
