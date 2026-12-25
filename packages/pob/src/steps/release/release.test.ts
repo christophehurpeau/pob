@@ -252,6 +252,33 @@ describe("release", () => {
       `          bun run pob-version --publish --publish-provenance --create-release=github --bump-dependents-highest-as=${githubExpression("inputs.bump-dependents-highest-as")} ${githubExpression("inputs.force != 'none' && format('--force={0}', inputs.force) || ''")} -m 'chore: release [skip ci]\\n\\n%t'\n`,
     );
     expect(workflow).not.toContain("Publish to npm");
+    expect(workflow).not.toContain("publish-only");
+  });
+
+  test("publish-only: publishes the last tag without a new version", async () => {
+    const plan = await runTestSteps(
+      createTestContext({
+        files: {
+          "package.json": json({ name: "lib", version: "1.0.0" }),
+          ".yo-rc.json": libYoRc({ packageManager: "pnpm" }),
+        },
+      }),
+      [releaseStep],
+    );
+    const workflow = plannedContent(plan, ".github/workflows/release.yml");
+    expect(workflow).toContain("      publish-only:\n");
+    expect(workflow).toContain(
+      "        if: github.ref == 'refs/heads/main' && inputs.publish-only\n        run: git checkout",
+    );
+    expect(workflow).toContain(
+      '        run: git checkout "$(git describe --tags --abbrev=0)"\n      - name: Install Dependencies\n',
+    );
+    expect(workflow).toContain(
+      "      - name: New version\n        if: github.ref == 'refs/heads/main' && !inputs.dry-run && !inputs.publish-only\n",
+    );
+    expect(workflow).toContain(
+      "      - name: Publish to npm\n        if: github.ref == 'refs/heads/main' && !inputs.dry-run\n",
+    );
   });
 
   test("pnpm monorepo app project: no publish without public package", async () => {

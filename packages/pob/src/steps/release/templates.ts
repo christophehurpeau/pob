@@ -128,6 +128,12 @@ export const releaseWorkflowTemplate = ({
   isMonorepoIndependent,
 }: ReleaseWorkflowOptions): string => {
   const independent = isMonorepo && isMonorepoIndependent;
+  const publishStep = enablePublish
+    ? publishLines(packageManager, isMonorepo)
+    : [];
+  // bun publishes from pob-version, along with the new version
+  const hasPublishOnly = publishStep.length > 0;
+  const ifNewVersion = `        if: github.ref == 'refs/heads/main' && !inputs.dry-run${hasPublishOnly ? " && !inputs.publish-only" : ""}`;
   const pobVersion = packageManagerExec(packageManager, "pob-version");
   const bumpDependents = independent
     ? ` --bump-dependents-highest-as=${githubExpression("inputs.bump-dependents-highest-as")}`
@@ -157,6 +163,15 @@ export const releaseWorkflowTemplate = ({
     "        required: false",
     "        type: boolean",
     "        default: false",
+    ...(hasPublishOnly
+      ? [
+          "      publish-only:",
+          '        description: "Publish the last tagged release, without a new version (when its publish failed)"',
+          "        required: false",
+          "        type: boolean",
+          "        default: false",
+        ]
+      : []),
     ...(independent
       ? [
           "      bump-dependents-highest-as:",
@@ -209,6 +224,14 @@ export const releaseWorkflowTemplate = ({
     '            echo "No git tags found"',
     "            exit 1",
     "          fi",
+    ...(hasPublishOnly
+      ? [
+          "",
+          "      - name: Checkout the last tagged release",
+          "        if: github.ref == 'refs/heads/main' && inputs.publish-only",
+          '        run: git checkout "$(git describe --tags --abbrev=0)"',
+        ]
+      : []),
     ...installLines(packageManager, disableYarnGitCache),
     ...(build
       ? [
@@ -223,20 +246,20 @@ export const releaseWorkflowTemplate = ({
     `        run: ${pobVersion} --dry-run${bumpDependents} ${force}`,
     "",
     "      - name: Configure Git user",
-    "        if: github.ref == 'refs/heads/main' && !inputs.dry-run",
+    ifNewVersion,
     "        run: |",
     "          git config --global user.name 'github-actions[bot]'",
     "          git config --global user.email 'github-actions[bot]@users.noreply.github.com'",
     "",
     "      - name: New version",
-    "        if: github.ref == 'refs/heads/main' && !inputs.dry-run",
+    ifNewVersion,
     "        run: |",
     `          ${pobVersion} ${publishFlags}--create-release=github${bumpDependents} ${force} -m ${message}`,
     "        env:",
     "          POB_GIT_HOOKS: 0",
     "          YARN_ENABLE_IMMUTABLE_INSTALLS: false",
     `          GH_TOKEN: ${githubExpression("secrets.GITHUB_TOKEN")}`,
-    ...(enablePublish ? publishLines(packageManager, isMonorepo) : []),
+    ...publishStep,
   ];
   return `${lines.join("\n")}\n`;
 };
