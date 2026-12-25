@@ -388,10 +388,10 @@ jobs:
   },
   "devDependencies": {
     "@types/jscodeshift": "17.3.0",
-    "@types/node": "<pob-dependencies>"
+    "@types/node": "24.19.1"
   },
   "engines": {
-    "node": ">=26.15.0"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: @pob/codemods/pob.json
@@ -1435,7 +1435,7 @@ jobs:
   },
   "devDependencies": {
     "@pob/rollup-esbuild": "workspace:*",
-    "@types/node": "<pob-dependencies>",
+    "@types/node": "24.19.1",
     "@types/semver": "7.8.0",
     "@typescript/native": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
@@ -1443,7 +1443,7 @@ jobs:
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "engines": {
-    "node": ">=26.15.0"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: @pob/version/pob.json
@@ -1464,7 +1464,7 @@ jobs:
     "envs": [
       {
         "target": "node",
-        "version": "26",
+        "version": "24",
         "omitVersionInFileName": true,
         "executable": true
       }
@@ -1477,7 +1477,7 @@ jobs:
 {
   "extends": [
     "@pob/root/tsconfigs/strict.json",
-    "@pob/root/tsconfigs/targets/rollup-node-26.json"
+    "@pob/root/tsconfigs/targets/rollup-node-24.json"
   ],
   "include": [
     "src/**/*.ts",
@@ -1933,10 +1933,10 @@ jobs:
     "@pob/version": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "<pob-dependencies>"
+    "@types/node": "24.19.1"
   },
   "engines": {
-    "node": ">=26.15.0"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: packages/yarn-version/pob.json

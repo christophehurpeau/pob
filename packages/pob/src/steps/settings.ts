@@ -13,7 +13,7 @@ import type {
 } from "../engine/config.ts";
 import type { PackageContext } from "../engine/context.ts";
 import type { JsonObject } from "../engine/model.ts";
-import { maintenanceLTS } from "../utils/misc.ts";
+import { latestLTS, maintenanceLTS, nodeAppTypes } from "../utils/misc.ts";
 
 export type ProjectKind = "lib" | "app" | "monorepo";
 
@@ -122,8 +122,24 @@ export const getLibSettings = (config: PobConfig): LibSettings => {
   };
 };
 
-export const getAppOnlyLatestLTS = (config: PobConfig): boolean =>
-  config.project.onlyLatestLTS !== false;
+/** Every node env targets the latest LTS. */
+export const targetsOnlyLatestLTS = (build: BuildConfig | undefined): boolean =>
+  build?.envs
+    ? build.envs
+        .filter((env) => env.target === "node")
+        .every((env) => env.version === latestLTS)
+    : false;
+
+/** Only node apps can support the maintenance LTS. */
+export const getAppOnlyLatestLTS = (ctx: PackageContext): boolean => {
+  const appType = ctx.config.app?.type;
+  if (!appType || !nodeAppTypes.includes(appType)) return true;
+  return (
+    ctx.config.project.onlyLatestLTS ??
+    ctx.facts.inMonorepo?.rootConfig.project.onlyLatestLTS ??
+    targetsOnlyLatestLTS(ctx.config.build)
+  );
+};
 
 export interface AppSettings {
   app: AppConfig;

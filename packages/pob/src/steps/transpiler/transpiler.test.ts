@@ -346,7 +346,7 @@ describe("transpiler", () => {
     };
 
     test("a migrated env stays executable", () => {
-      expect(resolveAppEnvs({})).toEqual([
+      expect(resolveAppEnvs({ onlyLatestLTS: true })).toEqual([
         {
           target: "node",
           version: "26",
@@ -356,8 +356,8 @@ describe("transpiler", () => {
       ]);
     });
 
-    test("an app with onlyLatestLTS false keeps the maintenance LTS", () => {
-      expect(resolveAppEnvs({ onlyLatestLTS: false })).toEqual([
+    test("a node app keeps the maintenance LTS by default", () => {
+      expect(resolveAppEnvs({})).toEqual([
         { target: "node", version: "24", executable: true },
       ]);
     });
@@ -387,7 +387,7 @@ describe("transpiler", () => {
     });
     expect(pkg.sideEffects).toBeUndefined();
     expect(pkg.types).toBeUndefined();
-    expect(pkg.main).toBe("./build/index-node.mjs");
+    expect(pkg.main).toBe("./build/index-node24.mjs");
     expect(pkg.devDependencies).toEqual({
       "@pob/rollup-esbuild": "19.0.0",
       "alp-rollup-plugin-config": "24.0.0",

@@ -78,7 +78,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [26.x]
+        node-version: [24.x, 26.x]
 
     steps:
       - uses: actions/checkout@v7
@@ -331,7 +331,7 @@ export default createLintStagedConfig();
     }
   },
   "engines": {
-    "node": ">=26.15.0"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: pnpm-workspace.yaml
@@ -377,7 +377,7 @@ trustPolicyExcludePrune: true
     "envs": [
       {
         "target": "node",
-        "version": "26",
+        "version": "24",
         "omitVersionInFileName": true
       }
     ],
@@ -408,7 +408,7 @@ export default createRollupConfig({
 {
   "extends": [
     "@pob/root/tsconfigs/strict.json",
-    "@pob/root/tsconfigs/targets/rollup-node-26.json"
+    "@pob/root/tsconfigs/targets/rollup-node-24.json"
   ],
   "include": [
     "src/**/*.ts",
