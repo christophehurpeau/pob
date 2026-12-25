@@ -317,6 +317,30 @@ describe("transpiler", () => {
     expect(pkg.main).toBe("./dist/index-node.mjs");
   });
 
+  test("lib: an entry's own node env older than the maintenance LTS moves to it", async () => {
+    const { pkg } = await run({
+      ".yo-rc.json": libYoRc,
+      "package.json": json({
+        name: "lib",
+        pob: {
+          bundler: "rollup-esbuild",
+          entries: [
+            "index",
+            {
+              name: "generator",
+              envs: [{ target: "node", version: "22", formats: ["cjs", "es"] }],
+            },
+          ],
+          envs: [{ target: "node", version: "24" }],
+        },
+      }),
+    });
+    expect((pkg.exports as Record<string, unknown>)["./generator"]).toEqual({
+      types: "./dist/definitions/generator.d.ts",
+      node: { import: "./dist/generator-node24.mjs" },
+    });
+  });
+
   describe("resolveTranspilerBuild", () => {
     const resolveAppEnvs = (project: Record<string, unknown>) => {
       const ctx = createTestContext({
