@@ -22,6 +22,8 @@ export default [
       "**/.next/",
       "**/.tamagui/",
       "**/.expo/",
+      // copies of the repository made by Claude Code
+      "**/.claude/worktrees/",
       "**/*.d.ts",
     ],
   },

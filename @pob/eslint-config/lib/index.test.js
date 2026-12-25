@@ -84,6 +84,17 @@ describe("configs.node", () => {
   });
 });
 
+describe("base ignores", () => {
+  it.each([".claude/worktrees/a/package.json", ".claude/worktrees/a/src/a.ts"])(
+    "ignores %s",
+    async (filePath) => {
+      await expect(
+        calculateConfig(pobConfig.configs.node, filePath),
+      ).rejects.toThrow("No config applies");
+    },
+  );
+});
+
 describe("configs.vscodeExtension", () => {
   const { configs } = pobConfig;
   const vscodeExtensionConfigs = [

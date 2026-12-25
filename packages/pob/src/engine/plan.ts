@@ -1,6 +1,7 @@
 import path from "node:path";
 import { redactUrls } from "../utils/redactUrl.ts";
 import { diffStats, unifiedDiff } from "./diff.ts";
+import { lockfileNames } from "./lockfiles.ts";
 import type { FileStrategy } from "./output.ts";
 
 export interface PlannedFile {
@@ -49,17 +50,11 @@ const header = (file: PlannedFile): string => {
   return `${file.op} ${file.path} (${file.strategy}, ${owners})`;
 };
 
-const lockfileNames = new Set([
-  "bun.lock",
-  "bun.lockb",
-  "package-lock.json",
-  "pnpm-lock.yaml",
-  "yarn.lock",
-]);
+const lockfileNameSet = new Set<string>(lockfileNames);
 
 /** generated, often tens of thousands of lines: a diff would drown the plan */
 const isLockfile = (filePath: string): boolean =>
-  lockfileNames.has(path.posix.basename(filePath));
+  lockfileNameSet.has(path.posix.basename(filePath));
 
 const formatRedactedPlan = (plan: Plan): string => {
   const lines: string[] = [];

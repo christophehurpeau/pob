@@ -306,7 +306,12 @@ yarn-error.log*
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "printWidth": 80,
   "sortPackageJson": { "sortScripts": true },
-  "ignorePatterns": ["/generated-docs", "/dist", "CHANGELOG.md"],
+  "ignorePatterns": [
+    "/generated-docs",
+    "/dist",
+    "**/.claude/worktrees/",
+    "CHANGELOG.md",
+  ],
 }
 >>>>> pob-harness created: .oxlintrc.json
 {
@@ -324,6 +329,7 @@ yarn-error.log*
     "**/.next/",
     "**/.tamagui/",
     "**/.expo/",
+    "**/.claude/worktrees/",
     "**/*.d.ts",
     "/dist"
   ]
@@ -463,10 +469,10 @@ export default createLintStagedConfig();
     "lint:eslint": "eslint --quiet .",
     "lint:oxlint": "oxlint --quiet",
     "prepare": "pob-root-postinstall",
-    "test": "TZ=UTC vitest",
-    "test:coverage": "TZ=UTC POB_VITEST_COVERAGE=json,text vitest run --coverage",
-    "test:coverage:generate": "TZ=UTC POB_VITEST_COVERAGE=json vitest run --coverage",
-    "test:watch": "TZ=UTC vitest --watch",
+    "test": "TZ=UTC vitest --exclude '**/.claude/worktrees/**'",
+    "test:coverage": "TZ=UTC POB_VITEST_COVERAGE=json,text vitest run --coverage --exclude '**/.claude/worktrees/**'",
+    "test:coverage:generate": "TZ=UTC POB_VITEST_COVERAGE=json vitest run --coverage --exclude '**/.claude/worktrees/**'",
+    "test:watch": "TZ=UTC vitest --watch --exclude '**/.claude/worktrees/**'",
     "tsc": "tsrs && tsrs -p tsconfig.tools.json",
     "watch": "pnpm run clean:build && rollup --config rollup.config.mjs --watch"
   },

@@ -348,6 +348,7 @@ yarn-error.log*
     "/out",
     "/.vscode-test/",
     "*.vsix",
+    "**/.claude/worktrees/",
     "CHANGELOG.md",
   ],
 }
@@ -368,6 +369,7 @@ yarn-error.log*
     "**/.next/",
     "**/.tamagui/",
     "**/.expo/",
+    "**/.claude/worktrees/",
     "**/*.d.ts",
     "/build",
     "/dist",
