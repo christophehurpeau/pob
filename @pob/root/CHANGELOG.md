@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [29.7.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4029.6.0...%40pob%2Froot%4029.7.0) (2026-12-25)
+
+### Features
+
+* **deps:** update dependency oxfmt to v0.84.0 ([#3043](https://github.com/christophehurpeau/pob/issues/3043))
+* **deps:** update dependency oxlint to v1.99.0 ([#3047](https://github.com/christophehurpeau/pob/issues/3047))
+
+### Bug Fixes
+
+* **deps:** update dependency lint-staged to v17.7.1 ([#3039](https://github.com/christophehurpeau/pob/issues/3039))
+* **root:** install without frozen lockfile in the pob root update workflow ([#3045](https://github.com/christophehurpeau/pob/issues/3045))
+
+Version bump for dependency: @pob/version
+Version bump for dependency: pob-dependencies
+
+
 ## [29.6.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4029.5.0...%40pob%2Froot%4029.6.0) (2026-12-20)
 
 ### Features

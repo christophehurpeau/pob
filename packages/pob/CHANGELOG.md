@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [41.7.0](https://github.com/christophehurpeau/pob/compare/pob%4041.6.1...pob%4041.7.0) (2026-12-25)
+
+### Features
+
+* **deps:** update dependency oxfmt to v0.84.0 ([#3043](https://github.com/christophehurpeau/pob/issues/3043))
+
+Version bump for dependency: @pob/codemods
+Version bump for dependency: @pob/eslint-config
+Version bump for dependency: @pob/eslint-config-typescript-react
+Version bump for dependency: pob-dependencies
+Version bump for dependency: @pob/root
+
+
 ## [41.6.1](https://github.com/christophehurpeau/pob/compare/pob%4041.6.0...pob%4041.6.1) (2026-12-20)
 
 ### Bug Fixes
