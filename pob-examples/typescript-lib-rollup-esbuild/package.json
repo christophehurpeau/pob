@@ -54,7 +54,7 @@
     "@pob/rollup-esbuild": "workspace:*",
     "@types/node": "24.19.5",
     "@typescript/native": "npm:typescript@7.1.2",
-    "tsrs": "7.1.0-rc.5",
+    "tsrs": "7.1.0",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "browserslist": {
