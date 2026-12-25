@@ -115,6 +115,9 @@ const setLibBuildScripts = (ctx: PackageContext): void => {
   );
   pkg.addOrRemoveDevDependencies(withRollupEsbuild, ["@pob/rollup-esbuild"]);
   if (withRollupEsbuild) pkg.removeDevDependencies(["rollup"]);
+  // browserslist looks up the parent directories: a root one would apply to
+  // every package without its own
+  pkg.delete("browserslist");
 };
 
 /** root build, watch and rollup config */
@@ -127,6 +130,7 @@ export const monorepoBuildStep = defineStep<PackageContext>({
     "pkg.scripts.watch",
     "pkg.scripts.upgrade-expo",
     "pkg.devDependencies",
+    "pkg.browserslist",
     `files:${rollupConfigFile}`,
   ],
   run: (ctx) => {

@@ -237,16 +237,52 @@ describe("transpiler", () => {
     });
     expect(pkg.browserslist).toEqual({
       development: ["last 1 chrome version"],
-      production: [
-        "defaults",
-        "> 0.2%",
-        "not ie < 12",
-        "not safari < 10",
-        "not ios_saf < 10",
-      ],
+      production: ["defaults"],
     });
     // the install step plans the build, after the install
     expect(plan.effects).toEqual([]);
+  });
+
+  test("lib without browser env: removes browserslist", async () => {
+    const { pkg } = await run({
+      ".yo-rc.json": libYoRc,
+      "package.json": json({
+        name: "lib",
+        browserslist: {
+          production: ["defaults", "> 0.2%", "not ie < 12"],
+        },
+        pob: {
+          bundler: "rollup-esbuild",
+          entries: ["index"],
+          envs: [{ target: "node", version: "24" }],
+        },
+      }),
+    });
+    expect(pkg.browserslist).toBeUndefined();
+  });
+
+  test("lib with a browser env: replaces the old production queries", async () => {
+    const { pkg } = await run({
+      ".yo-rc.json": libYoRc,
+      "package.json": json({
+        name: "lib",
+        browserslist: {
+          production: [
+            "defaults",
+            "> 0.2%",
+            "not ie < 12",
+            "not safari < 10",
+            "not ios_saf < 10",
+          ],
+        },
+        pob: {
+          bundler: "rollup-esbuild",
+          entries: ["index"],
+          envs: [{ target: "node", version: "24" }, { target: "browser" }],
+        },
+      }),
+    });
+    expect(pkg.browserslist).toEqual({ production: ["defaults"] });
   });
 
   test("tsc lib: no clean script, tslib", async () => {
@@ -395,6 +431,7 @@ describe("transpiler", () => {
         sideEffects: false,
         types: "./x.d.ts",
         scripts: { watch: "x" },
+        browserslist: { production: ["defaults", "not ie < 12"] },
         pob: {
           bundler: "rollup-esbuild",
           entries: ["index"],
@@ -409,6 +446,7 @@ describe("transpiler", () => {
       start:
         "pnpm run clean:build && rollup --config rollup.config.mjs --watch",
     });
+    expect(pkg.browserslist).toBeUndefined();
     expect(pkg.sideEffects).toBeUndefined();
     expect(pkg.types).toBeUndefined();
     expect(pkg.main).toBe("./build/index-node24.mjs");

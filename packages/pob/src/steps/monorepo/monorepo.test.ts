@@ -279,6 +279,23 @@ export default [...configs1, ...configs2];
     });
   });
 
+  test("lib monorepo removes the root browserslist", async () => {
+    const browserslist = { production: ["defaults", "not ie < 12"] };
+    const plan = await runTestSteps(createRoot({ pkg: { browserslist } }), [
+      monorepoBuildStep,
+    ]);
+    expect(plannedPkg(plan).browserslist).toBeUndefined();
+  });
+
+  test("app monorepo keeps the root browserslist", async () => {
+    const browserslist = { production: ["defaults"] };
+    const plan = await runTestSteps(
+      createRoot({ project: { type: "app" }, pkg: { browserslist } }),
+      [monorepoBuildStep],
+    );
+    expect(plannedPkg(plan).browserslist).toEqual(browserslist);
+  });
+
   test("expo app in a lib monorepo adds upgrade-expo", async () => {
     const plan = await runTestSteps(
       createRoot({
