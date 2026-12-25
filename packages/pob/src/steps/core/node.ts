@@ -1,8 +1,13 @@
 import type { PackageContext } from "../../engine/context.ts";
 import type { JsonObject } from "../../engine/model.ts";
 import { defineStep } from "../../engine/step.ts";
-import { latestLTS, nodeAppTypes } from "../../utils/misc.ts";
-import { getProjectKind } from "../settings.ts";
+import {
+  getAppOnlyLatestLTS,
+  getMonorepoOnlyLatestLTS,
+  getProjectKind,
+  isRunByNode,
+  targetsOnlyLatestLTS,
+} from "../settings.ts";
 import {
   computeEnginesNode,
   getBuildEnvs,
@@ -14,30 +19,12 @@ import {
 /** The onlyLatestLTS option each orchestrator gave to pob:core:node */
 export const getOnlyLatestLTS = (ctx: PackageContext): boolean => {
   switch (getProjectKind(ctx)) {
-    case "lib": {
-      const envs = ctx.config.build?.envs;
-      return envs
-        ? envs
-            .filter((env) => env.target === "node")
-            .every((env) => env.version === latestLTS)
-        : false;
-    }
-    case "app": {
-      const appType = ctx.config.app?.type;
-      return (
-        !!appType &&
-        (nodeAppTypes.includes(appType) || appType === "untranspiled-node")
-      );
-    }
-    case "monorepo": {
-      const project = ctx.config.project;
-      return (
-        project.type === "app" ||
-        // oxlint-disable-next-line typescript/no-deprecated -- still read from old configs
-        project.supportsNode14 === false ||
-        project.onlyLatestLTS === true
-      );
-    }
+    case "lib":
+      return targetsOnlyLatestLTS(ctx.config.build);
+    case "app":
+      return isRunByNode(ctx.config.app?.type) && getAppOnlyLatestLTS(ctx);
+    case "monorepo":
+      return getMonorepoOnlyLatestLTS(ctx.config);
     default:
       throw new Error("Unknown project kind");
   }

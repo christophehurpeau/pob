@@ -184,7 +184,7 @@ export default [
     );
     const tsconfig = plannedContent(plan, "tsconfig.json") ?? "";
     expect(tsconfig).toContain(
-      '"@pob/root/tsconfigs/targets/esbuild-node-22.json"',
+      '"@pob/root/tsconfigs/targets/esbuild-node-24.json"',
     );
     expect(tsconfig).toContain('"noEmit": true');
   });

@@ -3,6 +3,7 @@
  * string ejs produced: the result is formatted with oxfmt, which keeps the
  * blank lines (whitespace-only lines included).
  */
+import { maintenanceLTS } from "../../utils/misc.ts";
 import { escapeHtml } from "./escapeHtml.ts";
 
 const generatedHeader =
@@ -199,7 +200,7 @@ export const renderTsconfigCheckJs = ({
   return `${generatedHeader}{
   "extends": [
     "@pob/root/tsconfigs/base.json",
-    "@pob/root/tsconfigs/targets/node-22.json"
+    "@pob/root/tsconfigs/targets/node-${maintenanceLTS}.json"
   ],
   "compilerOptions": {
     "allowJs": true,

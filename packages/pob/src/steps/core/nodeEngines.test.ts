@@ -1,14 +1,27 @@
 import { describe, expect, it } from "vitest";
+import { nodeMinVersions } from "../../utils/nodeMinVersions.ts";
 import {
   computeEnginesNode,
+  createEnginesNodeForMajor,
   resolveEnginesNode,
   typesNodeDependencyRange,
   typesNodeDevDependencyVersion,
 } from "./nodeEngines.ts";
 
-const NODE_22 = "^22.23.4 || ^24.22.1 || >=26.13.0";
-const NODE_24 = "^24.22.1 || >=26.13.0";
+const NODE_24 = `^${nodeMinVersions["24"]} || >=${nodeMinVersions["26"]}`;
+const NODE_26 = `>=${nodeMinVersions["26"]}`;
 const PINNED = "24.13.3";
+
+describe("createEnginesNodeForMajor", () => {
+  it("accepts every supported major from its min version", () => {
+    expect([
+      ...createEnginesNodeForMajor({ "26": "26.2.1", "24": "24.8.3" }),
+    ]).toEqual([
+      ["24", "^24.8.3 || >=26.2.1"],
+      ["26", ">=26.2.1"],
+    ]);
+  });
+});
 
 describe("typesNodeDevDependencyVersion", () => {
   it("keeps pinned devDependencies pinned when lower than engines min major", () => {
@@ -23,21 +36,15 @@ describe("typesNodeDevDependencyVersion", () => {
     );
   });
 
-  it("moves a pinned 22 to the pinned 24 while engines admit 22 (undici-types trust downgrade)", () => {
-    expect(typesNodeDevDependencyVersion("22.19.3", NODE_22, PINNED)).toBe(
-      PINNED,
-    );
-  });
-
-  it("keeps a pinned major above engines min major other than 22", () => {
+  it("keeps a pinned major above engines min major", () => {
     expect(typesNodeDevDependencyVersion("24.1.0", ">=20.0.0", "26.0.0")).toBe(
       "24.1.0",
     );
   });
 
   it("keeps a devDependencies range satisfying engines min major", () => {
-    expect(typesNodeDevDependencyVersion(">=22.0.0", NODE_22, PINNED)).toBe(
-      ">=22.0.0",
+    expect(typesNodeDevDependencyVersion(">=24.0.0", NODE_24, PINNED)).toBe(
+      ">=24.0.0",
     );
   });
 
@@ -87,10 +94,10 @@ describe("typesNodeDependencyRange", () => {
 
 describe("resolveEnginesNode", () => {
   it.each([
-    ["18", NODE_22],
-    ["22", NODE_22],
+    ["18", NODE_24],
+    ["22", NODE_24],
     ["24", NODE_24],
-    ["26", ">=26.13.0"],
+    ["26", NODE_26],
   ])("resolves min major %s from envs", (minMajor, expected) => {
     expect(resolveEnginesNode(">=22.18.0", minMajor, true)).toBe(expected);
   });
@@ -102,32 +109,34 @@ describe("resolveEnginesNode", () => {
   });
 
   it("raises a lower engines.node without envs", () => {
-    expect(resolveEnginesNode(">=18.0.0", "22", false)).toBe(NODE_22);
+    expect(resolveEnginesNode(">=18.0.0", "24", false)).toBe(NODE_24);
   });
 
   it("keeps a higher engines.node without envs", () => {
-    expect(resolveEnginesNode(">=26.0.0", "22", false)).toBe(">=26.0.0");
+    expect(resolveEnginesNode(">=26.0.0", "24", false)).toBe(">=26.0.0");
   });
 
   it("lets envs lower engines.node", () => {
-    expect(resolveEnginesNode(NODE_24, "22", true)).toBe(NODE_22);
+    expect(resolveEnginesNode(NODE_26, "24", true)).toBe(NODE_24);
   });
 
   it.each([true, false])(
     "keeps a higher min version of the same major (hasEnvs: %s)",
     (hasEnvs) => {
-      expect(resolveEnginesNode(">=24.23.0", "24", hasEnvs)).toBe(">=24.23.0");
+      expect(resolveEnginesNode(">=24.999.0", "24", hasEnvs)).toBe(
+        ">=24.999.0",
+      );
     },
   );
 });
 
 describe("computeEnginesNode", () => {
   it("uses the maintenance LTS without envs", () => {
-    expect(computeEnginesNode(undefined, undefined, false)).toBe(NODE_22);
+    expect(computeEnginesNode(undefined, undefined, false)).toBe(NODE_24);
   });
 
   it("uses the latest LTS without envs when onlyLatestLTS", () => {
-    expect(computeEnginesNode(undefined, undefined, true)).toBe(NODE_24);
+    expect(computeEnginesNode(undefined, undefined, true)).toBe(NODE_26);
   });
 
   it("uses the min node env", () => {
@@ -146,12 +155,12 @@ describe("computeEnginesNode", () => {
   it("migrates >=22.18.0 when there is no node target", () => {
     expect(
       computeEnginesNode(">=22.18.0", [{ target: "browser" }], false),
-    ).toBe(NODE_22);
+    ).toBe(NODE_24);
   });
 
   it("keeps a higher engines.node when there is no node target", () => {
-    expect(computeEnginesNode(NODE_24, [{ target: "browser" }], false)).toBe(
-      NODE_24,
+    expect(computeEnginesNode(NODE_26, [{ target: "browser" }], false)).toBe(
+      NODE_26,
     );
   });
 });

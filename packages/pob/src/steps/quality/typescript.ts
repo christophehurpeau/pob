@@ -75,10 +75,11 @@ const getPresets = (
         )
       : undefined;
   if (consumerAppsTarget) return [consumerAppsTarget];
+  const nodeVersion = options.onlyLatestLTS ? latestLTS : maintenanceLTS;
   if (options.untranspiledNode) {
     return withBun
       ? ["@pob/root/tsconfigs/targets/bun.json"]
-      : [`@pob/root/tsconfigs/targets/node-${latestLTS}.json`];
+      : [`@pob/root/tsconfigs/targets/node-${nodeVersion}.json`];
   }
   if (options.appType === "vscode-extension") return [vscodeExtensionTarget];
 
@@ -100,7 +101,6 @@ const getPresets = (
     const envs = getPackageEnvs(build) ?? [
       { target: "node", version: maintenanceLTS },
     ];
-    const nodeVersion = options.onlyLatestLTS ? latestLTS : maintenanceLTS;
     const bundler = build.bundler as string | false | undefined;
     // oxlint-disable-next-line typescript/no-deprecated -- still read from old configs
     if (build.rollup === false || bundler === false || bundler === "tsc") {

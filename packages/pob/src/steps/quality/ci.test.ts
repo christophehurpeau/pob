@@ -219,6 +219,39 @@ describe("ci", () => {
     ]);
   });
 
+  test("app monorepo root: runs on every LTS unless onlyLatestLTS", async () => {
+    const runAppMonorepo = async (project: Record<string, unknown>) => {
+      const { contexts } = await runCi(
+        {
+          "package.json": JSON.stringify({
+            name: "root",
+            workspaces: ["packages/*"],
+          }),
+          ".yo-rc.json": yoRc({
+            project: {
+              type: "app",
+              packageManager: "pnpm",
+              ci: true,
+              ...project,
+            },
+            monorepo: { ci: true, testing: true },
+          }),
+        },
+        { isMonorepoRoot: true },
+      );
+      return contexts;
+    };
+    const build = (major: string) => `build (${major}.x)`;
+
+    const contexts = await runAppMonorepo({});
+    expect(contexts).toContain(build(maintenanceLTS));
+    expect(contexts).toContain(build(latestLTS));
+
+    const latestContexts = await runAppMonorepo({ onlyLatestLTS: true });
+    expect(latestContexts).not.toContain(build(maintenanceLTS));
+    expect(latestContexts).toContain(build(latestLTS));
+  });
+
   test("vitest browser tests: installs only the playwright headless shell", async () => {
     const ctx = createTestContext({
       files: {

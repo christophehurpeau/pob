@@ -80,7 +80,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [22.x, 24.x]
+        node-version: [24.x, 26.x]
 
     steps:
       - uses: actions/checkout@v7
@@ -99,18 +99,18 @@ jobs:
 
       - name: Format
         run: yarn run format:check
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
 
       - name: Oxlint
         run: yarn run lint:oxlint
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
 
       - name: Eslint
         run: yarn run lint:eslint
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
 
       - name: Check nothing was forgotten before commit
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
         run: yarn repository-check-dirty
 
       - name: Test
@@ -163,7 +163,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           registry-url: "https://registry.npmjs.org"
 
       - name: Check git tags
@@ -411,7 +411,7 @@ export default createLintStagedConfig();
     ]
   },
   "engines": {
-    "node": "^22.23.4 || ^24.22.1 || >=26.13.0"
+    "node": "^24.24.0 || >=26.15.0"
   },
   "packageManager": "yarn@4.15.0"
 }

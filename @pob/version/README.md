@@ -56,7 +56,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
 
       - name: Install Dependencies
         run: yarn install --immutable --immutable-cache
@@ -129,7 +129,7 @@ jobs:
 
       - uses: actions/setup-node@v3
         with:
-          node-version: 24
+          node-version: 26
 
       - name: Install Dependencies
         run: yarn install --immutable --immutable-cache

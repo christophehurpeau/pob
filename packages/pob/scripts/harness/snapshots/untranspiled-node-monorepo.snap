@@ -265,7 +265,7 @@ export default createLintStagedConfig();
     }
   },
   "engines": {
-    "node": "^24.22.1 || >=26.13.0",
+    "node": "^24.24.0 || >=26.15.0",
     "pnpm": ">= 12.0.0"
   }
 }
@@ -325,7 +325,7 @@ insert_final_newline = true
     "typescript": "<pob-dependencies>"
   },
   "engines": {
-    "node": "^24.22.1 || >=26.13.0"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: packages/cli/pob.json
@@ -416,7 +416,7 @@ insert_final_newline = true
     "typescript": "<pob-dependencies>"
   },
   "engines": {
-    "node": "^24.22.1 || >=26.13.0"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: packages/core/pob.json

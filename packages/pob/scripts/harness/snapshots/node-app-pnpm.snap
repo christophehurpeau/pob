@@ -78,7 +78,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [24.x]
+        node-version: [24.x, 26.x]
 
     steps:
       - uses: actions/checkout@v7
@@ -100,22 +100,22 @@ jobs:
 
       - name: Format
         run: pnpm run format:check
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
 
       - name: Typescript
         run: pnpm run tsc
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
 
       - name: Oxlint
         run: pnpm run lint:oxlint
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
 
       - name: Eslint
         run: pnpm run lint:eslint
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
 
       - name: Check nothing was forgotten before commit
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
         run: pnpm exec repository-check-dirty
 
       - name: Test
@@ -168,7 +168,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           registry-url: "https://registry.npmjs.org"
 
       - name: Check git tags
@@ -433,7 +433,7 @@ export default createLintStagedConfig();
     }
   },
   "engines": {
-    "node": "^24.22.1 || >=26.13.0"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: pnpm-workspace.yaml
