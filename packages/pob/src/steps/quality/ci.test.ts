@@ -252,6 +252,39 @@ describe("ci", () => {
     expect(latestContexts).toContain(build(latestLTS));
   });
 
+  test("vitest browser tests: installs only the playwright headless shell", async () => {
+    const ctx = createTestContext({
+      files: {
+        "package.json": JSON.stringify({
+          name: "root",
+          workspaces: ["packages/*"],
+        }),
+        ".yo-rc.json": yoRc({
+          project: { type: "lib", packageManager: "pnpm", ci: true },
+          monorepo: { ci: true, testing: true, testRunner: "vitest" },
+        }),
+      },
+      facts: { isMonorepoRoot: true },
+      workspacePackages: [
+        createTestContext({
+          location: "packages/browser-tests",
+          facts: { isRoot: false },
+          files: {
+            "package.json": JSON.stringify({
+              name: "browser-tests",
+              devDependencies: { "@vitest/browser-playwright": "1.0.0" },
+            }),
+            ".yo-rc.json": yoRc({ project: { type: "lib" }, lib: {} }),
+          },
+        }),
+      ],
+    });
+    const plan = await runTestSteps(ctx, [ciStep, readContextsStep]);
+    expect(plannedContent(plan, ".github/workflows/push.yml")).toContain(
+      "      - name: Install Playwright chromium\n        run: pnpm --dir 'packages/browser-tests' exec playwright install --with-deps --only-shell chromium\n",
+    );
+  });
+
   test("disablePushWorkflow at the monorepo root", async () => {
     const { workflows, contexts } = await runCi(
       {

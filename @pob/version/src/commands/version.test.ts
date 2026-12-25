@@ -1,3 +1,7 @@
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { URL, fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { Level, LoggerCLI, StringHandler } from "nightingale";
@@ -51,6 +55,52 @@ const executeAction = async (
     stdout: nightingaleHandler.string,
     stderr: "",
   };
+};
+
+const git = (cwd: string, ...args: string[]): string =>
+  execFileSync(
+    "git",
+    [
+      "-c",
+      "user.name=test",
+      "-c",
+      "user.email=test@example.com",
+      "-c",
+      "commit.gpgsign=false",
+      "-c",
+      "tag.gpgsign=false",
+      "-c",
+      "core.hooksPath=/dev/null",
+      ...args,
+    ],
+    { cwd, encoding: "utf8" },
+  );
+
+const createReleasedMonorepo = (
+  rootPkg: Record<string, unknown>,
+  releaseTag: string,
+): string => {
+  const cwd = mkdtempSync(path.join(tmpdir(), "pob-version-"));
+  const packageDirectory = path.join(cwd, "packages/package-1");
+  mkdirSync(packageDirectory, { recursive: true });
+  writeFileSync(
+    path.join(cwd, "package.json"),
+    JSON.stringify({
+      name: "released-monorepo",
+      private: true,
+      workspaces: ["packages/*"],
+      ...rootPkg,
+    }),
+  );
+  writeFileSync(
+    path.join(packageDirectory, "package.json"),
+    JSON.stringify({ name: "package-1", version: "1.0.0" }),
+  );
+  git(cwd, "init", "--quiet");
+  git(cwd, "add", "-A");
+  git(cwd, "commit", "--quiet", "-m", "feat: initial");
+  git(cwd, "tag", releaseTag, "-m", releaseTag);
+  return cwd;
 };
 
 describe("version", () => {
@@ -151,4 +201,37 @@ describe("version", () => {
     );
     expect(stdout).toBeFalsy();
   });
+
+  it.each([
+    {
+      versioning: "independent",
+      rootPkg: { scripts: { preversion: "exit 1", version: "exit 1" } },
+      releaseTag: "package-1@1.0.0",
+    },
+    {
+      versioning: "fixed",
+      rootPkg: { version: "1.0.0" },
+      releaseTag: "v1.0.0",
+    },
+  ])(
+    "should not apply anything when nothing changed in a monorepo with $versioning versioning",
+    async ({ rootPkg, releaseTag }) => {
+      const cwd = createReleasedMonorepo(rootPkg, releaseTag);
+      try {
+        const { exitCode, stdout, stderr } = await executeAction({
+          ...presetOption,
+          packageManager: "yarn",
+          cwd,
+        });
+        expect(stderr).toBe("");
+        expect(exitCode).toBe(0);
+        expect(stdout).toContain("Nothing to bump");
+        expect(stdout).not.toContain("Applying changes");
+        expect(git(cwd, "status", "--porcelain")).toBe("");
+        expect(git(cwd, "rev-list", "--count", "HEAD").trim()).toBe("1");
+      } finally {
+        rmSync(cwd, { recursive: true, force: true });
+      }
+    },
+  );
 });

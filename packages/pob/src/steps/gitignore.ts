@@ -1,3 +1,4 @@
+import type { AppType } from "../engine/config.ts";
 import type { PackageContext } from "../engine/context.ts";
 import type { JsonObject } from "../engine/model.ts";
 import { defineStep } from "../engine/step.ts";
@@ -56,6 +57,19 @@ const rootSection = (
   ".DS_Store",
 ];
 
+/** Apps running on node, which read their env files (secrets) at runtime. */
+const nodeAppTypes = new Set<AppType>([
+  "alp",
+  "alp-node",
+  "node",
+  "untranspiled-node",
+  "vite-with-server",
+]);
+
+// .env.example (dotenv) and .env.schema (varlock) document the variables and
+// are committed.
+const envIgnorePaths = ["/.env*", "!/.env.example", "!/.env.schema"];
+
 export const renderGitignore = (options: GitignoreOptions): string => {
   const typescript = !!options.withBabel || options.typescript;
   const lines = [
@@ -90,7 +104,12 @@ const getProjectKindOptions = (ctx: PackageContext): GitignoreOptions => {
         testing: !!settings.monorepo.testing,
         withBabel: undefined,
         typescript: !!settings.monorepo.typescript,
-        paths: settings.rootIgnorePaths,
+        paths: [
+          ...settings.rootIgnorePaths,
+          ...(settings.appTypes.some((type) => nodeAppTypes.has(type))
+            ? envIgnorePaths
+            : []),
+        ],
         playwright: false,
         designSync,
       };
@@ -101,8 +120,11 @@ const getProjectKindOptions = (ctx: PackageContext): GitignoreOptions => {
         settings.app,
         ctx.initial.readJson("package.json"),
       );
-      if (ctx.initial.exists(".env.example")) {
-        ignorePaths.push("/.env*", "!/.env.example");
+      if (
+        nodeAppTypes.has(settings.app.type) ||
+        ctx.initial.exists(".env.example")
+      ) {
+        ignorePaths.push(...envIgnorePaths);
       }
       return {
         root: !ctx.facts.inMonorepo,

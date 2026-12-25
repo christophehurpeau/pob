@@ -1,6 +1,6 @@
 {
   "name": "@pob/pretty-pkg",
-  "version": "14.11.0",
+  "version": "14.12.0",
   "description": "prettier and sort package.json",
   "keywords": [],
   "homepage": "https://github.com/christophehurpeau/pob",
@@ -37,7 +37,7 @@
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet '@pob/pretty-pkg'"
   },
   "dependencies": {
-    "oxfmt": "0.83.0"
+    "oxfmt": "0.84.0"
   },
   "engines": {
     "node": "^24.24.0 || >=26.15.0"

@@ -1,6 +1,6 @@
 {
   "name": "pob",
-  "version": "41.6.1",
+  "version": "41.8.0",
   "description": "Pile of bones, library generator with git/babel/typescript/typedoc/readme/vitest",
   "keywords": [
     "skeleton"
@@ -59,7 +59,7 @@
     "js-yaml": "^5.2.1",
     "json5": "^2.2.3",
     "lodash.camelcase": "^4.3.0",
-    "oxfmt": "0.83.0",
+    "oxfmt": "0.84.0",
     "parse-author": "2.0.0",
     "pob-dependencies": "workspace:*",
     "semver": "7.8.6",
@@ -70,7 +70,7 @@
     "@pob/root": "workspace:*",
     "@types/node": "26.6.12",
     "@typescript/native": "npm:typescript@7.1.2",
-    "tsrs": "7.1.0-rc.5"
+    "tsrs": "7.1.0"
   },
   "engines": {
     "node": "^24.24.0 || >=26.15.0"

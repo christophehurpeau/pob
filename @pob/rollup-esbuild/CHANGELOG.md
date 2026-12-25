@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [12.5.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Frollup-esbuild%4012.4.0...%40pob%2Frollup-esbuild%4012.5.0) (2026-12-25)
+
+### Features
+
+* **deps:** update dependency rollup to v5 ([#3019](https://github.com/christophehurpeau/pob/issues/3019))
+
+Version bump for dependency: @pob/rollup
+
+
 ## [12.4.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Frollup-esbuild%4012.3.0...%40pob%2Frollup-esbuild%4012.4.0) (2026-12-20)
 
 ### Features

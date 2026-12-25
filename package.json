@@ -18,6 +18,7 @@
   "scripts": {
     "build": "pnpm run clean:build && rollup --config rollup.config.mjs && pnpm run build:definitions",
     "build:definitions": "tsrs -b",
+    "checks": "pnpm --filter pob run harness",
     "clean:build": "pnpm -r --parallel run clean:build",
     "format": "oxfmt",
     "format:check": "oxfmt --check .",
@@ -43,11 +44,11 @@
     "@typescript/native": "npm:typescript@7.1.2",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.17.0",
-    "oxfmt": "0.83.0",
+    "oxfmt": "0.84.0",
     "react": "19.3.1",
-    "tsrs": "7.1.0-rc.5",
+    "tsrs": "7.1.0",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "vite": "8.4.4",
+    "vite": "8.4.5",
     "vitest": "5.1.2"
   },
   "commitlint": {
