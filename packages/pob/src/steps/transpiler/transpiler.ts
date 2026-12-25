@@ -101,19 +101,17 @@ const writeScripts = (
   const hasCleanBuild = !!bundler && bundler !== "tsc";
   const cleanBuild = `${getCleanCommand(bundler) ?? ""} ${options.buildDirectory}`;
 
-  if (options.isApp) {
-    pkg.removeScripts(["watch"]);
-    pkg.addOrRemoveScripts(hasCleanBuild, {
-      "clean:build": cleanBuild,
-      clean: run("clean:build"),
-    });
-    pkg.addOrRemoveScripts(bundler, {
-      start: getBundleCommand(bundler, run, true),
-    });
-  } else {
-    pkg.removeScripts(["start"]);
-    pkg.addOrRemoveScripts(hasCleanBuild, { "clean:build": cleanBuild });
-  }
+  pkg.addOrRemoveScripts(hasCleanBuild, {
+    "clean:build": cleanBuild,
+    clean: run("clean:build"),
+  });
+  const [watchScript, otherWatchScript] = options.isApp
+    ? ["start", "watch"]
+    : ["watch", "start"];
+  pkg.removeScripts([otherWatchScript]);
+  pkg.addOrRemoveScripts(bundler, {
+    [watchScript]: getBundleCommand(bundler, run, true),
+  });
 
   const shouldBuildDefinitions =
     !options.isApp && withTypescript && bundler !== "tsc";

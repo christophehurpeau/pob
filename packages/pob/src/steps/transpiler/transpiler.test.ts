@@ -264,7 +264,7 @@ describe("transpiler", () => {
         },
       }),
     });
-    expect(pkg.scripts).toEqual({ build: "tsrs" });
+    expect(pkg.scripts).toEqual({ build: "tsrs", watch: "tsrs --watch" });
     expect(pkg.dependencies).toEqual({ tslib: "^5.0.0" });
     expect(pkg.exports).toEqual({
       "./package.json": "./package.json",
@@ -274,6 +274,121 @@ describe("transpiler", () => {
       },
     });
     expect(plan.effects).toEqual([]);
+  });
+
+  describe("lib clean and watch scripts", () => {
+    const rollupEsbuildPkg = json({
+      name: "lib",
+      scripts: {
+        clean: "yarn clean:build",
+        watch: "yarn clean:build && rollup --config rollup.config.mjs --watch",
+      },
+      pob: {
+        bundler: "rollup-esbuild",
+        entries: ["index"],
+        envs: [{ target: "node", version: "24" }],
+      },
+    });
+    const libConfig = (packageManager: string): string =>
+      json({
+        pob: {
+          project: { type: "lib", packageManager, ci: false },
+          lib: { testing: false },
+        },
+      });
+
+    test("pnpm standalone: rewrites the yarn ones", async () => {
+      const { pkg } = await run({
+        ".yo-rc.json": libConfig("pnpm"),
+        "package.json": rollupEsbuildPkg,
+      });
+      expect(pkg.scripts).toMatchObject({
+        clean: "pnpm run clean:build",
+        watch:
+          "pnpm run clean:build && rollup --config rollup.config.mjs --watch",
+      });
+    });
+
+    test("pnpm monorepo package: uses the root package manager", async () => {
+      const rootConfig = {
+        project: { type: "lib" as const, packageManager: "pnpm" as const },
+      };
+      const { plan } = await run(
+        {
+          ".yo-rc.json": json({ pob: { project: { type: "lib" }, lib: {} } }),
+          "package.json": rollupEsbuildPkg,
+        },
+        {
+          location: "packages/lib",
+          facts: {
+            isRoot: false,
+            inMonorepo: {
+              rootDir: "/test",
+              relative: "packages/lib",
+              rootPkg: {},
+              rootConfig,
+            },
+          },
+          rootConfig,
+        },
+      );
+      const pkg = parse(plannedContent(plan, "packages/lib/package.json"));
+      expect(pkg.scripts).toMatchObject({
+        clean: "pnpm run clean:build",
+        watch:
+          "pnpm run clean:build && rollup --config rollup.config.mjs --watch",
+      });
+    });
+
+    test("yarn: keeps yarn", async () => {
+      const { pkg } = await run({
+        ".yo-rc.json": libConfig("yarn"),
+        "package.json": json({
+          name: "lib",
+          pob: {
+            bundler: "rollup-esbuild",
+            entries: ["index"],
+            envs: [{ target: "node", version: "24" }],
+          },
+        }),
+      });
+      expect(pkg.scripts).toMatchObject({
+        clean: "yarn run clean:build",
+        watch:
+          "yarn run clean:build && rollup --config rollup.config.mjs --watch",
+      });
+    });
+
+    test("tsc: removes clean, which has no clean:build to run", async () => {
+      const { pkg } = await run({
+        ".yo-rc.json": libConfig("pnpm"),
+        "package.json": json({
+          name: "lib",
+          scripts: { clean: "yarn clean:build", watch: "yarn clean:build" },
+          pob: {
+            bundler: "tsc",
+            typescript: true,
+            entries: ["index"],
+            envs: [{ target: "node", version: "24" }],
+          },
+        }),
+      });
+      expect(pkg.scripts).toEqual({ build: "tsrs", watch: "tsrs --watch" });
+    });
+
+    test("without build: removes them", async () => {
+      const { pkg } = await run({
+        ".yo-rc.json": libConfig("pnpm"),
+        "package.json": json({
+          name: "lib",
+          type: "module",
+          scripts: { clean: "yarn clean:build", watch: "yarn clean:build" },
+          pob: {},
+        }),
+        "lib/index.js": "",
+      });
+      expect(pkg.scripts).toBeUndefined();
+    });
   });
 
   test("monorepo package: no build effect", async () => {
