@@ -582,8 +582,7 @@ jobs:
     "lint": "pnpm run lint:oxlint && pnpm run lint:eslint",
     "lint:eslint": "pnpm --dir '../..' exec eslint --quiet '@pob/eslint-config-typescript-react'",
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet '@pob/eslint-config-typescript-react'",
-    "tsc": "tsrs",
-    "tsc:go": "tsc"
+    "tsc": "tsrs"
   },
   "dependencies": {
     "@pob/eslint-config": "workspace:*",
@@ -593,7 +592,6 @@ jobs:
   "devDependencies": {
     "@types/node": "24.19.1",
     "@types/react": "19.3.0",
-    "@typescript/native": "<pob-dependencies>",
     "react": "19.3.1",
     "tsrs": "<pob-dependencies>",
     "typescript": "<pob-dependencies>"
@@ -700,8 +698,7 @@ jobs:
     "lint": "pnpm run lint:oxlint && pnpm run lint:eslint",
     "lint:eslint": "pnpm --dir '../..' exec eslint --quiet '@pob/eslint-config'",
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet '@pob/eslint-config'",
-    "tsc": "tsrs",
-    "tsc:go": "tsc"
+    "tsc": "tsrs"
   },
   "dependencies": {
     "@eslint/json": "^2.1.1",
@@ -715,7 +712,6 @@ jobs:
   },
   "devDependencies": {
     "@types/node": "24.19.1",
-    "@typescript/native": "<pob-dependencies>",
     "eslint": "10.14.0",
     "eslint-plugin-import-x": "4.18.1",
     "eslint-plugin-n": "18.5.0",
@@ -808,13 +804,11 @@ jobs:
     "lint": "pnpm run lint:oxlint && pnpm run lint:eslint",
     "lint:eslint": "pnpm --dir '../..' exec eslint --quiet '@pob/eslint-plugin'",
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet '@pob/eslint-plugin'",
-    "tsc": "tsrs",
-    "tsc:go": "tsc"
+    "tsc": "tsrs"
   },
   "devDependencies": {
     "@types/node": "24.19.1",
     "@typescript-eslint/rule-tester": "8.72.2",
-    "@typescript/native": "<pob-dependencies>",
     "eslint": "10.14.0",
     "tsrs": "<pob-dependencies>",
     "typescript": "<pob-dependencies>",
@@ -1423,8 +1417,7 @@ jobs:
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet '@pob/version'",
     "start": "pnpm run clean:build && rollup --config rollup.config.mjs --watch",
     "test": "pnpm run --dir '../..' test -- '@pob/version'",
-    "tsc": "tsrs",
-    "tsc:go": "tsc"
+    "tsc": "tsrs"
   },
   "dependencies": {
     "commander": "15.1.0",
@@ -1439,7 +1432,6 @@ jobs:
     "@pob/rollup-esbuild": "workspace:*",
     "@types/node": "24.19.1",
     "@types/semver": "7.8.0",
-    "@typescript/native": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
     "type-fest": "5.10.0",
     "typescript": "<pob-dependencies>"
@@ -1540,7 +1532,6 @@ jobs:
     "test:coverage:generate": "TZ=UTC POB_VITEST_COVERAGE=json vitest run --coverage --exclude '**/.claude/worktrees/**'",
     "test:watch": "TZ=UTC vitest --watch --exclude '**/.claude/worktrees/**'",
     "tsc": "tsrs -b",
-    "tsc:go": "tsc -b",
     "watch": "pnpm run clean:build && rollup --config rollup.config.mjs --watch"
   },
   "devDependencies": {
@@ -1550,7 +1541,6 @@ jobs:
     "@pob/root": "workspace:*",
     "@pob/version": "workspace:*",
     "@types/node": "24.19.1",
-    "@typescript/native": "<pob-dependencies>",
     "@vitest/coverage-v8": "<pob-dependencies>",
     "eslint": "<pob-dependencies>",
     "oxfmt": "0.78.0",
@@ -1683,7 +1673,7 @@ jobs:
     "@pob/rollup-esbuild": "workspace:*",
     "@pob/rollup-typescript": "workspace:*",
     "@types/node": "24.19.1",
-    "@typescript/native": "<pob-dependencies>",
+    "@typescript/native": "npm:typescript@7.0.2",
     "@vitest/coverage-v8": "5.1.0",
     "alp-rollup-plugin-config": "4.1.1",
     "eslint": "10.14.0",
@@ -1754,8 +1744,7 @@ jobs:
     "lint": "pnpm run lint:oxlint && pnpm run lint:eslint",
     "lint:eslint": "pnpm --dir '../..' exec eslint --quiet 'packages/pob'",
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'packages/pob'",
-    "tsc": "tsrs",
-    "tsc:go": "tsc"
+    "tsc": "tsrs"
   },
   "dependencies": {
     "@pob/codemods": "workspace:*",
@@ -1787,7 +1776,6 @@ jobs:
   "devDependencies": {
     "@pob/root": "workspace:*",
     "@types/node": "24.19.1",
-    "@typescript/native": "<pob-dependencies>",
     "@yeoman/types": "1.13.1",
     "tsrs": "<pob-dependencies>"
   },
@@ -2087,13 +2075,11 @@ trustPolicyExcludePrune: true
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'pob-examples/typescript-lib-rollup-esbuild'",
     "test": "pnpm run --dir '../..' test -- 'pob-examples/typescript-lib-rollup-esbuild'",
     "tsc": "tsrs",
-    "tsc:go": "tsc",
     "watch": "pnpm run clean:build && rollup --config rollup.config.mjs --watch"
   },
   "devDependencies": {
     "@pob/rollup-esbuild": "workspace:*",
     "@types/node": "24.19.1",
-    "@typescript/native": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
     "typescript": "<pob-dependencies>"
   },
@@ -2173,7 +2159,6 @@ trustPolicyExcludePrune: true
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'pob-examples/typescript-lib-without-rollup'",
     "test": "pnpm run --dir '../..' test -- 'pob-examples/typescript-lib-without-rollup'",
     "tsc": "tsrs",
-    "tsc:go": "tsc",
     "watch": "tsrs --watch"
   },
   "dependencies": {
@@ -2181,7 +2166,6 @@ trustPolicyExcludePrune: true
   },
   "devDependencies": {
     "@types/node": "24.19.1",
-    "@typescript/native": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
     "typescript": "<pob-dependencies>"
   },
@@ -2254,14 +2238,12 @@ trustPolicyExcludePrune: true
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'pob-examples/vite-app'",
     "serve": "vite preview",
     "start": "vite",
-    "tsc": "tsrs",
-    "tsc:go": "tsc"
+    "tsc": "tsrs"
   },
   "dependencies": {
     "example-typescript-lib-rollup-esbuild": "workspace:*"
   },
   "devDependencies": {
-    "@typescript/native": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
     "typescript": "<pob-dependencies>",
     "vite": "<pob-dependencies>"

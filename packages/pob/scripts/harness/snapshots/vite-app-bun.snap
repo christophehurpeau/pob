@@ -326,8 +326,7 @@ export default createLintStagedConfig();
     "prepare": "pob-root-postinstall",
     "serve": "vite preview",
     "start": "vite",
-    "tsc": "tsrs && tsrs -p tsconfig.tools.json",
-    "tsc:go": "tsc && tsc -p tsconfig.tools.json"
+    "tsc": "tsrs && tsrs -p tsconfig.tools.json"
   },
   "dependencies": {
     "react": "19.0.0",
@@ -337,7 +336,6 @@ export default createLintStagedConfig();
     "@pob/eslint-config": "<pob-dependencies>",
     "@pob/eslint-config-typescript-react": "<pob-dependencies>",
     "@pob/root": "<pob-dependencies>",
-    "@typescript/native": "<pob-dependencies>",
     "eslint": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
     "typescript": "<pob-dependencies>",

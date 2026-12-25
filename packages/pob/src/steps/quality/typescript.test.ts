@@ -38,7 +38,6 @@ describe("typescript", () => {
     expect(tsconfig).toContain("@pob/root/tsconfigs/targets/webpack.json");
     expect(parse(plannedContent(plan, "package.json")).scripts).toEqual({
       tsc: "tsrs && tsrs -p tsconfig.tools.json",
-      "tsc:go": "tsc && tsc -p tsconfig.tools.json",
     });
     expect(plannedContent(plan, "tsconfig.tools.json")).toContain(
       "tsbuildinfo-tools",
@@ -91,6 +90,50 @@ describe("typescript", () => {
         .map(({ path }) => path)
         .toSorted(),
     ).toEqual(["tsconfig.json", "tsconfig.tools.json"]);
+    const pkg = parse(plannedContent(plan, "package.json"));
+    expect(pkg.scripts).toBeUndefined();
+    expect(pkg.devDependencies).toBeUndefined();
+  });
+
+  test("removes the tsc:go script and @typescript/native", async () => {
+    const plan = await runTestSteps(
+      createTestContext({
+        files: appFiles(
+          { type: "vite" },
+          {
+            name: "app",
+            scripts: { tsc: "tsrs", "tsc:go": "tsc" },
+            devDependencies: {
+              "@typescript/native": "npm:typescript@7.1.2",
+              tsrs: "1.0.0",
+            },
+          },
+        ),
+      }),
+      [typescriptStep],
+    );
+    const pkg = parse(plannedContent(plan, "package.json"));
+    expect(pkg.scripts).not.toHaveProperty("tsc:go");
+    expect(pkg.devDependencies).not.toHaveProperty("@typescript/native");
+    expect(pkg.devDependencies).toHaveProperty("tsrs");
+  });
+
+  test("without typescript: removes tsc:go and @typescript/native", async () => {
+    const plan = await runTestSteps(
+      createTestContext({
+        files: {
+          "package.json": JSON.stringify({
+            name: "lib",
+            scripts: { "tsc:go": "tsc" },
+            devDependencies: { "@typescript/native": "npm:typescript@7.1.2" },
+          }),
+          ".yo-rc.json": yoRc({
+            project: { type: "lib", packageManager: "npm", ci: true },
+          }),
+        },
+      }),
+      [typescriptStep],
+    );
     const pkg = parse(plannedContent(plan, "package.json"));
     expect(pkg.scripts).toBeUndefined();
     expect(pkg.devDependencies).toBeUndefined();

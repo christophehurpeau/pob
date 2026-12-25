@@ -46,8 +46,7 @@
     "lint": "pnpm run lint:oxlint && pnpm run lint:eslint",
     "lint:eslint": "pnpm --dir '../..' exec eslint --quiet 'packages/pob'",
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'packages/pob'",
-    "tsc": "tsrs",
-    "tsc:go": "tsc"
+    "tsc": "tsrs"
   },
   "dependencies": {
     "@pob/codemods": "workspace:*",
@@ -69,7 +68,6 @@
     "@pob/rollup-esbuild": "workspace:*",
     "@pob/root": "workspace:*",
     "@types/node": "26.6.12",
-    "@typescript/native": "npm:typescript@7.1.2",
     "tsrs": "7.1.0"
   },
   "engines": {

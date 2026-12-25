@@ -239,13 +239,11 @@ export default createLintStagedConfig();
     "test:coverage": "TZ=UTC POB_VITEST_COVERAGE=json,text vitest run --coverage --exclude '**/.claude/worktrees/**'",
     "test:coverage:generate": "TZ=UTC POB_VITEST_COVERAGE=json vitest run --coverage --exclude '**/.claude/worktrees/**'",
     "test:watch": "TZ=UTC vitest --watch --exclude '**/.claude/worktrees/**'",
-    "tsc": "tsrs -b",
-    "tsc:go": "tsc -b"
+    "tsc": "tsrs -b"
   },
   "devDependencies": {
     "@pob/eslint-config": "<pob-dependencies>",
     "@pob/root": "<pob-dependencies>",
-    "@typescript/native": "<pob-dependencies>",
     "@vitest/coverage-v8": "<pob-dependencies>",
     "eslint": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
@@ -311,14 +309,12 @@ insert_final_newline = true
     "lint": "pnpm run lint:oxlint && pnpm run lint:eslint",
     "lint:eslint": "pnpm --dir '../..' exec eslint --quiet 'packages/cli'",
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'packages/cli'",
-    "tsc": "tsrs",
-    "tsc:go": "tsc"
+    "tsc": "tsrs"
   },
   "dependencies": {
     "@untranspiled-node-monorepo/core": "workspace:*"
   },
   "devDependencies": {
-    "@typescript/native": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
     "typescript": "<pob-dependencies>"
   },
@@ -402,11 +398,9 @@ insert_final_newline = true
     "lint:eslint": "pnpm --dir '../..' exec eslint --quiet 'packages/core'",
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'packages/core'",
     "test": "pnpm run --dir '../..' test -- 'packages/core'",
-    "tsc": "tsrs",
-    "tsc:go": "tsc"
+    "tsc": "tsrs"
   },
   "devDependencies": {
-    "@typescript/native": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
     "typescript": "<pob-dependencies>"
   },

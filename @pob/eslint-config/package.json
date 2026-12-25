@@ -55,8 +55,7 @@
     "lint": "pnpm run lint:oxlint && pnpm run lint:eslint",
     "lint:eslint": "pnpm --dir '../..' exec eslint --quiet '@pob/eslint-config'",
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet '@pob/eslint-config'",
-    "tsc": "tsrs",
-    "tsc:go": "tsc"
+    "tsc": "tsrs"
   },
   "dependencies": {
     "@eslint/json": "^2.1.2",
@@ -70,7 +69,6 @@
   },
   "devDependencies": {
     "@types/node": "26.6.12",
-    "@typescript/native": "npm:typescript@7.1.2",
     "eslint": "10.17.0",
     "eslint-plugin-import-x": "4.20.4",
     "eslint-plugin-n": "18.6.0",

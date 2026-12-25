@@ -504,13 +504,11 @@ export default createLintStagedConfig();
     "package": "vsce package --no-dependencies --allow-star-activation",
     "prepare": "pob-root-postinstall",
     "tsc": "tsrs && tsrs -p tsconfig.tools.json",
-    "tsc:go": "tsc && tsc -p tsconfig.tools.json",
     "vscode:prepublish": "pnpm run build"
   },
   "devDependencies": {
     "@pob/eslint-config": "<pob-dependencies>",
     "@pob/root": "<pob-dependencies>",
-    "@typescript/native": "<pob-dependencies>",
     "@vscode/vsce": "<pob-dependencies>",
     "eslint": "<pob-dependencies>",
     "ovsx": "<pob-dependencies>",
