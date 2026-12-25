@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.24.0](https://github.com/christophehurpeau/pob/compare/example-vite-app%400.23.0...example-vite-app%400.24.0) (2026-12-25)
+
+### ⚠ BREAKING CHANGES
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+
+### Features
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+
+Version bump for dependency: example-typescript-lib-rollup-esbuild
+
+
 ## [0.23.0](https://github.com/christophehurpeau/pob/compare/example-vite-app%400.22.0...example-vite-app%400.23.0) (2026-12-25)
 
 Version bump for dependency: example-typescript-lib-rollup-esbuild

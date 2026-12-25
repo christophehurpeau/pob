@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.39.0](https://github.com/christophehurpeau/pob/compare/example-typescript-lib-without-rollup%400.38.0...example-typescript-lib-without-rollup%400.39.0) (2026-12-25)
+
+### ⚠ BREAKING CHANGES
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+
+### Features
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+
 ## [0.38.0](https://github.com/christophehurpeau/pob/compare/example-typescript-lib-without-rollup%400.37.1...example-typescript-lib-without-rollup%400.38.0) (2026-12-12)
 
 ### Features

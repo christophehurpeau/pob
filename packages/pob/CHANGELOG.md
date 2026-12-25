@@ -3,6 +3,27 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [42.0.0](https://github.com/christophehurpeau/pob/compare/pob%4041.8.0...pob%4042.0.0) (2026-12-25)
+
+### ⚠ BREAKING CHANGES
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+
+### Features
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+* **pob:** generate the varlock setup of node apps ([#3054](https://github.com/christophehurpeau/pob/issues/3054))
+
+Version bump for dependency: @pob/codemods
+Version bump for dependency: @pob/eslint-config
+Version bump for dependency: @pob/eslint-config-typescript-react
+Version bump for dependency: @pob/sort-object
+Version bump for dependency: @pob/sort-pkg
+Version bump for dependency: pob-dependencies
+Version bump for dependency: @pob/rollup-esbuild
+Version bump for dependency: @pob/root
+
+
 ## [41.8.0](https://github.com/christophehurpeau/pob/compare/pob%4041.7.0...pob%4041.8.0) (2026-12-25)
 
 ### Features

@@ -1,6 +1,6 @@
 {
   "name": "yarn-version",
-  "version": "15.6.0",
+  "version": "16.0.0",
   "description": "yarn berry versioning using conventional commits",
   "keywords": [
     "conventional-commits",

@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [10.0.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fversion%409.6.0...%40pob%2Fversion%4010.0.0) (2026-12-25)
+
+### ⚠ BREAKING CHANGES
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+
+### Features
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+
+Version bump for dependency: @pob/rollup-esbuild
+
+
 ## [9.6.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fversion%409.5.1...%40pob%2Fversion%409.6.0) (2026-12-25)
 
 ### Bug Fixes

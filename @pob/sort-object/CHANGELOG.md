@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [13.0.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fsort-object%4012.1.0...%40pob%2Fsort-object%4013.0.0) (2026-12-25)
+
+### ⚠ BREAKING CHANGES
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+
+### Features
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+
 ## [12.1.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fsort-object%4012.0.0...%40pob%2Fsort-object%4012.1.0) (2026-12-12)
 
 ### Features

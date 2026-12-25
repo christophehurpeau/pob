@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.19.0](https://github.com/christophehurpeau/pob/compare/example-simple-lib%400.18.0...example-simple-lib%400.19.0) (2026-12-25)
+
+### ⚠ BREAKING CHANGES
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+
+### Features
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+
 ## [0.18.0](https://github.com/christophehurpeau/pob/compare/example-simple-lib%400.17.1...example-simple-lib%400.18.0) (2026-12-12)
 
 ### Features

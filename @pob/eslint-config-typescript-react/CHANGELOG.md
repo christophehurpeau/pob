@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [70.0.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-config-typescript-react%4069.4.0...%40pob%2Feslint-config-typescript-react%4070.0.0) (2026-12-25)
+
+### ⚠ BREAKING CHANGES
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+
+### Features
+
+* drop node 22, support node 26 ([#3044](https://github.com/christophehurpeau/pob/issues/3044))
+
+Version bump for dependency: @pob/eslint-config
+
+
 ## [69.4.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-config-typescript-react%4069.3.0...%40pob%2Feslint-config-typescript-react%4069.4.0) (2026-12-25)
 
 ### Bug Fixes
