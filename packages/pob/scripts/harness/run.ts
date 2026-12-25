@@ -11,7 +11,9 @@
  * with --check on the output of a snapshot instead: nothing may change.
  * --update rewrites the snapshots with the output of the pipeline engine,
  * for deliberate changes only: the versions of pob-dependencies are a
- * placeholder in the snapshots (versionPlaceholders.ts). Snapshots of the old engine still parse (secondRun, config in
+ * placeholder in the snapshots (versionPlaceholders.ts; --update runs pob a
+ * second time on a fixture with lines it may or may not write, to tell them
+ * apart). Snapshots of the old engine still parse (secondRun, config in
  * .yo-rc.json), and known-differences.ts lists the accepted differences with
  * them.
  */
@@ -36,7 +38,14 @@ import {
   parseSnapshot,
   serializeSnapshot,
 } from "./snapshot.ts";
-import { replaceVersions, restoreVersions } from "./versionPlaceholders.ts";
+import type { FixtureLine } from "./versionPlaceholders.ts";
+import {
+  findAmbiguousLines,
+  findLinesWrittenByPob,
+  replaceVersions,
+  restoreVersions,
+  writeProbeVersions,
+} from "./versionPlaceholders.ts";
 
 const dependencyVersions = createDependencyVersions();
 
@@ -109,9 +118,26 @@ const git = (cwd: string, args: string[]): string =>
     },
   );
 
+/** a shallow clone, as in CI, lacks the pinned commit of a fixture */
+const fetchCommitIfMissing = (commit: string): void => {
+  const options = { cwd: repositoryRoot, env: harnessEnv() };
+  try {
+    execFileSync("git", ["cat-file", "-e", `${commit}^{commit}`], {
+      ...options,
+      stdio: "ignore",
+    });
+  } catch {
+    execFileSync("git", ["fetch", "--quiet", "--depth=1", "origin", commit], {
+      ...options,
+      stdio: ["ignore", "ignore", "inherit"],
+    });
+  }
+};
+
 const createFixture = (fixture: Fixture, directory: string): void => {
   fs.mkdirSync(directory, { recursive: true });
   if (fixture.gitArchive) {
+    fetchCommitIfMissing(fixture.gitArchive);
     const archive = execFileSync("git", ["archive", fixture.gitArchive], {
       cwd: repositoryRoot,
       maxBuffer: 512 * 1024 * 1024,
@@ -238,6 +264,27 @@ const runEngine = (
     files,
     secondRun: [],
   };
+};
+
+/**
+ * Runs pob on the fixture with a probe version on the lines the fixture
+ * already had with the version of pob-dependencies, to tell the ones pob
+ * writes (versionPlaceholders.ts).
+ */
+const probeLinesWrittenByPob = (
+  fixture: Fixture,
+  directory: string,
+  lines: readonly FixtureLine[],
+): Set<string> => {
+  const probeDirectory = `${directory}.probe`;
+  createFixture(fixture, probeDirectory);
+  const initialTree = readTree(probeDirectory);
+  for (const [filePath, content] of writeProbeVersions(initialTree, lines)) {
+    fs.writeFileSync(path.join(probeDirectory, filePath), content);
+  }
+  git(probeDirectory, ["commit", "--quiet", "--no-verify", "-am", "probe"]);
+  runEngine(fixture, probeDirectory, "probe");
+  return findLinesWrittenByPob(lines, readTree(probeDirectory));
 };
 
 interface PlanJson {
@@ -507,8 +554,17 @@ const main = async (): Promise<void> => {
     }
     const initialTree = readTree(directory);
     const result = runEngine(fixture, directory);
+    const ambiguousLines = values.update
+      ? findAmbiguousLines(result, dependencyVersions, initialTree)
+      : [];
     const serialized = serializeSnapshot(
-      replaceVersions(result, dependencyVersions, initialTree),
+      replaceVersions(result, dependencyVersions, {
+        initialTree,
+        linesWrittenByPob:
+          ambiguousLines.length > 0
+            ? probeLinesWrittenByPob(fixture, directory, ambiguousLines)
+            : undefined,
+      }),
     );
     const snapshotPath = path.join(snapshotsDirectory, `${fixture.name}.snap`);
 

@@ -147,7 +147,7 @@ jobs:
         run: pnpm run build
 
       - name: Install Playwright chromium
-        run: pnpm --dir 'packages/browser-tests' exec playwright install --with-deps chromium
+        run: pnpm --dir 'packages/browser-tests' exec playwright install --with-deps --only-shell chromium
 
       - name: Test
         run: pnpm run test
