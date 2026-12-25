@@ -16,6 +16,7 @@ import type { PlannedEffect } from "./effects.ts";
 import { createEffectRegistry, orderEffects } from "./effects.ts";
 import type { InitialFiles } from "./files.ts";
 import { createDiskFiles } from "./files.ts";
+import { assertSingleLockfile } from "./lockfiles.ts";
 import type { JsonObject, TrackedJson } from "./model.ts";
 import { createTrackedJson } from "./model.ts";
 import type { RenderedFile } from "./output.ts";
@@ -387,6 +388,15 @@ export const runPipeline = async (
   const rootPkg = rootInitial.readJson<JsonObject>("package.json");
   if (!rootPkg) throw new Error(`No package.json in ${cwd}`);
   const isMonorepoRoot = isMonorepoPkg(rootPkg);
+  const monorepoRoot = isMonorepoRoot ? undefined : findMonorepoRoot(cwd);
+  if (monorepoRoot) {
+    assertSingleLockfile(
+      createDiskFiles(monorepoRoot.rootDir),
+      monorepoRoot.rootDir,
+    );
+  } else {
+    assertSingleLockfile(rootInitial, cwd);
+  }
   const contexts: PackageContext[] = [];
 
   if (isMonorepoRoot) {
@@ -456,7 +466,6 @@ export const runPipeline = async (
     await runSteps(rootContext, steps);
     contexts.push(...packageContexts, rootContext);
   } else {
-    const monorepoRoot = findMonorepoRoot(cwd);
     if (
       monorepoRoot &&
       !hasPobConfig(createDiskFiles(monorepoRoot.rootDir)) &&
