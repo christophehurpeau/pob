@@ -190,7 +190,7 @@ describe("app", () => {
     expect(pkg.main).toBe("./src/AppEntry.tsx");
     expect(pkg.expo).toEqual({ install: { exclude: ["typescript"] } });
     expect(pkg.scripts).toEqual({
-      "upgrade-expo": "expo install expo@57 --fix",
+      "upgrade-expo": "expo install expo@58 --fix",
     });
     expect(plannedContent(plan, "src/AppEntry.tsx")).toBe(
       'import "expo-router/entry";\n',

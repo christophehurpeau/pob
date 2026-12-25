@@ -85,7 +85,7 @@ export const appStep = defineStep<PackageContext>({
       pkg.delete("expo");
     }
     pkg.addOrRemoveScripts(settings.type === "expo", {
-      "upgrade-expo": "expo install expo@57 --fix",
+      "upgrade-expo": "expo install expo@58 --fix",
     });
 
     if (!settings.buildInGit) {

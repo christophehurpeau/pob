@@ -376,7 +376,7 @@ export default createLintStagedConfig();
     "postinstall": "pob-root-postinstall",
     "tsc": "tsrs && tsrs -p tsconfig.tools.json",
     "tsc:go": "tsc && tsc -p tsconfig.tools.json",
-    "upgrade-expo": "expo install expo@57 --fix"
+    "upgrade-expo": "expo install expo@58 --fix"
   },
   "dependencies": {
     "alouette": "1.0.0",
