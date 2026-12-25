@@ -7,6 +7,7 @@ import {
   plannedContent,
   runTestSteps,
 } from "../../engine/testing.ts";
+import { configStep } from "../config.ts";
 import { e2eStep } from "./e2e.ts";
 import { testingLegacyPart } from "./legacy.ts";
 import { testingStep } from "./testing.ts";
@@ -250,6 +251,49 @@ describe("e2e", () => {
     const pkg = parse(plannedContent(plan, "package.json"));
     expect(pkg.scripts).toMatchObject({
       "test:e2e": "playwright test -c e2e/playwright.config.ts",
+    });
+  });
+
+  test("a playwright config at the root of the package runs without -c", async () => {
+    const plan = await runTestSteps(
+      createTestContext({
+        files: {
+          ...libFiles(
+            { e2e: true },
+            {
+              name: "lib",
+              devDependencies: { "@vitest/browser-playwright": "1.0.0" },
+            },
+          ),
+          "playwright.config.ts": "",
+        },
+      }),
+      [e2eStep],
+    );
+    const pkg = parse(plannedContent(plan, "package.json"));
+    expect(pkg.scripts).toMatchObject({ "test:e2e": "playwright test" });
+  });
+
+  test("an e2e option never set is enabled by the e2e script of the package", async () => {
+    const plan = await runTestSteps(
+      createTestContext({
+        files: {
+          ...libFiles(
+            { testing: false },
+            { name: "lib", scripts: { "test:e2e": "playwright test" } },
+          ),
+          "playwright.config.ts": "",
+        },
+      }),
+      [configStep, e2eStep],
+    );
+    const pkg = parse(plannedContent(plan, "package.json"));
+    expect(pkg.scripts).toEqual({
+      "test:e2e": "playwright test",
+      "test:e2e:prepare": "playwright install chromium",
+    });
+    expect(parse(plannedContent(plan, "pob.json")).lib).toMatchObject({
+      e2e: true,
     });
   });
 

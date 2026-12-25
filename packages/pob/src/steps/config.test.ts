@@ -106,3 +106,41 @@ test("pob.json keeps the lintIgnore paths", () => {
   );
   expect(pobJson.lintIgnore).toEqual(["**/__fixtures__/**"]);
 });
+
+describe("e2e", () => {
+  const appConfig = (app: PobConfig["app"]) =>
+    buildPobJson(
+      createPackage({
+        "package.json": json({
+          name: "a",
+          scripts: { "test:e2e": "playwright test" },
+        }),
+        "pob.json": json({ project: { type: "app" }, app }),
+      }),
+    ).app;
+
+  test("an option never set is enabled by the e2e script of the package", () => {
+    expect(appConfig({ type: "expo", testing: false })).toMatchObject({
+      e2e: true,
+    });
+  });
+
+  test("an option set to false stays disabled", () => {
+    expect(
+      appConfig({ type: "expo", testing: false, e2e: false }),
+    ).toMatchObject({ e2e: false });
+  });
+
+  test("no e2e script: the option stays unset", () => {
+    const { app } = buildPobJson(
+      createPackage({
+        "package.json": json({ name: "a" }),
+        "pob.json": json({
+          project: { type: "app" },
+          app: { type: "expo", testing: false },
+        }),
+      }),
+    );
+    expect(app).not.toHaveProperty("e2e");
+  });
+});

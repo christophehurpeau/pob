@@ -6,13 +6,25 @@ import { getE2eEnabled } from "./settings.ts";
 
 const e2ePrepareScript = "test:e2e:prepare";
 const playwrightConfigPath = "e2e/playwright.config.ts";
+/** where playwright looks for its config when no -c is given */
+const packageRootPlaywrightConfigPath = "playwright.config.ts";
 
-/** vitest browser tests, like the stories of storybook, run as e2e tests */
-const getE2eCommand = (ctx: PackageContext, initialPkg: JsonObject): string =>
-  !ctx.initial.exists(playwrightConfigPath) &&
-  hasVitestBrowserPlaywright(initialPkg)
+/**
+ * A playwright config wins over the vitest browser tests (like the stories of
+ * storybook) which otherwise run as e2e tests. The config pob expects is in
+ * e2e/, a package that keeps it at its root runs playwright without -c.
+ */
+const getE2eCommand = (ctx: PackageContext, initialPkg: JsonObject): string => {
+  if (ctx.initial.exists(playwrightConfigPath)) {
+    return `playwright test -c ${playwrightConfigPath}`;
+  }
+  if (ctx.initial.exists(packageRootPlaywrightConfigPath)) {
+    return "playwright test";
+  }
+  return hasVitestBrowserPlaywright(initialPkg)
     ? "vitest run"
     : `playwright test -c ${playwrightConfigPath}`;
+};
 
 /**
  * The playwright library without the e2e runner pob installs with it: the

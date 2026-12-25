@@ -38,11 +38,22 @@ const getBuildConfig = (ctx: PackageContext): BuildConfig | undefined => {
   return resolveTranspilerBuild(ctx, getTranspilerOptions(ctx)).build;
 };
 
+/**
+ * An e2e option that was never set, in a package that has its e2e script:
+ * without it the e2e step removes the script.
+ */
+const detectE2e = (pkg: JsonObject): boolean =>
+  (pkg.scripts as JsonObject | undefined)?.["test:e2e"] !== undefined;
+
 /** Defaults the yeoman prompts stored in the config without asking. */
 const getAppConfig = (ctx: PackageContext): PobConfig["app"] => {
-  const app = ctx.config.app;
-  if (!app) return app;
+  const configApp = ctx.config.app;
+  if (!configApp) return configApp;
   const pkg = ctx.initial.readJson<JsonObject>("package.json") ?? {};
+  const app =
+    configApp.e2e === undefined && detectE2e(pkg)
+      ? { ...configApp, e2e: true }
+      : configApp;
   if (
     supportsEnvLoader(app.type) &&
     app.envLoader === undefined &&
@@ -58,6 +69,18 @@ const getAppConfig = (ctx: PackageContext): PobConfig["app"] => {
   };
 };
 
+/** documentation is generated at the root of a monorepo */
+const getLibConfig = (ctx: PackageContext): PobConfig["lib"] => {
+  const configLib = ctx.config.lib;
+  if (!configLib) return configLib;
+  const pkg = ctx.initial.readJson<JsonObject>("package.json") ?? {};
+  const lib =
+    configLib.e2e === undefined && detectE2e(pkg)
+      ? { ...configLib, e2e: true }
+      : configLib;
+  return ctx.facts.inMonorepo ? { ...lib, documentation: false } : lib;
+};
+
 /**
  * The resolved config, normalized the way pob.json stores it. Every step sees
  * this config (the pipeline normalizes it before the steps run), so that a run
@@ -67,10 +90,7 @@ export const normalizeConfig = (ctx: PackageContext): PobConfig => {
   const { config } = ctx;
   const kind = getProjectKind(ctx);
   const build = getBuildConfig(ctx);
-  const lib =
-    config.lib && ctx.facts.inMonorepo
-      ? { ...config.lib, documentation: false }
-      : config.lib;
+  const lib = getLibConfig(ctx);
   return {
     project: config.project,
     ...(lib && kind === "lib" ? { lib } : {}),
