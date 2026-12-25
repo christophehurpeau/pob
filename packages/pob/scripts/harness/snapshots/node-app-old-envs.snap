@@ -128,9 +128,6 @@ yarn-debug.log*
 yarn-error.log*
 
 /build
-/.env*
-!/.env.example
-!/.env.schema
 
 # IDE
 /.settings

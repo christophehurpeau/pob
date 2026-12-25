@@ -3,7 +3,12 @@ import type { PackageContext } from "../engine/context.ts";
 import type { JsonObject } from "../engine/model.ts";
 import { defineStep } from "../engine/step.ts";
 import { detectAlouette } from "../utils/misc.ts";
-import { detectStorybookReactNative, getProjectKind } from "./settings.ts";
+import {
+  detectStorybookReactNative,
+  detectVarlock,
+  getProjectKind,
+  supportsEnvLoader,
+} from "./settings.ts";
 import {
   getTranspilerOptions,
   resolveTranspilerBuild,
@@ -36,8 +41,16 @@ const getBuildConfig = (ctx: PackageContext): BuildConfig | undefined => {
 /** Defaults the yeoman prompts stored in the config without asking. */
 const getAppConfig = (ctx: PackageContext): PobConfig["app"] => {
   const app = ctx.config.app;
-  if (app?.type !== "expo") return app;
+  if (!app) return app;
   const pkg = ctx.initial.readJson<JsonObject>("package.json") ?? {};
+  if (
+    supportsEnvLoader(app.type) &&
+    app.envLoader === undefined &&
+    detectVarlock(pkg)
+  ) {
+    return { ...app, envLoader: "varlock" };
+  }
+  if (app.type !== "expo") return app;
   return {
     ...app,
     storybook: app.storybook ?? detectStorybookReactNative([pkg]),

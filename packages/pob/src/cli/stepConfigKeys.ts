@@ -16,6 +16,13 @@ export const stepConfigKeys: Readonly<Record<string, readonly string[]>> = {
     "project.type",
   ],
   "app:expo": ["app.type", "project.type"],
+  "app:varlock": ["app.envLoader", "app.type", "project.type"],
+  "app:varlock:dev": [
+    "app.envLoader",
+    "app.type",
+    "project.packageManager",
+    "project.type",
+  ],
   "app:vite": ["app.type", "project.packageManager", "project.type"],
   "app:vscode-extension": [
     "app.type",
@@ -103,6 +110,7 @@ export const stepConfigKeys: Readonly<Record<string, readonly string[]>> = {
     "app.buildInGit",
     "app.distribute",
     "app.e2e",
+    "app.envLoader",
     "app.testing",
     "app.type",
     "build.bundler",

@@ -135,6 +135,25 @@ describe("questions", () => {
     });
   });
 
+  test.each([
+    { type: "node", dependencies: { varlock: "1.0.0" }, envLoader: "varlock" },
+    { type: "node", dependencies: {}, envLoader: false },
+    { type: "vite", dependencies: {}, envLoader: undefined },
+  ])(
+    "$type app with $dependencies: envLoader $envLoader by default",
+    async ({ type, dependencies, envLoader }) => {
+      const { config } = await resolveWith(
+        {
+          config: { project: { type: "app" }, app: { type } },
+          pkg: { name: "a", dependencies },
+          facts: packageFacts,
+        },
+        {},
+      );
+      expect((config.app as JsonObject).envLoader).toBe(envLoader);
+    },
+  );
+
   test("only the missing keys are asked", async () => {
     const { asked } = await resolveWith(
       {
