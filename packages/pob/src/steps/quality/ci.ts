@@ -52,7 +52,9 @@ const writePushWorkflow = (
       ? packageManagerExecWithCwd(
           packageManager,
           options.playwrightBrowserTestingPath,
-          "playwright install --with-deps chromium",
+          // vitest browser tests run headless in CI: the headless shell is
+          // enough, smaller and faster to download than the full chromium
+          "playwright install --with-deps --only-shell chromium",
         )
       : "",
     mongodbBinaryCacheKeyFile: options.mongodbBinaryCacheKeyFile,
