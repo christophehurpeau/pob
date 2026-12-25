@@ -10,12 +10,12 @@ interface Dependencies {
   "@typescript/native": "npm:typescript@7.1.2";
   "@vitest/coverage-v8": "5.1.2";
   "@vscode/vsce": "4.1.1";
-  "alp-rollup-plugin-config": "4.3.0";
+  "alp-rollup-plugin-config": "4.4.0";
   eslint: "10.17.0";
   ovsx: "1.5.0";
   pinst: "3.0.0";
   playwright: "1.66.1";
-  rollup: "4.71.1";
+  rollup: "5.2.1";
   semver: "7.8.6";
   tslib: "2.9.1";
   tsrs: "7.1.0";

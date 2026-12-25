@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [29.6.0](https://github.com/christophehurpeau/pob/compare/pob-dependencies%4029.5.0...pob-dependencies%4029.6.0) (2026-12-25)
+
+### Features
+
+* **deps:** update dependency rollup to v5 ([#3019](https://github.com/christophehurpeau/pob/issues/3019))
+
+Version bump for dependency: @pob/rollup-esbuild
+
+
 ## [29.5.0](https://github.com/christophehurpeau/pob/compare/pob-dependencies%4029.4.0...pob-dependencies%4029.5.0) (2026-12-25)
 
 Version bump for dependency: @pob/eslint-config
