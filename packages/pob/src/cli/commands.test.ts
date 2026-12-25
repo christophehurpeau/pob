@@ -414,3 +414,38 @@ describe("migrate-to-monorepo", () => {
     );
   });
 });
+
+describe("update", () => {
+  test("fails before writing anything when the root holds several lockfiles", async () => {
+    writeJson("package.json", { name: "a" });
+    fs.writeFileSync(path.join(dir, "bun.lock"), "");
+    fs.writeFileSync(path.join(dir, "pnpm-lock.yaml"), "");
+    await expect(
+      runUpdatePipeline({ cwd: dir, check: false, fromPob: true }),
+    ).rejects.toThrow(
+      `Several package manager lockfiles in ${dir}: bun.lock, pnpm-lock.yaml`,
+    );
+    expect(fs.readdirSync(dir).toSorted()).toEqual([
+      "bun.lock",
+      "package.json",
+      "pnpm-lock.yaml",
+    ]);
+  });
+
+  test("in a workspace, fails when the monorepo root holds several lockfiles", async () => {
+    const root = fs.realpathSync(dir);
+    writeJson("package.json", { name: "root", workspaces: ["packages/*"] });
+    writeJson("packages/a/package.json", { name: "a" });
+    fs.writeFileSync(path.join(dir, "yarn.lock"), "");
+    fs.writeFileSync(path.join(dir, "package-lock.json"), "");
+    await expect(
+      runUpdatePipeline({
+        cwd: path.join(root, "packages/a"),
+        check: true,
+        fromPob: true,
+      }),
+    ).rejects.toThrow(
+      `Several package manager lockfiles in ${root}: package-lock.json, yarn.lock`,
+    );
+  });
+});
