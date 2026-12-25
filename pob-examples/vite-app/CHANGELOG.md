@@ -3,6 +3,11 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.24.1](https://github.com/christophehurpeau/pob/compare/example-vite-app%400.24.0...example-vite-app%400.24.1) (2026-12-25)
+
+Version bump for dependency: example-typescript-lib-rollup-esbuild
+
+
 ## [0.24.0](https://github.com/christophehurpeau/pob/compare/example-vite-app%400.23.0...example-vite-app%400.24.0) (2026-12-25)
 
 ### ⚠ BREAKING CHANGES

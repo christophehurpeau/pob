@@ -3,6 +3,23 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [42.1.0](https://github.com/christophehurpeau/pob/compare/pob%4042.0.1...pob%4042.1.0) (2026-12-25)
+
+### Features
+
+* **pob:** tsconfigInclude in pob.json ([#3059](https://github.com/christophehurpeau/pob/issues/3059))
+* **pob:** upgrade expo apps to SDK 58
+
+### Bug Fixes
+
+* **pob:** drop obsolete browserslist queries ([#3061](https://github.com/christophehurpeau/pob/issues/3061))
+* **pob:** give each entry its own run plugin in an app rollup config ([#3060](https://github.com/christophehurpeau/pob/issues/3060))
+* **pob:** migrate an entry's own node envs older than the supported LTS ([#3056](https://github.com/christophehurpeau/pob/issues/3056))
+* **pob:** write the clean and watch scripts of libraries with the package manager ([#3058](https://github.com/christophehurpeau/pob/issues/3058))
+
+Version bump for dependency: @pob/root
+
+
 ## [42.0.1](https://github.com/christophehurpeau/pob/compare/pob%4042.0.0...pob%4042.0.1) (2026-12-25)
 
 ### Bug Fixes

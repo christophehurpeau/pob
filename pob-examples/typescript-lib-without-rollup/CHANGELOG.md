@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.39.1](https://github.com/christophehurpeau/pob/compare/example-typescript-lib-without-rollup%400.39.0...example-typescript-lib-without-rollup%400.39.1) (2026-12-25)
+
+### Bug Fixes
+
+* **pob:** write the clean and watch scripts of libraries with the package manager ([#3058](https://github.com/christophehurpeau/pob/issues/3058))
+
 ## [0.39.0](https://github.com/christophehurpeau/pob/compare/example-typescript-lib-without-rollup%400.38.0...example-typescript-lib-without-rollup%400.39.0) (2026-12-25)
 
 ### ⚠ BREAKING CHANGES
