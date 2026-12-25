@@ -1,4 +1,6 @@
 import { describe, expect, test } from "vitest";
+import type { MonorepoConfig } from "../../engine/config.ts";
+import type { PackageContext } from "../../engine/context.ts";
 import {
   createTestContext,
   plannedContent,
@@ -46,8 +48,95 @@ describe("npm", () => {
       "tsconfigs",
       "config.js",
       "extra",
+      "!src/**/*.test.ts",
     ]);
     expect(plannedOp(plan, ".npmignore")).toBe("create");
+  });
+
+  test("exclusions: pob's own only when they apply, the package's kept", async () => {
+    const plan = await runTestSteps(
+      createTestContext({
+        files: {
+          "package.json": json({
+            name: "lib",
+            files: ["lib", "!**/*.test.*", "!lib/fixtures.js", "!**/stories"],
+          }),
+          ".yo-rc.json": libYoRc(),
+        },
+      }),
+      [npmStep],
+    );
+    expect(plannedPkg(plan).files).toEqual(["lib", "!lib/fixtures.js"]);
+  });
+
+  const appFiles = (
+    app: Record<string, unknown>,
+    pkg: Record<string, unknown> = {},
+  ): Record<string, string> => ({
+    "package.json": json({ name: "app", ...pkg }),
+    ".yo-rc.json": yoRc({
+      project: { type: "app", packageManager: "pnpm", ci: true },
+      app,
+    }),
+  });
+
+  test("stories excluded when the app has storybook", async () => {
+    const plan = await runTestSteps(
+      createTestContext({
+        files: appFiles({ type: "untranspiled-library", storybook: true }),
+      }),
+      [npmStep],
+    );
+    expect(plannedPkg(plan).files).toEqual([
+      "src",
+      "!**/*.stories.*",
+      "!**/stories",
+    ]);
+  });
+
+  test("stories excluded in a workspace of a monorepo with storybook", async () => {
+    const workspace = (monorepo: MonorepoConfig): PackageContext =>
+      createTestContext({
+        files: appFiles({ type: "untranspiled-library" }),
+        facts: {
+          isRoot: false,
+          inMonorepo: {
+            rootDir: "/test",
+            relative: "packages/ui",
+            rootPkg: {},
+            rootConfig: { project: { type: "app" }, monorepo },
+          },
+        },
+      });
+    for (const monorepo of [
+      { storybook: true },
+      { storybookReactNative: true },
+    ]) {
+      const plan = await runTestSteps(workspace(monorepo), [npmStep]);
+      expect(plannedPkg(plan).files).toEqual([
+        "src",
+        "!**/*.stories.*",
+        "!**/stories",
+      ]);
+    }
+  });
+
+  test("app: the build directory only when the app has a build", async () => {
+    const withoutBuild = await runTestSteps(
+      createTestContext({ files: appFiles({ type: "untranspiled-library" }) }),
+      [npmStep],
+    );
+    expect(plannedPkg(withoutBuild).files).toEqual(["src"]);
+    const built = await runTestSteps(
+      createTestContext({
+        files: appFiles(
+          { type: "node-library" },
+          { scripts: { build: "rollup --config rollup.config.mjs" } },
+        ),
+      }),
+      [npmStep],
+    );
+    expect(plannedPkg(built).files).toEqual(["src", "build"]);
   });
 
   test("private package: no files, no .npmignore", async () => {

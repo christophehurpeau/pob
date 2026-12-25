@@ -27,9 +27,11 @@ const getNpmOptions = (ctx: PackageContext): NpmOptions => {
     };
   }
   const settings = getProjectAppSettings(ctx);
+  // an untranspiled library, for example, is published as its sources
+  const hasBuild = ctx.pkg.get("scripts.build") !== undefined;
   return {
     srcDirectory: settings.srcDirectory,
-    distDirectory: settings.buildDirectory,
+    distDirectory: hasBuild ? settings.buildDirectory : "",
   };
 };
 
@@ -38,11 +40,42 @@ const vscodeExtensionBuildDirectory = "dist";
 /** the sources and the type definitions of the built tests */
 const testFilesExclusion = "!**/*.test.*";
 
+const storiesExclusions = ["!**/*.stories.*", "!**/stories"];
+
+/**
+ * Every exclusion pob writes, applicable or not: the others in "files" are the
+ * package's own, kept.
+ */
+const pobExclusions = new Set([testFilesExclusion, ...storiesExclusions]);
+
 /** a monorepo package runs its tests from the root, its own testing is off */
 const hasTests = (ctx: PackageContext): boolean =>
   getTestingOptions(ctx).enable || !!getRootMonorepoConfig(ctx)?.testing;
 
-const computeFiles = (ctx: PackageContext, options: NpmOptions): string[] => {
+const hasStorybook = (ctx: PackageContext): boolean => {
+  const monorepo = getRootMonorepoConfig(ctx);
+  return (
+    !!ctx.config.app?.storybook ||
+    !!monorepo?.storybook ||
+    !!monorepo?.storybookReactNative
+  );
+};
+
+const computeExclusions = (ctx: PackageContext): string[] => [
+  ...(hasTests(ctx) ? [testFilesExclusion] : []),
+  ...(hasStorybook(ctx) ? storiesExclusions : []),
+];
+
+const getPackageExclusions = (currentFiles: string[] | undefined): string[] =>
+  (currentFiles ?? []).filter(
+    (file) => file.startsWith("!") && !pobExclusions.has(file),
+  );
+
+const computeFiles = (
+  ctx: PackageContext,
+  options: NpmOptions,
+  currentFiles: string[] | undefined,
+): string[] => {
   const { pkg } = ctx;
   const files = new Set([options.srcDirectory, options.distDirectory]);
   if (pkg.get("bin")) files.add("bin");
@@ -68,9 +101,13 @@ const computeFiles = (ctx: PackageContext, options: NpmOptions): string[] => {
     if (extraEntry.directory) files.add(extraEntry.directory);
   }
 
-  return [...files, ...(hasTests(ctx) ? [testFilesExclusion] : [])].filter(
-    Boolean,
-  );
+  return [
+    ...[...files].filter(Boolean),
+    ...new Set([
+      ...computeExclusions(ctx),
+      ...getPackageExclusions(currentFiles),
+    ]),
+  ];
 };
 
 /**
@@ -104,7 +141,13 @@ const writeVscodeExtensionFiles = (ctx: PackageContext): void => {
 export const npmStep = defineStep<PackageContext>({
   name: "npm",
   when: (ctx) => getProjectKind(ctx) !== "monorepo",
-  reads: ["pkg.private", "pkg.bin", "pkg.exports", "pkg.files"],
+  reads: [
+    "pkg.private",
+    "pkg.bin",
+    "pkg.exports",
+    "pkg.files",
+    "pkg.scripts.build",
+  ],
   writes: ["pkg.files", "files:.npmignore", "files:.vscodeignore"],
   run(ctx) {
     const { pkg, output } = ctx;
@@ -123,6 +166,6 @@ export const npmStep = defineStep<PackageContext>({
     if (currentFiles?.length === 1 && currentFiles[0] === "lib/index.js") {
       return;
     }
-    pkg.set("files", computeFiles(ctx, getNpmOptions(ctx)));
+    pkg.set("files", computeFiles(ctx, getNpmOptions(ctx), currentFiles));
   },
 });
