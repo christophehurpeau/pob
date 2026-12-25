@@ -329,8 +329,8 @@ importers:
         specifier: 7.1.6
         version: 7.1.6
       nightingale:
-        specifier: 18.3.0
-        version: 18.3.0
+        specifier: 19.0.0
+        version: 19.0.0
       semver:
         specifier: 7.8.6
         version: 7.8.6
@@ -3535,21 +3535,21 @@ packages:
   neo-async@2.6.2:
     resolution: {integrity: sha512-Yd3UES5mWCSqR+qNT93S3UoYUkqAZ9lLg8a7g9rimsWmYGK8cVToA4/sF3RrshdyV3sAGMXVUmpMYOw+dLpOuw==}
 
-  nightingale-levels@18.2.0:
-    resolution: {integrity: sha512-kl3OKYQCWjcTvlTDgwBq2QcRajmEyD5VV9jf2sHF27SOgY/Fhf2YxSzeqFO6u+GSyU1uNMD9xg2N04949022aA==}
-    engines: {node: '>=22.18.0'}
+  nightingale-levels@19.0.0:
+    resolution: {integrity: sha512-Y5sQEaWgZN33OzvDLK6u5sYuVvr5iyCpJLQvmmXFS1jkLTa/k2xlclYbBgG9DOUsks1O9M9uO+vwoUxVsyAzpA==}
+    engines: {node: ^24.24.0 || >=26.15.0}
 
-  nightingale-logger@18.3.0:
-    resolution: {integrity: sha512-NboLpUO8mxUMA8vWdHcyLGPCk3gejvf/JhYjNRT84JSpXyzGiwztNAQ3wg2OXPKBnJMLtvZzHuK+8XqFo3SrCQ==}
-    engines: {node: ^22.23.4 || ^24.22.1 || >=26.13.0}
+  nightingale-logger@19.0.0:
+    resolution: {integrity: sha512-yltS+E0c6ljigL3Vvl7G50HZ3MfW8PntVaIwI8tJ+omQu+XeRWWLqtaJRX3FQcWhTCYTQdpp3CLsOE5pxeZ2fQ==}
+    engines: {node: ^24.24.0 || >=26.15.0}
 
-  nightingale-types@18.2.0:
-    resolution: {integrity: sha512-4eGgasLzIzyeAXz2ASosL3RHZ8awLMLrYV/xCeYbFN+dJFJ9Wx0y/vztFrOno2QmWXiDrYpyaH6Vi3Jdc389QQ==}
-    engines: {node: '>=22.18.0'}
+  nightingale-types@19.0.0:
+    resolution: {integrity: sha512-BoKo6+gKoJ9YKUFj3HJ10hL6XohrIwDZpzuEg3zxyF12X9M6rHV/ORABNkMeh45HG40q+mVae5kDgaQsjHWk0A==}
+    engines: {node: ^24.24.0 || >=26.15.0}
 
-  nightingale@18.3.0:
-    resolution: {integrity: sha512-1Gb2qhE3qdv3jUPtLxrbHvPGh227zUbw1L94C0JcjIYPbHyWs/eEQs9E05ubPG7/1zie2uS0v7CodynjHZqoYw==}
-    engines: {node: ^22.23.4 || ^24.22.1 || >=26.13.0}
+  nightingale@19.0.0:
+    resolution: {integrity: sha512-DLmEHXIUOCQcMD6VsZNB4QBsEnpopekMOueuKByt9F6KKgXKS6QNHKSC9PrbKkSAJ2dvwY7BmLlzSsrzJTA+pw==}
+    engines: {node: ^24.24.0 || >=26.15.0}
 
   node-releases@2.0.57:
     resolution: {integrity: sha512-kQK9LGGFiHtrWiNhZtA7Qbw17AQz+dmsEKODRIVTXA9+e5MS/2gZEBhYJt13GrAz5/IOZKddH/0Z3TP/Zgo+yw==}
@@ -6774,25 +6774,25 @@ snapshots:
 
   neo-async@2.6.2: {}
 
-  nightingale-levels@18.2.0: {}
+  nightingale-levels@19.0.0: {}
 
-  nightingale-logger@18.3.0:
+  nightingale-logger@19.0.0:
     dependencies:
       '@types/node': 26.6.12
-      nightingale-levels: 18.2.0
-      nightingale-types: 18.2.0
+      nightingale-levels: 19.0.0
+      nightingale-types: 19.0.0
 
-  nightingale-types@18.2.0:
+  nightingale-types@19.0.0:
     dependencies:
-      nightingale-levels: 18.2.0
+      nightingale-levels: 19.0.0
 
-  nightingale@18.3.0:
+  nightingale@19.0.0:
     dependencies:
       '@types/node': 26.6.12
       ansi-styles: 7.0.0
-      nightingale-levels: 18.2.0
-      nightingale-logger: 18.3.0
-      nightingale-types: 18.2.0
+      nightingale-levels: 19.0.0
+      nightingale-logger: 19.0.0
+      nightingale-types: 19.0.0
 
   node-releases@2.0.57: {}
 
