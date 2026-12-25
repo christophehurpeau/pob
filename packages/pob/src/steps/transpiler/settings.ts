@@ -92,6 +92,7 @@ const versionAtLeast = (version: unknown, lts: string): boolean =>
 const updateNodeEnvs = (
   envs: BuildEnv[],
   onlyLatestLTS: boolean,
+  { isEntryEnvs = false }: { isEntryEnvs?: boolean } = {},
 ): BuildEnv[] => {
   const lts = onlyLatestLTS ? latestLTS : maintenanceLTS;
   const updated = [...envs];
@@ -107,7 +108,7 @@ const updateNodeEnvs = (
     updated.unshift({
       target: "node",
       version: lts,
-      ...(onlyLatestLTS || envs.length === 1
+      ...(!isEntryEnvs && (onlyLatestLTS || envs.length === 1)
         ? { omitVersionInFileName: true }
         : {}),
       ...(envs.some((env) => env.target === "node" && env.executable)
@@ -119,6 +120,21 @@ const updateNodeEnvs = (
     (env) => env.target !== "node" || versionAtLeast(env.version, lts),
   );
 };
+
+/** An entry's own envs follow the same node migration as the package's. */
+const updateEntriesNodeEnvs = (
+  entries: BuildConfig["entries"],
+  onlyLatestLTS: boolean,
+): BuildConfig["entries"] =>
+  entries?.map((entry: unknown) => {
+    if (typeof entry !== "object" || entry === null) return entry;
+    const { envs } = entry as { envs?: BuildEnv[] };
+    if (!envs) return entry;
+    return {
+      ...entry,
+      envs: updateNodeEnvs(envs, onlyLatestLTS, { isEntryEnvs: true }),
+    };
+  }) as BuildConfig["entries"];
 
 export interface TranspilerBuild {
   /** package.json#pob as the transpiler leaves it */
@@ -190,6 +206,12 @@ export const resolveTranspilerBuild = (
     build = build.babelEnvs
       ? { ...build, babelEnvs: updatedEnvs }
       : { ...build, envs: updatedEnvs };
+  }
+  if (build.entries && bundler !== false) {
+    build = {
+      ...build,
+      entries: updateEntriesNodeEnvs(build.entries, options.onlyLatestLTS),
+    };
   }
   return { build, useBabel };
 };
