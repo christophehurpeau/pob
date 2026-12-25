@@ -54,6 +54,19 @@ describe("testing", () => {
     });
   });
 
+  test("vitest runner: skips the tests of Claude Code worktrees", async () => {
+    const plan = await runTestSteps(
+      createTestContext({ files: libFiles({ testing: { runner: "vitest" } }) }),
+      [testingStep],
+    );
+    expect(parse(plannedContent(plan, "package.json")).scripts).toMatchObject({
+      test: "TZ=UTC vitest --exclude '**/.claude/worktrees/**'",
+      "test:watch": "TZ=UTC vitest --watch --exclude '**/.claude/worktrees/**'",
+      "test:coverage":
+        "TZ=UTC POB_VITEST_COVERAGE=json,text vitest run --coverage --exclude '**/.claude/worktrees/**'",
+    });
+  });
+
   test("testing disabled: removes scripts and test runners, keeps vitest for browser tests", async () => {
     const plan = await runTestSteps(
       createTestContext({

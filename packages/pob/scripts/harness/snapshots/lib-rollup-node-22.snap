@@ -158,7 +158,7 @@ yarn-error.log*
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "printWidth": 80,
   "sortPackageJson": { "sortScripts": true },
-  "ignorePatterns": ["/dist", "CHANGELOG.md"],
+  "ignorePatterns": ["/dist", "**/.claude/worktrees/", "CHANGELOG.md"],
 }
 >>>>> pob-harness created: .oxlintrc.json
 {
@@ -176,6 +176,7 @@ yarn-error.log*
     "**/.next/",
     "**/.tamagui/",
     "**/.expo/",
+    "**/.claude/worktrees/",
     "**/*.d.ts",
     "/dist"
   ]

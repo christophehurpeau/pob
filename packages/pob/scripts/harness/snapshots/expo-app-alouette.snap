@@ -185,6 +185,7 @@ yarn-error.log*
     "*.orig.*",
     "*.icon/",
     "**/storybook.requires.ts",
+    "**/.claude/worktrees/",
     "CHANGELOG.md",
   ],
 }
@@ -205,6 +206,7 @@ yarn-error.log*
     "**/.next/",
     "**/.tamagui/",
     "**/.expo/",
+    "**/.claude/worktrees/",
     "**/*.d.ts",
     "/.expo",
     "**/.rnstorybook/",
