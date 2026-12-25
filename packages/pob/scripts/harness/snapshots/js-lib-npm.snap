@@ -78,7 +78,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [22.x, 24.x]
+        node-version: [24.x, 26.x]
 
     steps:
       - uses: actions/checkout@v7
@@ -94,18 +94,18 @@ jobs:
 
       - name: Format
         run: npm run format:check
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
 
       - name: Oxlint
         run: npm run lint:oxlint
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
 
       - name: Eslint
         run: npm run lint:eslint
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
 
       - name: Check nothing was forgotten before commit
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
         run: npx repository-check-dirty
 
       - name: Test
@@ -155,7 +155,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           registry-url: "https://registry.npmjs.org"
 
       - name: Check git tags
@@ -360,7 +360,7 @@ export default createLintStagedConfig();
     ]
   },
   "engines": {
-    "node": "^22.23.4 || ^24.22.1 || >=26.13.0"
+    "node": "<engines.node 24>"
   }
 }
 >>>>> pob-harness created: pob.json

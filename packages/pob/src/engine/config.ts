@@ -42,7 +42,7 @@ export interface ProjectConfig {
   ci?: boolean;
   /** see https://yarnpkg.com/features/caching#offline-mirror, default true */
   disableYarnGitCache?: boolean;
-  /** only support the latest LTS of node in a monorepo */
+  /** only support the latest LTS of node: default false in a monorepo, true in a node app */
   onlyLatestLTS?: boolean;
   /** @deprecated replaced by onlyLatestLTS */
   supportsNode14?: boolean;

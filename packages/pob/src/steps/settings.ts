@@ -13,6 +13,7 @@ import type {
 } from "../engine/config.ts";
 import type { PackageContext } from "../engine/context.ts";
 import type { JsonObject } from "../engine/model.ts";
+import { maintenanceLTS } from "../utils/misc.ts";
 
 export type ProjectKind = "lib" | "app" | "monorepo";
 
@@ -48,7 +49,7 @@ export const hasVitestBrowserPlaywright = (pkg: JsonObject): boolean =>
       ],
   );
 
-const defaultEnvs: BuildEnv[] = [{ target: "node", version: "22" }];
+const defaultEnvs: BuildEnv[] = [{ target: "node", version: maintenanceLTS }];
 
 const envKey = (env: BuildEnv): string =>
   JSON.stringify([env.target, env.version ?? null, env.formats ?? null]);
@@ -120,6 +121,9 @@ export const getLibSettings = (config: PobConfig): LibSettings => {
     srcDirectory: withBabel || withTypescript ? "src" : "lib",
   };
 };
+
+export const getAppOnlyLatestLTS = (config: PobConfig): boolean =>
+  config.project.onlyLatestLTS !== false;
 
 export interface AppSettings {
   app: AppConfig;

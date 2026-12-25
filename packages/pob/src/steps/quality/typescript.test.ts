@@ -107,7 +107,7 @@ describe("typescript", () => {
       [typescriptStep],
     );
     const tsconfig = plannedContent(plan, "tsconfig.json") ?? "";
-    expect(tsconfig).toContain('"@pob/root/tsconfigs/targets/node-24.json"');
+    expect(tsconfig).toContain('"@pob/root/tsconfigs/targets/node-26.json"');
     expect(tsconfig).toContain('"erasableSyntaxOnly": true');
     expect(tsconfig).toContain('"noEmit": true');
     expect(tsconfig).not.toContain('"declaration"');

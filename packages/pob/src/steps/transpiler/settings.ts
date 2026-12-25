@@ -5,8 +5,12 @@
  */
 import type { AppType, BuildConfig, BuildEnv } from "../../engine/config.ts";
 import type { PackageContext } from "../../engine/context.ts";
-import { latestLTS, maintenanceLTS } from "../../utils/misc.ts";
-import { getProjectKind } from "../settings.ts";
+import {
+  latestLTS,
+  maintenanceLTS,
+  unsupportedNodeMajors,
+} from "../../utils/misc.ts";
+import { getAppOnlyLatestLTS, getProjectKind } from "../settings.ts";
 
 /** app types composing pob:common:babel and pob:common:transpiler */
 const transpiledAppTypes: readonly AppType[] = [
@@ -63,7 +67,7 @@ export const getTranspilerOptions = (
     useAppConfig: app.type === "alp-node",
     srcDirectory: "src",
     buildDirectory: app.distribute ? "dist" : "build",
-    onlyLatestLTS: true,
+    onlyLatestLTS: getAppOnlyLatestLTS(ctx.config),
   };
 };
 
@@ -100,9 +104,7 @@ const updateNodeEnvs = (
     envs.some(
       (env) =>
         env.target === "node" &&
-        (["4", "6", "8", "10", "12", "14", "16", "18", "20"].includes(
-          String(env.version),
-        ) ||
+        (unsupportedNodeMajors.has(String(env.version)) ||
           (onlyLatestLTS && String(env.version) === maintenanceLTS)),
     )
   ) {
@@ -111,6 +113,9 @@ const updateNodeEnvs = (
       version: lts,
       ...(onlyLatestLTS || envs.length === 1
         ? { omitVersionInFileName: true }
+        : {}),
+      ...(envs.some((env) => env.target === "node" && env.executable)
+        ? { executable: true }
         : {}),
     });
   }

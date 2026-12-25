@@ -259,7 +259,7 @@ export default createLintStagedConfig();
     }
   },
   "engines": {
-    "node": "^22.23.4 || ^24.22.1 || >=26.13.0",
+    "node": "<engines.node 24>",
     "pnpm": ">= 12.0.0"
   }
 }
@@ -336,7 +336,7 @@ insert_final_newline = true
     "typescript": "<pob-dependencies>"
   },
   "engines": {
-    "node": "^24.22.1 || >=26.13.0"
+    "node": "<engines.node 24>"
   }
 }
 >>>>> pob-harness created: packages/a/pob.json
@@ -497,7 +497,7 @@ insert_final_newline = true
     "typescript": "<pob-dependencies>"
   },
   "engines": {
-    "node": "^24.22.1 || >=26.13.0"
+    "node": "<engines.node 24>"
   }
 }
 >>>>> pob-harness created: packages/b/pob.json
@@ -640,7 +640,7 @@ insert_final_newline = true
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'packages/js'"
   },
   "engines": {
-    "node": "^22.23.4 || ^24.22.1 || >=26.13.0"
+    "node": "<engines.node 24>"
   }
 }
 >>>>> pob-harness created: packages/js/pob.json

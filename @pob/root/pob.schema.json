@@ -26,7 +26,7 @@
           "type": "boolean"
         },
         "onlyLatestLTS": {
-          "description": "only support the latest LTS of node in a monorepo",
+          "description": "only support the latest LTS of node: default false in a monorepo, true in a node app",
           "type": "boolean"
         },
         "supportsNode14": { "deprecated": true, "type": "boolean" }

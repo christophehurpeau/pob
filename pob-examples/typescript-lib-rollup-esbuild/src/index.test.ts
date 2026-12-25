@@ -8,10 +8,10 @@ import { describe, expect, it } from "vitest"; // import simpleLib from './index
 // });
 
 describe("dist", () => {
-  it("should build index-node22.mjs", () => {
+  it("should build index-node24.mjs", () => {
     expect(
       fs.readFileSync(
-        new URL("../dist/index-node22.mjs", import.meta.url),
+        new URL("../dist/index-node24.mjs", import.meta.url),
         "utf8",
       ),
       // note that inline snapshot does not work with ESM currently

@@ -131,7 +131,7 @@ describe("questions", () => {
       bundler: "tsc",
       typescript: true,
       entries: ["index"],
-      envs: [{ target: "node", version: "24" }],
+      envs: [{ target: "node", version: "26" }],
     });
   });
 

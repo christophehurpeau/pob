@@ -883,6 +883,26 @@ export const fixtures: Fixture[] = [
     },
   },
   {
+    name: "lib-rollup-node-26",
+    description: "library built with rollup-esbuild for the latest LTS only",
+    files: {
+      ".yo-rc.json": rootYoRc({
+        project: { type: "lib", packageManager: "pnpm", ci: true },
+        lib: { documentation: false, testing: false, e2e: false },
+      }),
+      "package.json": json(
+        pkg("lib-rollup-node-26", {
+          pob: {
+            bundler: "rollup-esbuild",
+            entries: ["index"],
+            envs: [{ target: "node", version: "26" }],
+          },
+        }),
+      ),
+      "src/index.ts": tsSource,
+    },
+  },
+  {
     name: "monorepo-tracked-dist",
     description:
       "monorepo with two packages whose dist is tracked in git, buildInGit false: each one plans git-untrack-build",

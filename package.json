@@ -39,7 +39,7 @@
     "@pob/rollup-esbuild": "workspace:*",
     "@pob/root": "workspace:*",
     "@pob/version": "workspace:*",
-    "@types/node": "24.19.5",
+    "@types/node": "26.6.12",
     "@typescript/native": "npm:typescript@7.1.2",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.17.0",
@@ -63,7 +63,7 @@
     }
   },
   "engines": {
-    "node": "^22.23.4 || ^24.22.1 || >=26.13.0",
+    "node": "^24.24.0 || >=26.15.0",
     "pnpm": ">= 12.0.0"
   }
 }

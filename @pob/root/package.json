@@ -48,10 +48,10 @@
     "./tsconfigs/base.json": "./tsconfigs/base.json",
     "./tsconfigs/strict.json": "./tsconfigs/strict.json",
     "./tsconfigs/targets/bun.json": "./tsconfigs/targets/bun.json",
-    "./tsconfigs/targets/esbuild-node-22.json": "./tsconfigs/targets/esbuild-node-22.json",
     "./tsconfigs/targets/esbuild-node-24.json": "./tsconfigs/targets/esbuild-node-24.json",
-    "./tsconfigs/targets/node-22.json": "./tsconfigs/targets/node-22.json",
+    "./tsconfigs/targets/esbuild-node-26.json": "./tsconfigs/targets/esbuild-node-26.json",
     "./tsconfigs/targets/node-24.json": "./tsconfigs/targets/node-24.json",
+    "./tsconfigs/targets/node-26.json": "./tsconfigs/targets/node-26.json",
     "./tsconfigs/targets/rollup-babel.json": "./tsconfigs/targets/rollup-babel.json",
     "./tsconfigs/targets/rollup-babel-with-dom.json": "./tsconfigs/targets/rollup-babel-with-dom.json",
     "./tsconfigs/targets/rollup-es2015.json": "./tsconfigs/targets/rollup-es2015.json",
@@ -59,8 +59,8 @@
     "./tsconfigs/targets/vite.json": "./tsconfigs/targets/vite.json",
     "./tsconfigs/targets/webpack.json": "./tsconfigs/targets/webpack.json",
     "./tsconfigs/targets/expo.json": "./tsconfigs/targets/expo.json",
-    "./tsconfigs/targets/rollup-node-22.json": "./tsconfigs/targets/rollup-node-22.json",
     "./tsconfigs/targets/rollup-node-24.json": "./tsconfigs/targets/rollup-node-24.json",
+    "./tsconfigs/targets/rollup-node-26.json": "./tsconfigs/targets/rollup-node-26.json",
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -90,6 +90,6 @@
     "unbash": "6.0.6"
   },
   "engines": {
-    "node": "^22.23.4 || ^24.22.1 || >=26.13.0"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }

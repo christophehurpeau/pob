@@ -13,6 +13,7 @@ import type { PackageContext } from "../../engine/context.ts";
 import type { JsonObject } from "../../engine/model.ts";
 import { appsWithBrowser, latestLTS, nodeAppTypes } from "../../utils/misc.ts";
 import {
+  getAppOnlyLatestLTS,
   getAppSettings,
   getLibSettings,
   getMonorepoSettings,
@@ -142,7 +143,7 @@ export const getTypescriptOptions = (
         forceExcludeNodeModules: type === "next.js",
         forceAllowJs: type === "next.js",
         resolveJsonModule: true,
-        onlyLatestLTS: true,
+        onlyLatestLTS: getAppOnlyLatestLTS(ctx.config),
         enableHashSlash: hashSlashAppTypes.has(type),
         storybook: !!settings.app.storybook,
         untranspiledNode: type === "untranspiled-node",
@@ -242,7 +243,7 @@ export const getTestingOptions = (ctx: PackageContext): TestingOptions => {
         documentation: false,
         codecov: !!app.codecov,
         isApp: true,
-        onlyLatestLTS: true,
+        onlyLatestLTS: getAppOnlyLatestLTS(ctx.config),
         srcDirectory: settings.srcDirectory,
       };
     }

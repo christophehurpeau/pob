@@ -261,7 +261,7 @@ export default createLintStagedConfig();
     }
   },
   "engines": {
-    "node": "^24.22.1 || >=26.13.0",
+    "node": "<engines.node 26>",
     "pnpm": ">= 12.0.0"
   }
 }
@@ -318,7 +318,7 @@ insert_final_newline = true
     "typescript": "<pob-dependencies>"
   },
   "engines": {
-    "node": "^24.22.1 || >=26.13.0"
+    "node": "<engines.node 26>"
   }
 }
 >>>>> pob-harness created: packages/cli/pob.json
@@ -338,7 +338,7 @@ insert_final_newline = true
 {
   "extends": [
     "@pob/root/tsconfigs/strict.json",
-    "@pob/root/tsconfigs/targets/node-24.json"
+    "@pob/root/tsconfigs/targets/node-26.json"
   ],
   "include": ["src/**/*.ts"],
   "compilerOptions": {
@@ -406,7 +406,7 @@ insert_final_newline = true
     "typescript": "<pob-dependencies>"
   },
   "engines": {
-    "node": "^24.22.1 || >=26.13.0"
+    "node": "<engines.node 26>"
   }
 }
 >>>>> pob-harness created: packages/core/pob.json
@@ -426,7 +426,7 @@ insert_final_newline = true
 {
   "extends": [
     "@pob/root/tsconfigs/strict.json",
-    "@pob/root/tsconfigs/targets/node-24.json"
+    "@pob/root/tsconfigs/targets/node-26.json"
   ],
   "include": ["src/**/*.ts"],
   "compilerOptions": {

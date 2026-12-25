@@ -172,7 +172,7 @@ export default function createRollupConfig({
       pobConfig.envs || [
         {
           target: "node",
-          version: "22",
+          version: "24",
         },
       ];
     const entryPath = resolveEntry(cwd, entryName);

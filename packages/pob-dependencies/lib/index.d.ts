@@ -6,7 +6,7 @@ interface Dependencies {
   "@pob/pretty-pkg": "workspace:*";
   "@pob/rollup-esbuild": "workspace:*";
   "@pob/rollup-typescript": "workspace:*";
-  "@types/node": "24.19.5";
+  "@types/node": "26.6.12";
   "@typescript/native": "npm:typescript@7.0.2";
   "@vitest/coverage-v8": "5.1.2";
   "@vscode/vsce": "4.1.1";

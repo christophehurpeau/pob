@@ -9,6 +9,7 @@ import {
 } from "../../engine/testing.ts";
 import { babelStep } from "./babel.ts";
 import { babelLegacyPart, transpilerLegacyPart } from "./legacy.ts";
+import { getTranspilerOptions, resolveTranspilerBuild } from "./settings.ts";
 import { buildChainIds, transpilerStep } from "./transpiler.ts";
 
 const json = (value: unknown): string => JSON.stringify(value, null, 2);
@@ -189,12 +190,12 @@ describe("transpiler", () => {
           bundler: "rollup-esbuild",
           entries: [
             "index",
-            { name: "cli", envs: [{ target: "node", version: "24" }] },
+            { name: "cli", envs: [{ target: "node", version: "26" }] },
           ],
           extraEntries: ["src/style.css", { name: "bin", types: "bin.d.ts" }],
           envs: [
-            { target: "node", version: "20", formats: ["es", "cjs"] },
-            { target: "node", version: "24" },
+            { target: "node", version: "22", formats: ["es", "cjs"] },
+            { target: "node", version: "26" },
             { target: "browser", formats: ["es"] },
             { target: "browser", version: "modern" },
           ],
@@ -203,7 +204,7 @@ describe("transpiler", () => {
     });
     expect(pkg.typings).toBeUndefined();
     expect(pkg.types).toBe("./dist/definitions/index.d.ts");
-    expect(pkg.main).toBe("./dist/index-node22.mjs");
+    expect(pkg.main).toBe("./dist/index-node24.mjs");
     expect(pkg.module).toBe("./dist/index-browser.es.js");
     expect(pkg.browser).toBe("./dist/index-browser.es.js");
     expect(pkg.exports).toEqual({
@@ -211,8 +212,8 @@ describe("transpiler", () => {
       ".": {
         types: "./dist/definitions/index.d.ts",
         node: {
-          import: "./dist/index-node22.mjs",
-          "node:24": { import: "./dist/index-node24.mjs" },
+          import: "./dist/index-node24.mjs",
+          "node:26": { import: "./dist/index-node26.mjs" },
         },
         browser: {
           "browser:modern": { import: "./dist/index-browsermodern.es.js" },
@@ -221,7 +222,7 @@ describe("transpiler", () => {
       },
       "./cli": {
         types: "./dist/definitions/cli.d.ts",
-        node: { import: "./dist/cli-node24.mjs" },
+        node: { import: "./dist/cli-node26.mjs" },
       },
       "./style.css": {
         style: "./src/style.css",
@@ -301,6 +302,67 @@ describe("transpiler", () => {
     expect(plan.effects).toEqual([]);
   });
 
+  test("lib: a node env older than the maintenance LTS moves to it", async () => {
+    const { pkg } = await run({
+      ".yo-rc.json": libYoRc,
+      "package.json": json({
+        name: "lib",
+        pob: {
+          bundler: "rollup-esbuild",
+          entries: ["index"],
+          envs: [{ target: "node", version: "22" }],
+        },
+      }),
+    });
+    expect(pkg.main).toBe("./dist/index-node.mjs");
+  });
+
+  describe("resolveTranspilerBuild", () => {
+    const resolveAppEnvs = (project: Record<string, unknown>) => {
+      const ctx = createTestContext({
+        files: {
+          ".yo-rc.json": json({
+            pob: {
+              project: {
+                type: "app",
+                packageManager: "pnpm",
+                ci: false,
+                ...project,
+              },
+              app: { type: "node" },
+            },
+          }),
+          "package.json": json({
+            name: "app",
+            pob: {
+              bundler: "rollup-esbuild",
+              entries: ["index"],
+              envs: [{ target: "node", version: "24", executable: true }],
+            },
+          }),
+        },
+      });
+      return resolveTranspilerBuild(ctx, getTranspilerOptions(ctx)).build.envs;
+    };
+
+    test("a migrated env stays executable", () => {
+      expect(resolveAppEnvs({})).toEqual([
+        {
+          target: "node",
+          version: "26",
+          omitVersionInFileName: true,
+          executable: true,
+        },
+      ]);
+    });
+
+    test("an app with onlyLatestLTS false keeps the maintenance LTS", () => {
+      expect(resolveAppEnvs({ onlyLatestLTS: false })).toEqual([
+        { target: "node", version: "24", executable: true },
+      ]);
+    });
+  });
+
   test("alp-node app", async () => {
     const { pkg, plan } = await run({
       ".yo-rc.json": appYoRc("alp-node"),
@@ -325,7 +387,7 @@ describe("transpiler", () => {
     });
     expect(pkg.sideEffects).toBeUndefined();
     expect(pkg.types).toBeUndefined();
-    expect(pkg.main).toBe("./build/index-node24.mjs");
+    expect(pkg.main).toBe("./build/index-node.mjs");
     expect(pkg.devDependencies).toEqual({
       "@pob/rollup-esbuild": "19.0.0",
       "alp-rollup-plugin-config": "24.0.0",

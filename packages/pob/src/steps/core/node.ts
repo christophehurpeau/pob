@@ -2,7 +2,7 @@ import type { PackageContext } from "../../engine/context.ts";
 import type { JsonObject } from "../../engine/model.ts";
 import { defineStep } from "../../engine/step.ts";
 import { latestLTS, nodeAppTypes } from "../../utils/misc.ts";
-import { getProjectKind } from "../settings.ts";
+import { getAppOnlyLatestLTS, getProjectKind } from "../settings.ts";
 import {
   computeEnginesNode,
   getBuildEnvs,
@@ -26,6 +26,7 @@ export const getOnlyLatestLTS = (ctx: PackageContext): boolean => {
       const appType = ctx.config.app?.type;
       return (
         !!appType &&
+        getAppOnlyLatestLTS(ctx.config) &&
         (nodeAppTypes.includes(appType) || appType === "untranspiled-node")
       );
     }

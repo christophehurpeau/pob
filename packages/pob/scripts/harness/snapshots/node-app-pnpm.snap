@@ -78,7 +78,7 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [24.x]
+        node-version: [26.x]
 
     steps:
       - uses: actions/checkout@v7
@@ -100,22 +100,22 @@ jobs:
 
       - name: Format
         run: pnpm run format:check
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
 
       - name: Typescript
         run: pnpm run tsc
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
 
       - name: Oxlint
         run: pnpm run lint:oxlint
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
 
       - name: Eslint
         run: pnpm run lint:eslint
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
 
       - name: Check nothing was forgotten before commit
-        if: startsWith(matrix.node-version, '24.')
+        if: startsWith(matrix.node-version, '26.')
         run: pnpm exec repository-check-dirty
 
       - name: Test
@@ -168,7 +168,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           registry-url: "https://registry.npmjs.org"
 
       - name: Check git tags
@@ -377,13 +377,13 @@ export default createLintStagedConfig();
   "author": "Test Author <test@example.com> (https://example.com)",
   "repository": "https://github.com/pob-harness/node-app-pnpm.git",
   "type": "module",
-  "main": "./build/index-node24.mjs",
+  "main": "./build/index-node.mjs",
   "exports": {
     "./package.json": "./package.json",
     ".": {
       "types": "./src/index.ts",
       "node": {
-        "import": "./build/index-node24.mjs"
+        "import": "./build/index-node.mjs"
       }
     }
   },
@@ -430,7 +430,7 @@ export default createLintStagedConfig();
     }
   },
   "engines": {
-    "node": "^24.22.1 || >=26.13.0"
+    "node": "<engines.node 26>"
   }
 }
 >>>>> pob-harness created: pnpm-workspace.yaml
@@ -477,7 +477,8 @@ trustPolicyExcludePrune: true
     "envs": [
       {
         "target": "node",
-        "version": "24"
+        "version": "26",
+        "omitVersionInFileName": true
       }
     ],
     "typescript": true
@@ -507,7 +508,7 @@ export default createRollupConfig({
 {
   "extends": [
     "@pob/root/tsconfigs/strict.json",
-    "@pob/root/tsconfigs/targets/rollup-node-24.json"
+    "@pob/root/tsconfigs/targets/rollup-node-26.json"
   ],
   "include": [
     "src/**/*.ts",

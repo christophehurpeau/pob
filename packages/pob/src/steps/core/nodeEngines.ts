@@ -4,29 +4,37 @@
  */
 import semver from "semver";
 import type { BuildConfig, BuildEnv } from "../../engine/config.ts";
-import { latestLTS, maintenanceLTS } from "../../utils/misc.ts";
+import {
+  latestLTS,
+  maintenanceLTS,
+  unsupportedNodeMajors,
+} from "../../utils/misc.ts";
+import { nodeMinVersions } from "../../utils/nodeMinVersions.ts";
 
-// Min versions are the October 2026 security releases (CVE-2026-105482,
-// CVE-2026-111497...), above 22.18.0 which has strip typescript stable.
-// 26.13.0 is the first 26 LTS, with the same code as security release 26.12.1.
-// Odd majors are skipped: features backported to 22 are experimental in 23.
-const enginesNodeForMajor = new Map([
-  ["22", "^22.23.4 || ^24.22.1 || >=26.13.0"],
-  ["24", "^24.22.1 || >=26.13.0"],
-  ["26", ">=26.13.0"],
-]);
+/**
+ * engines.node for each min major. Only the last major is open-ended: an odd
+ * major in between misses features backported to the LTS below it.
+ */
+export const createEnginesNodeForMajor = (
+  minVersions: Readonly<Record<string, string>>,
+): ReadonlyMap<string, string> => {
+  const versions = Object.entries(minVersions).toSorted(
+    ([a], [b]) => Number(a) - Number(b),
+  );
+  return new Map(
+    versions.map(([minMajor], index) => [
+      minMajor,
+      versions
+        .slice(index)
+        .map(([, version], i, { length }) =>
+          i === length - 1 ? `>=${version}` : `^${version}`,
+        )
+        .join(" || "),
+    ]),
+  );
+};
 
-const legacyMajors = new Set([
-  "4",
-  "6",
-  "8",
-  "10",
-  "12",
-  "14",
-  "16",
-  "18",
-  "20",
-]);
+export const enginesNodeForMajor = createEnginesNodeForMajor(nodeMinVersions);
 
 const getEnginesNodeForMajor = (major: string): string => {
   const enginesNode = enginesNodeForMajor.get(major);
@@ -80,7 +88,9 @@ export const resolveEnginesNode = (
   minNodeMajor: string,
   hasEnvs: boolean,
 ): string => {
-  const major = legacyMajors.has(minNodeMajor) ? maintenanceLTS : minNodeMajor;
+  const major = unsupportedNodeMajors.has(minNodeMajor)
+    ? maintenanceLTS
+    : minNodeMajor;
   const enginesNode = enginesNodeForMajor.get(major);
   const minVersion = enginesNode && semver.minVersion(enginesNode)?.version;
   if (!enginesNode || !minVersion) {
@@ -159,18 +169,6 @@ export const typesNodeDevDependencyVersion = (
   const minMajor = getMinMajor(enginesNode);
   if (minMajor === undefined) return currentDevVersion;
   const currentMinMajor = getMinMajor(currentDevVersion);
-  // Exception while engines.node admits 22: @types/node 22 pins
-  // undici-types ~6.21.0, which pnpm's trustPolicy no-downgrade rejects, so a
-  // pinned 22 moves to the pob-dependencies version (24). Remove once
-  // engines.node requires 24.
-  if (
-    minMajor === 22 &&
-    currentMinMajor === 22 &&
-    semver.valid(currentDevVersion) &&
-    semver.major(pinnedVersion) >= 24
-  ) {
-    return pinnedVersion;
-  }
   if (currentMinMajor === undefined || currentMinMajor >= minMajor) {
     return currentDevVersion;
   }
