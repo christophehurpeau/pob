@@ -454,6 +454,7 @@ export default createLintStagedConfig();
   "scripts": {
     "build": "pnpm run clean:build && rollup --config rollup.config.mjs && pnpm run build:definitions",
     "build:definitions": "tsrs -p tsconfig.json",
+    "clean": "pnpm run clean:build",
     "clean:build": "pob-esbuild-clean-out dist",
     "format": "oxfmt",
     "format:check": "oxfmt --check .",
@@ -467,7 +468,8 @@ export default createLintStagedConfig();
     "test:coverage:generate": "TZ=UTC POB_VITEST_COVERAGE=json vitest run --coverage",
     "test:watch": "TZ=UTC vitest --watch",
     "tsc": "tsrs && tsrs -p tsconfig.tools.json",
-    "tsc:go": "tsc && tsc -p tsconfig.tools.json"
+    "tsc:go": "tsc && tsc -p tsconfig.tools.json",
+    "watch": "pnpm run clean:build && rollup --config rollup.config.mjs --watch"
   },
   "devDependencies": {
     "@pob/eslint-config": "<pob-dependencies>",

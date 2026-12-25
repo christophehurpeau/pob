@@ -322,12 +322,14 @@ insert_final_newline = true
   "scripts": {
     "build": "pnpm run clean:build && rollup --config rollup.config.mjs && pnpm run build:definitions",
     "build:definitions": "tsrs -p tsconfig.json",
+    "clean": "pnpm run clean:build",
     "clean:build": "pob-esbuild-clean-out dist",
     "lint": "pnpm run lint:oxlint && pnpm run lint:eslint",
     "lint:eslint": "pnpm --dir '../..' exec eslint --quiet 'packages/a'",
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'packages/a'",
     "tsc": "tsrs",
-    "tsc:go": "tsc"
+    "tsc:go": "tsc",
+    "watch": "pnpm run clean:build && rollup --config rollup.config.mjs --watch"
   },
   "devDependencies": {
     "@pob/rollup-esbuild": "<pob-dependencies>",
@@ -480,12 +482,14 @@ insert_final_newline = true
   "scripts": {
     "build": "pnpm run clean:build && rollup --config rollup.config.mjs && pnpm run build:definitions",
     "build:definitions": "tsrs -p tsconfig.json",
+    "clean": "pnpm run clean:build",
     "clean:build": "pob-esbuild-clean-out dist",
     "lint": "pnpm run lint:oxlint && pnpm run lint:eslint",
     "lint:eslint": "pnpm --dir '../..' exec eslint --quiet 'packages/b'",
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'packages/b'",
     "tsc": "tsrs",
-    "tsc:go": "tsc"
+    "tsc:go": "tsc",
+    "watch": "pnpm run clean:build && rollup --config rollup.config.mjs --watch"
   },
   "dependencies": {
     "monorepo-new-tsconfig-a": "workspace:*"
