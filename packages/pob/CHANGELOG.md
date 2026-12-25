@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [42.0.1](https://github.com/christophehurpeau/pob/compare/pob%4042.0.0...pob%4042.0.1) (2026-12-25)
+
+### Bug Fixes
+
+* **pob:** keep the package's exclusions in published files, exclude stories ([#3055](https://github.com/christophehurpeau/pob/issues/3055))
+
 ## [42.0.0](https://github.com/christophehurpeau/pob/compare/pob%4041.8.0...pob%4042.0.0) (2026-12-25)
 
 ### ⚠ BREAKING CHANGES
