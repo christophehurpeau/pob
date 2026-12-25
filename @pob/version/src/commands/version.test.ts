@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { URL, fileURLToPath } from "node:url";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { Level, LoggerCLI, StringHandler } from "nightingale";
 import type { VersionCommandOptions } from "./version.ts";
 import { Defaults, versionCommandAction } from "./version.ts";
@@ -102,17 +102,6 @@ const createReleasedMonorepo = (
   git(cwd, "tag", releaseTag, "-m", releaseTag);
   return cwd;
 };
-
-beforeEach(() => {
-  // set by git hooks (pre-push runs the tests): git would write to this repository
-  for (const name of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"]) {
-    vi.stubEnv(name, undefined);
-  }
-});
-
-afterEach(() => {
-  vi.unstubAllEnvs();
-});
 
 describe("version", () => {
   it.each(["yarn", "bun"] as const)(
