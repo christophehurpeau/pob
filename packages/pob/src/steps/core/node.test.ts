@@ -88,7 +88,7 @@ describe("getOnlyLatestLTS", () => {
       envs: [{ target: "node", version }],
     });
 
-    test.each(["node", "node-library", "alp-node"])(
+    test.each(["node", "node-library", "alp-node", "untranspiled-node"])(
       "%s: supports the maintenance LTS unless onlyLatestLTS",
       (type) => {
         expect(getOnlyLatestLTS(appContext({ type }))).toBe(false);
@@ -121,9 +121,6 @@ describe("getOnlyLatestLTS", () => {
 
     test("other app types do not use the option", () => {
       expect(getOnlyLatestLTS(appContext({ type: "vite" }))).toBe(false);
-      expect(getOnlyLatestLTS(appContext({ type: "untranspiled-node" }))).toBe(
-        true,
-      );
     });
   });
 

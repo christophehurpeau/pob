@@ -107,10 +107,34 @@ describe("typescript", () => {
       [typescriptStep],
     );
     const tsconfig = plannedContent(plan, "tsconfig.json") ?? "";
-    expect(tsconfig).toContain('"@pob/root/tsconfigs/targets/node-26.json"');
+    expect(tsconfig).toContain('"@pob/root/tsconfigs/targets/node-24.json"');
     expect(tsconfig).toContain('"erasableSyntaxOnly": true');
     expect(tsconfig).toContain('"noEmit": true');
     expect(tsconfig).not.toContain('"declaration"');
+  });
+
+  test("untranspiled node app: latest LTS target with onlyLatestLTS", async () => {
+    const plan = await runTestSteps(
+      createTestContext({
+        files: {
+          ...appFiles({ type: "untranspiled-node" }),
+          ".yo-rc.json": yoRc({
+            project: {
+              type: "app",
+              packageManager: "yarn",
+              ci: true,
+              onlyLatestLTS: true,
+            },
+            app: { type: "untranspiled-node" },
+          }),
+          "src/index.ts": "",
+        },
+      }),
+      [typescriptStep],
+    );
+    expect(plannedContent(plan, "tsconfig.json")).toContain(
+      '"@pob/root/tsconfigs/targets/node-26.json"',
+    );
   });
 
   test("node app in a monorepo package: no tsconfig.tools.json", async () => {
