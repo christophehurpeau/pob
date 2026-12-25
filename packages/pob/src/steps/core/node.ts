@@ -1,10 +1,10 @@
 import type { PackageContext } from "../../engine/context.ts";
 import type { JsonObject } from "../../engine/model.ts";
 import { defineStep } from "../../engine/step.ts";
-import { nodeAppTypes } from "../../utils/misc.ts";
 import {
   getAppOnlyLatestLTS,
   getProjectKind,
+  isRunByNode,
   targetsOnlyLatestLTS,
 } from "../settings.ts";
 import {
@@ -20,14 +20,8 @@ export const getOnlyLatestLTS = (ctx: PackageContext): boolean => {
   switch (getProjectKind(ctx)) {
     case "lib":
       return targetsOnlyLatestLTS(ctx.config.build);
-    case "app": {
-      const appType = ctx.config.app?.type;
-      return (
-        !!appType &&
-        (nodeAppTypes.includes(appType) || appType === "untranspiled-node") &&
-        getAppOnlyLatestLTS(ctx)
-      );
-    }
+    case "app":
+      return isRunByNode(ctx.config.app?.type) && getAppOnlyLatestLTS(ctx);
     case "monorepo": {
       const project = ctx.config.project;
       return (

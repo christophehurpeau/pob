@@ -130,10 +130,14 @@ export const targetsOnlyLatestLTS = (build: BuildConfig | undefined): boolean =>
         .every((env) => env.version === latestLTS)
     : false;
 
-/** Only node apps can support the maintenance LTS. */
+/** App types run by node, built or from their sources. */
+export const isRunByNode = (appType: AppType | undefined): boolean =>
+  !!appType &&
+  (nodeAppTypes.includes(appType) || appType === "untranspiled-node");
+
+/** Only apps run by node can support the maintenance LTS. */
 export const getAppOnlyLatestLTS = (ctx: PackageContext): boolean => {
-  const appType = ctx.config.app?.type;
-  if (!appType || !nodeAppTypes.includes(appType)) return true;
+  if (!isRunByNode(ctx.config.app?.type)) return true;
   return (
     ctx.config.project.onlyLatestLTS ??
     ctx.facts.inMonorepo?.rootConfig.project.onlyLatestLTS ??
