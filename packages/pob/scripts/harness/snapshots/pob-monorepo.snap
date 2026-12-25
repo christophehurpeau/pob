@@ -227,10 +227,10 @@ yarn-error.log*
   },
   "files": [
     "src",
-    "build",
     "bin",
     "lib/index.js",
-    "!**/*.test.*"
+    "!**/*.test.*",
+    "!lib/**/*.test.js"
   ],
   "type": "module",
   "main": "./lib/index.js",
@@ -1785,7 +1785,6 @@ yarn-error.log*
   "bin": "./bin/yarn-version.mjs",
   "files": [
     "src",
-    "dist",
     "bin",
     "!**/*.test.*"
   ],

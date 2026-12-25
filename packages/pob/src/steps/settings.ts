@@ -236,6 +236,13 @@ export const detectStorybook = (pkgs: JsonObject[]): boolean =>
 export const detectStorybookReactNative = (pkgs: JsonObject[]): boolean =>
   someDependency(pkgs, (name) => name === "@storybook/react-native");
 
+/** Any storybook, web or react-native: the package holds stories. */
+export const usesStorybook = (pkg: JsonObject): boolean =>
+  someDependency(
+    [pkg],
+    (name) => name === "storybook" || name.startsWith("@storybook/"),
+  );
+
 export interface MonorepoSettings {
   monorepo: MonorepoConfig;
   packages: WorkspacePackageInfo[];

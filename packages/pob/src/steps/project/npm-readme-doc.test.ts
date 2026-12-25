@@ -46,8 +46,68 @@ describe("npm", () => {
       "tsconfigs",
       "config.js",
       "extra",
+      "!src/**/*.test.ts",
     ]);
     expect(plannedOp(plan, ".npmignore")).toBe("create");
+  });
+
+  test("exclusions: pob's own when they apply, the package's kept", async () => {
+    const plan = await runTestSteps(
+      createTestContext({
+        files: {
+          "package.json": json({
+            name: "lib",
+            files: ["lib", "!**/*.test.*", "!lib/fixtures.js", "!**/stories"],
+            devDependencies: { "@storybook/react-vite": "1.0.0" },
+          }),
+          ".yo-rc.json": libYoRc(),
+        },
+      }),
+      [npmStep],
+    );
+    expect(plannedPkg(plan).files).toEqual([
+      "lib",
+      "!**/*.stories.*",
+      "!**/stories",
+      "!lib/fixtures.js",
+    ]);
+  });
+
+  test("app: the build directory only when the app has a build", async () => {
+    const appFiles = (
+      app: Record<string, unknown>,
+      pkg: Record<string, unknown> = {},
+    ): Record<string, string> => ({
+      "package.json": json({ name: "app", ...pkg }),
+      ".yo-rc.json": yoRc({
+        project: { type: "app", packageManager: "pnpm", ci: true },
+        app,
+      }),
+    });
+    const untranspiled = await runTestSteps(
+      createTestContext({
+        files: appFiles(
+          { type: "untranspiled-library" },
+          { devDependencies: { "@storybook/react-native": "1.0.0" } },
+        ),
+      }),
+      [npmStep],
+    );
+    expect(plannedPkg(untranspiled).files).toEqual([
+      "src",
+      "!**/*.stories.*",
+      "!**/stories",
+    ]);
+    const built = await runTestSteps(
+      createTestContext({
+        files: appFiles(
+          { type: "node-library" },
+          { scripts: { build: "rollup --config rollup.config.mjs" } },
+        ),
+      }),
+      [npmStep],
+    );
+    expect(plannedPkg(built).files).toEqual(["src", "build"]);
   });
 
   test("private package: no files, no .npmignore", async () => {
