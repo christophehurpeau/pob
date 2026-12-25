@@ -63,8 +63,8 @@ export default [
     },
   },
   {
-    // "typescript" and "@typescript/native" are installed through npm aliases,
-    // which check-package-dependencies doesn't support yet: it passes the raw
+    // "typescript" is installed through an npm alias, which
+    // check-package-dependencies doesn't support yet: it passes the raw
     // "npm:pkg@version" value to semver, which throws "Invalid comparator".
     files: ["package.json"],
     rules: {

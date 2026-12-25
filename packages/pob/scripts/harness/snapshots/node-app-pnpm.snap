@@ -402,14 +402,12 @@ export default createLintStagedConfig();
     "test:coverage": "TZ=UTC POB_VITEST_COVERAGE=json,text vitest run --coverage",
     "test:coverage:generate": "TZ=UTC POB_VITEST_COVERAGE=json vitest run --coverage",
     "test:watch": "TZ=UTC vitest --watch",
-    "tsc": "tsrs",
-    "tsc:go": "tsc"
+    "tsc": "tsrs"
   },
   "devDependencies": {
     "@pob/eslint-config": "<pob-dependencies>",
     "@pob/rollup-esbuild": "<pob-dependencies>",
     "@pob/root": "<pob-dependencies>",
-    "@typescript/native": "<pob-dependencies>",
     "@vitest/coverage-v8": "<pob-dependencies>",
     "eslint": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",

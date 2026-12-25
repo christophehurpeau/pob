@@ -293,12 +293,10 @@ insert_final_newline = true
     "lint:eslint": "pnpm --dir '../..' exec eslint --quiet 'packages/a'",
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'packages/a'",
     "tsc": "tsrs",
-    "tsc:go": "tsc",
     "watch": "pnpm run clean:build && rollup --config rollup.config.mjs --watch"
   },
   "devDependencies": {
     "@pob/rollup-esbuild": "<pob-dependencies>",
-    "@typescript/native": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
     "typescript": "<pob-dependencies>"
   },
@@ -451,12 +449,10 @@ insert_final_newline = true
     "lint:eslint": "pnpm --dir '../..' exec eslint --quiet 'packages/b'",
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'packages/b'",
     "tsc": "tsrs",
-    "tsc:go": "tsc",
     "watch": "pnpm run clean:build && rollup --config rollup.config.mjs --watch"
   },
   "devDependencies": {
     "@pob/rollup-esbuild": "<pob-dependencies>",
-    "@typescript/native": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
     "typescript": "<pob-dependencies>"
   },

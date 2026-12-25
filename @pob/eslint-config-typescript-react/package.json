@@ -40,8 +40,7 @@
     "lint": "pnpm run lint:oxlint && pnpm run lint:eslint",
     "lint:eslint": "pnpm --dir '../..' exec eslint --quiet '@pob/eslint-config-typescript-react'",
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet '@pob/eslint-config-typescript-react'",
-    "tsc": "tsrs",
-    "tsc:go": "tsc"
+    "tsc": "tsrs"
   },
   "dependencies": {
     "@pob/eslint-config": "workspace:*",
@@ -51,7 +50,6 @@
   "devDependencies": {
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
-    "@typescript/native": "npm:typescript@7.1.2",
     "react": "19.3.1",
     "tsrs": "7.1.0",
     "typescript": "npm:@typescript/typescript6@6.0.2"

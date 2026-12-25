@@ -233,14 +233,12 @@ export default createLintStagedConfig();
     "prepare": "pob-root-postinstall",
     "preversion": "pnpm run lint && pnpm run build && repository-check-dirty",
     "tsc": "tsrs -b",
-    "tsc:go": "tsc -b",
     "watch": "pnpm run clean:build && rollup --config rollup.config.mjs --watch"
   },
   "devDependencies": {
     "@pob/eslint-config": "<pob-dependencies>",
     "@pob/rollup-esbuild": "<pob-dependencies>",
     "@pob/root": "<pob-dependencies>",
-    "@typescript/native": "<pob-dependencies>",
     "eslint": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
     "typedoc": "<pob-dependencies>",
@@ -331,7 +329,6 @@ insert_final_newline = true
     "lint:eslint": "pnpm --dir '../..' exec eslint --quiet 'packages/app'",
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'packages/app'",
     "tsc": "tsrs",
-    "tsc:go": "tsc",
     "watch": "pnpm run clean:build && rollup --config rollup.config.mjs --watch"
   },
   "dependencies": {
@@ -341,7 +338,6 @@ insert_final_newline = true
   },
   "devDependencies": {
     "@pob/rollup-esbuild": "<pob-dependencies>",
-    "@typescript/native": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
     "typescript": "<pob-dependencies>"
   },
@@ -513,12 +509,10 @@ insert_final_newline = true
     "lint:eslint": "pnpm --dir '../..' exec eslint --quiet 'packages/lib'",
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'packages/lib'",
     "tsc": "tsrs",
-    "tsc:go": "tsc",
     "watch": "pnpm run clean:build && rollup --config rollup.config.mjs --watch"
   },
   "devDependencies": {
     "@pob/rollup-esbuild": "<pob-dependencies>",
-    "@typescript/native": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
     "typescript": "<pob-dependencies>"
   },

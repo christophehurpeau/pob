@@ -30,7 +30,6 @@
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'pob-examples/typescript-lib-without-rollup'",
     "test": "pnpm run --dir '../..' test -- 'pob-examples/typescript-lib-without-rollup'",
     "tsc": "tsrs",
-    "tsc:go": "tsc",
     "watch": "tsrs --watch"
   },
   "dependencies": {
@@ -38,7 +37,6 @@
   },
   "devDependencies": {
     "@types/node": "26.6.12",
-    "@typescript/native": "npm:typescript@7.1.2",
     "tsrs": "7.1.0",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },

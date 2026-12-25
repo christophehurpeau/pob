@@ -375,7 +375,6 @@ export default createLintStagedConfig();
     "lint:oxlint": "oxlint --quiet",
     "postinstall": "pob-root-postinstall",
     "tsc": "tsrs && tsrs -p tsconfig.tools.json",
-    "tsc:go": "tsc && tsc -p tsconfig.tools.json",
     "upgrade-expo": "expo install expo@58 --fix"
   },
   "dependencies": {
@@ -389,7 +388,6 @@ export default createLintStagedConfig();
     "@pob/eslint-config-typescript-react": "<pob-dependencies>",
     "@pob/root": "<pob-dependencies>",
     "@storybook/react-native": "9.0.0",
-    "@typescript/native": "<pob-dependencies>",
     "eslint": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
     "typescript": "<pob-dependencies>"

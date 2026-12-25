@@ -1,6 +1,7 @@
 import path from "node:path";
 import type { PackageContext } from "../../engine/context.ts";
 import type { JsonObject } from "../../engine/model.ts";
+import type { PkgModel } from "../../engine/pkg.ts";
 import { defineStep } from "../../engine/step.ts";
 import {
   appsWithBrowser,
@@ -341,6 +342,15 @@ const writeTsconfigs = (
   }
 };
 
+/**
+ * The "tsc:go" script ran the "tsc" binary of typescript 7 from
+ * "@typescript/native": the "tsc" script runs tsrs, and nothing else used it.
+ */
+export const removeTscGo = (pkg: PkgModel): void => {
+  pkg.removeScripts(["tsc:go"]);
+  pkg.removeDevDependencies(["@typescript/native"]);
+};
+
 /** tsconfig.json, tsconfig.tools.json, typescript dependencies and scripts */
 export const typescriptStep = defineStep<PackageContext>({
   name: "typescript",
@@ -353,18 +363,18 @@ export const typescriptStep = defineStep<PackageContext>({
     "files:tsconfig.tools.json",
   ],
   run: (ctx) => {
+    const { pkg } = ctx;
+    removeTscGo(pkg);
     const options = getTypescriptOptions(ctx);
     if (!options) return;
-    const { pkg } = ctx;
     const withBun = ctx.facts.packageManager === "bun";
 
     // "typescript" is aliased to the typescript 6 api package, still required
-    // by typescript-eslint and typedoc. "@typescript/native" is typescript 7,
-    // which provides the "tsc" binary, kept for the "tsc:go" script. "tsrs" is
-    // the rust port of typescript 7, used by all the other scripts.
+    // by typescript-eslint and typedoc. "tsrs" is the rust port of typescript
+    // 7, used by the scripts.
     pkg.addOrRemoveDevDependencies(
       options.enable || ctx.initial.exists("lib/index.d.ts"),
-      ["typescript", "@typescript/native", "tsrs"],
+      ["typescript", "tsrs"],
     );
 
     if (options.enable) {
@@ -378,15 +388,11 @@ export const typescriptStep = defineStep<PackageContext>({
       !!ctx.initial.readJson<JsonObject>("package.json")?.workspaces;
     if (hasWorkspaces && options.enable) return;
     const includeScripts = options.includeScripts && !options.onlyCheck;
-    // tsrs and tsc do not share their .tsbuildinfo: switching between them
-    // triggers a full rebuild
-    const tscCommand = (compiler: string): string =>
-      ctx.facts.inMonorepo || includeScripts || !options.enable
-        ? compiler
-        : `${compiler} && ${compiler} -p tsconfig.tools.json`;
     pkg.addOrRemoveScripts(options.enable, {
-      tsc: tscCommand("tsrs"),
-      "tsc:go": tscCommand("tsc"),
+      tsc:
+        ctx.facts.inMonorepo || includeScripts || !options.enable
+          ? "tsrs"
+          : "tsrs && tsrs -p tsconfig.tools.json",
     });
   },
 });

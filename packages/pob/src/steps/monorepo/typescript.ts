@@ -3,6 +3,7 @@ import { defineStep } from "../../engine/step.ts";
 import { getWorkspaceGlobs } from "../../engine/workspace.ts";
 import { isNodeApp, latestLTS } from "../../utils/misc.ts";
 import { packageManagerRun } from "../../utils/packageManager.ts";
+import { removeTscGo } from "../quality/typescript.ts";
 import { listRootEntries, workspaceFileContent } from "./packages.ts";
 import {
   getMonorepoTypescript,
@@ -86,16 +87,16 @@ export const monorepoTypescriptStep = defineStep<PackageContext>({
     const { enable } = getMonorepoTypescript(ctx);
 
     // "typescript" is aliased to the typescript 6 api package, still required
-    // by typescript-eslint and typedoc. "@typescript/native" is typescript 7,
-    // which provides the "tsc" binary, kept for the "tsc:go" script. "tsrs" is
-    // the rust port of typescript 7, used by all the other scripts.
+    // by typescript-eslint and typedoc. "tsrs" is the rust port of typescript
+    // 7, used by the scripts.
     pkg.addOrRemoveDevDependencies(
       pkg.get<string>("name") === "@pob/eslint-config-monorepo" || enable,
-      ["typescript", "@typescript/native", "tsrs"],
+      ["typescript", "tsrs"],
     );
+    removeTscGo(pkg);
 
     if (!enable) {
-      pkg.removeScripts(["tsc", "tsc:go", "build:definitions"]);
+      pkg.removeScripts(["tsc", "build:definitions"]);
       removeTsconfigs(ctx);
       return;
     }
@@ -107,11 +108,8 @@ export const monorepoTypescriptStep = defineStep<PackageContext>({
     const hasTypescriptProjects = packagePaths.length > 0 || withTools;
     const withDefinitions = hasRootBuildDefinitions(ctx);
 
-    // tsrs and tsc do not share their .tsbuildinfo: switching between them
-    // triggers a full rebuild
     pkg.addOrRemoveScripts(hasTypescriptProjects, {
       tsc: "tsrs -b",
-      "tsc:go": "tsc -b",
     });
     pkg.addOrRemoveScripts(withDefinitions, {
       "build:definitions": "tsrs -b",

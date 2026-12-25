@@ -149,7 +149,6 @@ describe("monorepo steps", () => {
       "build:definitions": "tsrs -b",
       "clean:build": 'pnpm -r --parallel --filter "!plugin" run clean:build',
       tsc: "tsrs -b",
-      "tsc:go": "tsc -b",
       watch:
         'pnpm --filter "plugin" run build && pnpm run clean:build && rollup --config rollup.config.mjs --watch',
     });
@@ -180,8 +179,35 @@ export default [...configs1, ...configs2];
     );
     expect(plannedPkg(plan).scripts).toEqual({
       tsc: "tsrs -b",
-      "tsc:go": "tsc -b",
     });
+  });
+
+  test("removes the tsc:go script and @typescript/native", async () => {
+    const plan = await runTestSteps(
+      createRoot({
+        pkg: {
+          scripts: { tsc: "tsrs -b", "tsc:go": "tsc -b" },
+          devDependencies: {
+            "@typescript/native": "npm:typescript@7.1.2",
+            tsrs: "1.0.0",
+          },
+        },
+        monorepo: { typescript: true },
+        workspacePackages: [
+          createPackage("packages/a", {
+            pkg: { name: "a" },
+            config: { project: { type: "lib" }, lib: {} },
+            files: { "tsconfig.json": "{}" },
+          }),
+        ],
+      }),
+      [monorepoTypescriptStep],
+    );
+    const pkg = plannedPkg(plan);
+    expect(pkg.scripts).not.toHaveProperty("tsc:go");
+    expect(pkg.scripts).toHaveProperty("tsc", "tsrs -b");
+    expect(pkg.devDependencies).not.toHaveProperty("@typescript/native");
+    expect(pkg.devDependencies).toHaveProperty("tsrs");
   });
 
   test("typescript without tsconfig in packages throws", async () => {
@@ -273,7 +299,6 @@ export default [...configs1, ...configs2];
       build:
         "yarn workspaces foreach --parallel --topological-dev -Av run build",
       tsc: "tsrs -b",
-      "tsc:go": "tsc -b",
       watch:
         'yarn workspaces foreach --parallel --jobs unlimited --interlaced --exclude "*-example" -Av run watch',
     });

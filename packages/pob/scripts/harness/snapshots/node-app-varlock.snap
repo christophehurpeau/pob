@@ -319,8 +319,7 @@ export default createLintStagedConfig();
     "lint:oxlint": "oxlint --quiet",
     "prepare": "pob-root-postinstall",
     "start": "pnpm run clean:build && rollup --config rollup.config.mjs --watch",
-    "tsc": "tsrs",
-    "tsc:go": "tsc"
+    "tsc": "tsrs"
   },
   "dependencies": {
     "varlock": "<pob-dependencies>"
@@ -329,7 +328,6 @@ export default createLintStagedConfig();
     "@pob/eslint-config": "<pob-dependencies>",
     "@pob/rollup-esbuild": "<pob-dependencies>",
     "@pob/root": "<pob-dependencies>",
-    "@typescript/native": "<pob-dependencies>",
     "eslint": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
     "typescript": "<pob-dependencies>"

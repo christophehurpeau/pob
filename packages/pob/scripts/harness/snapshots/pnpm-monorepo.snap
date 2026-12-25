@@ -395,14 +395,12 @@ export default createLintStagedConfig();
     "test:coverage:generate": "TZ=UTC POB_VITEST_COVERAGE=json vitest run --coverage",
     "test:watch": "TZ=UTC vitest --watch",
     "tsc": "tsrs -b",
-    "tsc:go": "tsc -b",
     "watch": "pnpm run clean:build && rollup --config rollup.config.mjs --watch"
   },
   "devDependencies": {
     "@pob/eslint-config": "<pob-dependencies>",
     "@pob/rollup-esbuild": "<pob-dependencies>",
     "@pob/root": "<pob-dependencies>",
-    "@typescript/native": "<pob-dependencies>",
     "@vitest/coverage-v8": "<pob-dependencies>",
     "eslint": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
@@ -480,15 +478,13 @@ insert_final_newline = true
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'packages/app-b'",
     "start": "pnpm run clean:build && rollup --config rollup.config.mjs --watch",
     "test": "pnpm run --dir '../..' test -- 'packages/app-b'",
-    "tsc": "tsrs",
-    "tsc:go": "tsc"
+    "tsc": "tsrs"
   },
   "dependencies": {
     "@pnpm-monorepo/lib-a": "workspace:*"
   },
   "devDependencies": {
     "@pob/rollup-esbuild": "<pob-dependencies>",
-    "@typescript/native": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
     "typescript": "<pob-dependencies>"
   },
@@ -634,12 +630,10 @@ insert_final_newline = true
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'packages/lib-a'",
     "test": "pnpm run --dir '../..' test -- 'packages/lib-a'",
     "tsc": "tsrs",
-    "tsc:go": "tsc",
     "watch": "pnpm run clean:build && rollup --config rollup.config.mjs --watch"
   },
   "devDependencies": {
     "@pob/rollup-esbuild": "<pob-dependencies>",
-    "@typescript/native": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
     "typescript": "<pob-dependencies>"
   },

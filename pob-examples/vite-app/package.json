@@ -22,14 +22,12 @@
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'pob-examples/vite-app'",
     "serve": "vite preview",
     "start": "vite",
-    "tsc": "tsrs",
-    "tsc:go": "tsc"
+    "tsc": "tsrs"
   },
   "dependencies": {
     "example-typescript-lib-rollup-esbuild": "workspace:*"
   },
   "devDependencies": {
-    "@typescript/native": "npm:typescript@7.1.2",
     "tsrs": "7.1.0",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "vite": "8.4.5"
