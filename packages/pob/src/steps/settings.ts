@@ -130,6 +130,11 @@ export const targetsOnlyLatestLTS = (build: BuildConfig | undefined): boolean =>
         .every((env) => env.version === latestLTS)
     : false;
 
+/** Of the monorepo root: its workflows run on the resulting node versions. */
+export const getMonorepoOnlyLatestLTS = ({ project }: PobConfig): boolean =>
+  // oxlint-disable-next-line typescript/no-deprecated -- still read from old configs
+  project.supportsNode14 === false || project.onlyLatestLTS === true;
+
 /** App types run by node, built or from their sources. */
 export const isRunByNode = (appType: AppType | undefined): boolean =>
   !!appType &&

@@ -3,6 +3,7 @@ import type { JsonObject } from "../../engine/model.ts";
 import { defineStep } from "../../engine/step.ts";
 import {
   getAppOnlyLatestLTS,
+  getMonorepoOnlyLatestLTS,
   getProjectKind,
   isRunByNode,
   targetsOnlyLatestLTS,
@@ -22,15 +23,8 @@ export const getOnlyLatestLTS = (ctx: PackageContext): boolean => {
       return targetsOnlyLatestLTS(ctx.config.build);
     case "app":
       return isRunByNode(ctx.config.app?.type) && getAppOnlyLatestLTS(ctx);
-    case "monorepo": {
-      const project = ctx.config.project;
-      return (
-        project.type === "app" ||
-        // oxlint-disable-next-line typescript/no-deprecated -- still read from old configs
-        project.supportsNode14 === false ||
-        project.onlyLatestLTS === true
-      );
-    }
+    case "monorepo":
+      return getMonorepoOnlyLatestLTS(ctx.config);
     default:
       throw new Error("Unknown project kind");
   }

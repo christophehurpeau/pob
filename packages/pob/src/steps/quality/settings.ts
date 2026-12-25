@@ -12,6 +12,7 @@ import {
   getAppOnlyLatestLTS,
   getAppSettings,
   getLibSettings,
+  getMonorepoOnlyLatestLTS,
   getMonorepoSettings,
   getProjectKind,
   hasReact,
@@ -252,11 +253,7 @@ export const getTestingOptions = (ctx: PackageContext): TestingOptions => {
         ci: !!monorepo.ci,
         disablePushWorkflow: !!monorepo.disablePushWorkflow,
         isApp: settings.isAppProject,
-        onlyLatestLTS:
-          project.type === "app" ||
-          // oxlint-disable-next-line typescript/no-deprecated -- still read from old configs
-          project.supportsNode14 === false ||
-          project.onlyLatestLTS === true,
+        onlyLatestLTS: getMonorepoOnlyLatestLTS(ctx.config),
         splitCIJobs: settings.packages.length > 8,
         srcDirectory: "src",
         playwrightBrowserTestingPath:
