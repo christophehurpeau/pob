@@ -100,6 +100,10 @@
           "description": "expo: alouette (tailwind with nativewind)",
           "type": "boolean"
         },
+        "varlock": {
+          "description": "node, alp-node, untranspiled-node: env loaded and validated by varlock\nfrom .env.schema. Default true when varlock is a dependency",
+          "type": "boolean"
+        },
         "export": { "description": "next.js: next export", "type": "boolean" }
       },
       "required": ["type"],

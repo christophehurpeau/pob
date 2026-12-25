@@ -10,10 +10,11 @@ import { libSideEffectsStep, libStep } from "./lib.ts";
 import { npmStep } from "./npm.ts";
 import { packageStep } from "./package.ts";
 import { readmeStep } from "./readme.ts";
+import { appVarlockDevStep, appVarlockStep } from "./varlock.ts";
 
 export { projectLegacyParts } from "./legacy.ts";
 
-/** package, lib, app, app:vite, app:expo, app:vscode-extension, npm, readme, doc */
+/** package, lib, app, app:vite, app:expo, app:vscode-extension, app:varlock, app:varlock:dev, npm, readme, doc */
 export const projectSteps: readonly PobStep[] = [
   packageStep,
   libStep,
@@ -22,6 +23,8 @@ export const projectSteps: readonly PobStep[] = [
   appViteStep,
   appExpoStep,
   appVscodeExtensionStep,
+  appVarlockStep,
+  appVarlockDevStep,
   npmStep,
   docStep,
   readmeStep,

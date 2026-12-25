@@ -238,6 +238,25 @@ export const fixtures: Fixture[] = [
     },
   },
   {
+    name: "node-app-varlock",
+    description: "node app loading its env with varlock, without a schema yet",
+    files: {
+      "pob.json": json({
+        project: { type: "app", packageManager: "pnpm", ci: true },
+        app: { type: "node", testing: false, e2e: false, varlock: true },
+        renovate: { enable: true },
+        build: {
+          bundler: "rollup-esbuild",
+          entries: ["index"],
+          envs: [{ target: "node", version: "24" }],
+          typescript: true,
+        },
+      }),
+      "package.json": json(pkg("node-app-varlock", { private: true })),
+      "src/index.ts": 'import "varlock/auto-load";\n',
+    },
+  },
+  {
     name: "vscode-extension-pnpm",
     description: "VS Code extension, pnpm, typescript, star activation",
     files: {

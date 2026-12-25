@@ -10,6 +10,8 @@ import { getAtPath } from "../engine/tracker.ts";
 import {
   detectStorybook,
   detectStorybookReactNative,
+  detectVarlock,
+  supportsVarlock,
 } from "../steps/settings.ts";
 import {
   detectAlouette,
@@ -461,6 +463,17 @@ export const questions: readonly Question[] = [
     optional: true,
     when: (state) =>
       isAppPackage(state) && config(state, "app.type") === "expo",
+  },
+  {
+    file: "pob.json",
+    key: "app.varlock",
+    kind: "confirm",
+    message: "Do you want varlock to load and validate the env ?",
+    default: (state) => detectVarlock(state.pkg),
+    optional: true,
+    when: (state) =>
+      isAppPackage(state) &&
+      supportsVarlock(config(state, "app.type") as AppType | undefined),
   },
 
   // build config (package.json#pob before): the old typescript prompt of

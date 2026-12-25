@@ -21,6 +21,7 @@ interface Dependencies {
   tsrs: "7.1.0";
   typedoc: "0.28.20";
   typescript: "npm:@typescript/typescript6@6.0.2";
+  varlock: "1.26.0";
   vite: "8.4.5";
   vitest: "5.1.2";
 }

@@ -30,6 +30,19 @@ export const appsWithTypescript: readonly AppType[] = [
   "yarn-plugin",
 ];
 
+const varlockAppTypes: readonly (AppType | undefined)[] = [
+  "node",
+  "alp-node",
+  "untranspiled-node",
+];
+
+export const supportsVarlock = (appType: AppType | undefined): boolean =>
+  varlockAppTypes.includes(appType);
+
+/** a devDependency is only a tool of the project, not how its app loads its env */
+export const detectVarlock = (pkg: JsonObject): boolean =>
+  (pkg.dependencies as JsonObject | undefined)?.varlock !== undefined;
+
 const srcDirectoriesFromAppType: Partial<Record<AppType, string>> = {
   "yarn-plugin": "sources",
 };

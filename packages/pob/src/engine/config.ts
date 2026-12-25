@@ -76,6 +76,11 @@ export interface AppConfig {
   storybook?: boolean;
   /** expo: alouette (tailwind with nativewind) */
   alouette?: boolean;
+  /**
+   * node, alp-node, untranspiled-node: env loaded and validated by varlock
+   * from .env.schema. Default true when varlock is a dependency
+   */
+  varlock?: boolean;
   /** next.js: next export */
   export?: boolean;
 }
