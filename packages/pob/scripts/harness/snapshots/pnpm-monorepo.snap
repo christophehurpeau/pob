@@ -423,7 +423,7 @@ export default createLintStagedConfig();
     }
   },
   "engines": {
-    "node": "<engines.node 24>",
+    "node": "^24.24.0 || >=26.15.0",
     "pnpm": ">= 12.18.0"
   }
 }
@@ -493,7 +493,7 @@ insert_final_newline = true
     "typescript": "<pob-dependencies>"
   },
   "engines": {
-    "node": "<engines.node 26>"
+    "node": ">=26.15.0"
   }
 }
 >>>>> pob-harness created: packages/app-b/pob.json
@@ -643,7 +643,7 @@ insert_final_newline = true
     "typescript": "<pob-dependencies>"
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: packages/lib-a/pob.json

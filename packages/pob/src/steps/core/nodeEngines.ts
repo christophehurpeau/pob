@@ -34,7 +34,7 @@ export const createEnginesNodeForMajor = (
   );
 };
 
-export const enginesNodeForMajor = createEnginesNodeForMajor(nodeMinVersions);
+const enginesNodeForMajor = createEnginesNodeForMajor(nodeMinVersions);
 
 const getEnginesNodeForMajor = (major: string): string => {
   const enginesNode = enginesNodeForMajor.get(major);

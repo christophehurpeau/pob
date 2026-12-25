@@ -486,7 +486,7 @@ export default createLintStagedConfig();
     "testEnvironment": "node"
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   },
   "packageManager": "yarn@4.15.0"
 }

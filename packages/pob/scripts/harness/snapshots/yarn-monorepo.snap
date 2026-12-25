@@ -399,7 +399,7 @@ export default createLintStagedConfig();
     ]
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   },
   "packageManager": "yarn@4.15.0"
 }
@@ -457,7 +457,7 @@ insert_final_newline = true
     "test": "yarn '../..' run test -- 'packages/one'"
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: packages/one/pob.json
@@ -559,7 +559,7 @@ insert_final_newline = true
     "yarn-monorepo-one": "workspace:*"
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: packages/two/pob.json
