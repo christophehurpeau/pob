@@ -10,6 +10,7 @@ minimumReleaseAgeExclude:
   - pob
   - pob-dependencies
   - check-package-dependencies
+  - alp-rollup-plugin-config@4.4.0
   - alouette
   - alouette-icons
   - nightingale

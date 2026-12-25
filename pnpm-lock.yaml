@@ -456,8 +456,8 @@ importers:
         specifier: 4.1.1
         version: 4.1.1
       alp-rollup-plugin-config:
-        specifier: 4.3.0
-        version: 4.3.0(rollup@5.2.1)
+        specifier: 4.4.0
+        version: 4.4.0(rollup@5.2.1)
       eslint:
         specifier: 10.17.0
         version: 10.17.0
@@ -2571,11 +2571,11 @@ packages:
   ajv@6.15.0:
     resolution: {integrity: sha512-fgFx7Hfoq60ytK2c7DhnF8jIvzYgOMxfugjLOSMHjLIPgenqa7S7oaagATUq99mV6IYvN2tRmC0wnTYX6iPbMw==}
 
-  alp-rollup-plugin-config@4.3.0:
-    resolution: {integrity: sha512-1W94pgqYFlY2IGTlXbb+azNidSfH8uJaj/k6/b7AaQae2DbnlsmsVAYo4hGK11V7aU34SV4ZbGvUU8QrsTGiUA==}
+  alp-rollup-plugin-config@4.4.0:
+    resolution: {integrity: sha512-B1DqtflXHYSNC5f1XgtjKpbfrIDKWAZ8prsSJWEq7GeZzyHsCDpWA92peLOsm2eCYG6dAU3wjoH+xGEbpRDGAA==}
     engines: {node: ^22.23.4 || ^24.22.1 || >=26.13.0}
     peerDependencies:
-      rollup: ^2.64.0 || ^3.0.0 || ^4.0.0
+      rollup: ^2.64.0 || ^3.0.0 || ^4.0.0 || ^5.0.0
 
   ansi-regex@5.0.1:
     resolution: {integrity: sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ==}
@@ -5820,7 +5820,7 @@ snapshots:
       json-schema-traverse: 0.4.1
       uri-js: 4.4.1
 
-  alp-rollup-plugin-config@4.3.0(rollup@5.2.1):
+  alp-rollup-plugin-config@4.4.0(rollup@5.2.1):
     dependencies:
       js-yaml: 5.6.1
       rollup: 5.2.1
