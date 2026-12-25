@@ -4,35 +4,13 @@
  */
 import semver from "semver";
 import type { BuildConfig, BuildEnv } from "../../engine/config.ts";
+import { createEnginesNodeForMajor } from "../../utils/enginesNode.ts";
 import {
   latestLTS,
   maintenanceLTS,
   unsupportedNodeMajors,
 } from "../../utils/misc.ts";
 import { nodeMinVersions } from "../../utils/nodeMinVersions.ts";
-
-/**
- * engines.node for each min major. Only the last major is open-ended: an odd
- * major in between misses features backported to the LTS below it.
- */
-export const createEnginesNodeForMajor = (
-  minVersions: Readonly<Record<string, string>>,
-): ReadonlyMap<string, string> => {
-  const versions = Object.entries(minVersions).toSorted(
-    ([a], [b]) => Number(a) - Number(b),
-  );
-  return new Map(
-    versions.map(([minMajor], index) => [
-      minMajor,
-      versions
-        .slice(index)
-        .map(([, version], i, { length }) =>
-          i === length - 1 ? `>=${version}` : `^${version}`,
-        )
-        .join(" || "),
-    ]),
-  );
-};
 
 const enginesNodeForMajor = createEnginesNodeForMajor(nodeMinVersions);
 

@@ -1,0 +1,62 @@
+name: Update node min versions
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+# the branch is pushed with PUSH_DEPLOY_KEY: a push with the GITHUB_TOKEN does not run the push workflow
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: update-node-min-versions
+
+jobs:
+  update-node-min-versions:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ssh-key: ${{ secrets.PUSH_DEPLOY_KEY }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      # no install: dependencies must not run next to the deploy key
+      - name: Update node min versions
+        id: update
+        run: |
+          versions=$(node packages/pob/scripts/update-node-min-versions.ts)
+          echo "versions=$versions" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the pull request
+        if: steps.update.outputs.versions != ''
+        env:
+          BRANCH: fix/node-security-releases
+          TITLE: "fix: require node ${{ steps.update.outputs.versions }} (security releases)"
+          BODY: "Raises the min node versions to the last [node security releases](https://nodejs.org/en/blog/vulnerability). Opened by the `update-node-min-versions` workflow."
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # a pull request closed without merging is not opened again for the same versions
+          if gh pr list --head "$BRANCH" --state all --limit 100 --json title --jq '.[].title' | grep -qxF "$TITLE"; then
+            echo "Already proposed: $TITLE"
+            exit 0
+          fi
+
+          git switch -c "$BRANCH"
+          git -c user.name="github-actions[bot]" \
+            -c user.email="github-actions[bot]@users.noreply.github.com" \
+            commit -a -m "$TITLE"
+          git push --force origin "$BRANCH"
+
+          number=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$number" -f title="$TITLE" --silent
+          else
+            gh pr create --base main --head "$BRANCH" --title "$TITLE" --body "$BODY"
+          fi
