@@ -172,4 +172,65 @@ describe("typescript", () => {
     expect(tsconfig).toContain('"checkJs": true');
     expect(tsconfig).not.toContain('"composite"');
   });
+
+  const monorepoPackage = (
+    files: Record<string, string>,
+    typescript: boolean | "check-only" = true,
+  ) =>
+    createTestContext({
+      location: "packages/shared",
+      files,
+      facts: {
+        isRoot: false,
+        inMonorepo: {
+          rootDir: "/test",
+          relative: "packages/shared",
+          rootPkg: { workspaces: ["packages/*"] },
+          rootConfig: {
+            project: { type: "app", packageManager: "pnpm" },
+            monorepo: { typescript },
+          },
+        },
+      },
+    });
+
+  const untranspiledLibraryFiles = (config: object = {}) => ({
+    "package.json": JSON.stringify({ name: "shared" }),
+    "pob.json": JSON.stringify({
+      project: { type: "app" },
+      app: { type: "untranspiled-library" },
+      build: { typescript: true },
+      ...config,
+    }),
+  });
+
+  const getInclude = (tsconfig: string | undefined): unknown =>
+    parse(tsconfig?.replace(/^\/\/.*\n/, "")).include;
+
+  test("tsconfigInclude: adds the paths to the include", async () => {
+    const plan = await runTestSteps(
+      monorepoPackage(
+        untranspiledLibraryFiles({
+          tsconfigInclude: ["src/lang/compiled/*.json", "intlMessageId.d.cts"],
+        }),
+      ),
+      [typescriptStep],
+    );
+    expect(
+      getInclude(plannedContent(plan, "packages/shared/tsconfig.json")),
+    ).toEqual([
+      "src/**/*.ts",
+      "src/lang/compiled/*.json",
+      "intlMessageId.d.cts",
+    ]);
+  });
+
+  test("tsconfigInclude: rejects anything but an array of paths", async () => {
+    await expect(
+      runTestSteps(
+        monorepoPackage(untranspiledLibraryFiles({ tsconfigInclude: "src" })),
+        [typescriptStep],
+      ),
+    ).rejects.toThrow("pob.json: tsconfigInclude must be an array of paths");
+  });
 });

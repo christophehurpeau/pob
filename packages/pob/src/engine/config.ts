@@ -145,6 +145,8 @@ export interface PobConfig {
   gitignore?: string[];
   /** paths that oxfmt and oxlint ignore, for files pob does not know about (test fixtures) */
   lintIgnore?: string[];
+  /** paths added to the include of the generated tsconfig.json, for files pob does not know about (a declaration file outside the sources) */
+  tsconfigInclude?: string[];
 }
 
 /** Config as found on disk, before migrations. */
