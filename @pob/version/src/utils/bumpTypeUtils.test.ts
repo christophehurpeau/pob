@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcBumpRange } from "./bumpTypeUtils.ts";
+import { calcBumpRange, formatNoBumpReason } from "./bumpTypeUtils.ts";
 import type { Workspace } from "./packageUtils.ts";
 
 const workspace: Workspace = {
@@ -60,6 +60,26 @@ describe("calcBumpRange", () => {
   it("throws on an unsupported range", () => {
     expect(() => calcBumpRange(workspace, "1.x", "2.0.0")).toThrow(
       /Couldn't bump range/,
+    );
+  });
+});
+
+describe("formatNoBumpReason", () => {
+  const preset = "conventional-changelog-conventionalcommits";
+
+  it("reports no changes when there is no commit", () => {
+    expect(formatNoBumpReason(0, preset)).toBe("no changes");
+  });
+
+  it("reports the preset and the commit count when commits recommend no bump", () => {
+    expect(formatNoBumpReason(2, preset)).toBe(
+      "no bump recommended by conventional-changelog-conventionalcommits for 2 commits",
+    );
+  });
+
+  it("uses the singular for one commit", () => {
+    expect(formatNoBumpReason(1, preset)).toBe(
+      "no bump recommended by conventional-changelog-conventionalcommits for 1 commit",
     );
   });
 });

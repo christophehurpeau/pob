@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.23.2](https://github.com/christophehurpeau/pob/compare/%40pob%2Fcodemods%400.23.1...%40pob%2Fcodemods%400.23.2) (2026-12-25)
+
+### Bug Fixes
+
+* **deps:** update dependency @babel/parser to v7.29.21 ([#3035](https://github.com/christophehurpeau/pob/issues/3035))
+
 ## [0.23.1](https://github.com/christophehurpeau/pob/compare/%40pob%2Fcodemods%400.23.0...%40pob%2Fcodemods%400.23.1) (2026-12-20)
 
 ### Bug Fixes

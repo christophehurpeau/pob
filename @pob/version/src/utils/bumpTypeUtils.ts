@@ -102,6 +102,16 @@ export const incrementVersion = (
   return newVersion;
 };
 
+export const formatNoBumpReason = (
+  commitsCount: number,
+  preset: string,
+): string =>
+  commitsCount === 0
+    ? "no changes"
+    : `no bump recommended by ${preset} for ${commitsCount} ${
+        commitsCount === 1 ? "commit" : "commits"
+      }`;
+
 // const createPrerelease = (
 //   version: string,
 //   prereleaseType: ReleaseType,

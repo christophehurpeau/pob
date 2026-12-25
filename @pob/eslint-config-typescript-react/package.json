@@ -1,6 +1,6 @@
 {
   "name": "@pob/eslint-config-typescript-react",
-  "version": "69.3.0",
+  "version": "69.4.0",
   "description": "eslint config files",
   "keywords": [],
   "homepage": "https://github.com/christophehurpeau/pob",
@@ -45,7 +45,7 @@
   },
   "dependencies": {
     "@pob/eslint-config": "workspace:*",
-    "eslint-plugin-import-x": "4.20.3",
+    "eslint-plugin-import-x": "4.20.4",
     "eslint-plugin-react-x": "5.30.9"
   },
   "devDependencies": {
@@ -53,7 +53,7 @@
     "@types/react": "19.3.4",
     "@typescript/native": "npm:typescript@7.1.2",
     "react": "19.3.1",
-    "tsrs": "7.1.0-rc.5",
+    "tsrs": "7.1.0",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "peerDependencies": {
