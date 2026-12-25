@@ -80,7 +80,7 @@
     "conventional-changelog-writer": "^9.0.0",
     "conventional-commits-parser": "^7.0.0",
     "json5": "^2.2.3",
-    "lint-staged": "17.7.0",
+    "lint-staged": "17.7.1",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
     "oxlint-tsgolint": "7.1.2000",
