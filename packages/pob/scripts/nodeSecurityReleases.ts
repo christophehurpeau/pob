@@ -72,16 +72,16 @@ export const replaceMinVersions = (
 };
 
 export const replaceEnginesNode = (
-  packageJson: string,
+  content: string,
   current: ReadonlyMap<string, string>,
   next: ReadonlyMap<string, string>,
 ): string => {
+  let result = content;
   for (const [major, range] of current) {
-    const line = `"node": "${range}"`;
-    const nextRange = next.get(major);
-    if (nextRange && packageJson.includes(line)) {
-      return packageJson.replace(line, `"node": "${nextRange}"`);
-    }
+    result = result.replaceAll(
+      `"node": "${range}"`,
+      `"node": "${next.get(major) ?? range}"`,
+    );
   }
-  return packageJson;
+  return result;
 };

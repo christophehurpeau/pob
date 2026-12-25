@@ -1,6 +1,6 @@
 /**
  * Raise the min node versions to the last security releases, in pob and in the
- * engines.node of every package of this repository. Prints the min versions
+ * engines.node of every package and harness snapshot of this repository. Prints the min versions
  * when they changed, nothing otherwise.
  *
  * Runs without node_modules: the workflow does not install dependencies next to
@@ -46,19 +46,26 @@ const nextMinVersions = raiseNodeMinVersions(
 
 const currentRanges = createEnginesNodeForMajor(nodeMinVersions);
 const nextRanges = createEnginesNodeForMajor(nextMinVersions);
-const packageJsonPaths = execFileSync(
+const enginesNodePaths = execFileSync(
   "git",
-  ["ls-files", "-z", "--", "*package.json", ":!*__fixtures__*"],
+  [
+    "ls-files",
+    "-z",
+    "--",
+    ":(glob)**/package.json",
+    "packages/pob/scripts/harness/snapshots/*.snap",
+    ":!*__fixtures__*",
+  ],
   { cwd: repositoryRoot, encoding: "utf8" },
 )
   .split("\0")
-  .filter((filePath) => path.basename(filePath) === "package.json");
+  .filter(Boolean);
 
 updateFile("packages/pob/src/utils/nodeMinVersions.ts", (content) =>
   replaceMinVersions(content, nodeMinVersions, nextMinVersions),
 );
-for (const packageJsonPath of packageJsonPaths) {
-  updateFile(packageJsonPath, (content) =>
+for (const enginesNodePath of enginesNodePaths) {
+  updateFile(enginesNodePath, (content) =>
     replaceEnginesNode(content, currentRanges, nextRanges),
   );
 }

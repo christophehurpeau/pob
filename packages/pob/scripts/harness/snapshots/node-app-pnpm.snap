@@ -430,7 +430,7 @@ export default createLintStagedConfig();
     }
   },
   "engines": {
-    "node": "<engines.node 26>"
+    "node": ">=26.15.0"
   }
 }
 >>>>> pob-harness created: pnpm-workspace.yaml

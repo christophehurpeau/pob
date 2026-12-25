@@ -12,7 +12,7 @@ import {
 } from "../../utils/misc.ts";
 import { nodeMinVersions } from "../../utils/nodeMinVersions.ts";
 
-export const enginesNodeForMajor = createEnginesNodeForMajor(nodeMinVersions);
+const enginesNodeForMajor = createEnginesNodeForMajor(nodeMinVersions);
 
 const getEnginesNodeForMajor = (major: string): string => {
   const enginesNode = enginesNodeForMajor.get(major);

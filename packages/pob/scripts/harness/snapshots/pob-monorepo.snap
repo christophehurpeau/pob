@@ -391,7 +391,7 @@ jobs:
     "@types/node": "<pob-dependencies>"
   },
   "engines": {
-    "node": "<engines.node 26>"
+    "node": ">=26.15.0"
   }
 }
 >>>>> pob-harness created: @pob/codemods/pob.json
@@ -446,7 +446,7 @@ jobs:
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet '@pob/commitlint-config'"
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: @pob/commitlint-config/pob.json
@@ -517,7 +517,7 @@ jobs:
     }
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: @pob/esbuild/pob.json
@@ -601,7 +601,7 @@ jobs:
     "typescript": ">=5.0.0 <8.0.0"
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: @pob/eslint-config-typescript-react/pob.json
@@ -732,7 +732,7 @@ jobs:
     }
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: @pob/eslint-config/pob.json
@@ -828,7 +828,7 @@ jobs:
     }
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: @pob/eslint-plugin/pob.json
@@ -908,7 +908,7 @@ jobs:
     "oxfmt": "0.78.0"
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: @pob/pretty-pkg/pob.json
@@ -992,7 +992,7 @@ jobs:
     }
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: @pob/rollup-esbuild/pob.json
@@ -1062,7 +1062,7 @@ jobs:
     }
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: @pob/rollup-typescript/pob.json
@@ -1125,7 +1125,7 @@ jobs:
     "rollup": "4.68.2"
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: @pob/rollup/pob.json
@@ -1231,7 +1231,7 @@ jobs:
     "semver": "^7.7.3"
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: @pob/root/pob.json
@@ -1285,7 +1285,7 @@ jobs:
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet '@pob/sort-object'"
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: @pob/sort-object/pob.json
@@ -1342,7 +1342,7 @@ jobs:
     "@pob/sort-object": "workspace:*"
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: @pob/sort-pkg/pob.json
@@ -1443,7 +1443,7 @@ jobs:
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "engines": {
-    "node": "<engines.node 26>"
+    "node": ">=26.15.0"
   }
 }
 >>>>> pob-harness created: @pob/version/pob.json
@@ -1571,7 +1571,7 @@ jobs:
     }
   },
   "engines": {
-    "node": "<engines.node 24>",
+    "node": "^24.24.0 || >=26.15.0",
     "pnpm": ">= 12.0.0"
   }
 }
@@ -1613,7 +1613,7 @@ jobs:
     "test": "pnpm run --dir '../..' test -- 'packages/babel-preset-pob-env'"
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: packages/babel-preset-pob-env/pob.json
@@ -1697,7 +1697,7 @@ jobs:
     "vitest": "5.1.0"
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: packages/pob-dependencies/pob.json
@@ -1790,7 +1790,7 @@ jobs:
     "tsrs": "<pob-dependencies>"
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: packages/pob/pob.json
@@ -1865,7 +1865,7 @@ jobs:
     "lint:oxlint": "pnpm --dir '../..' exec oxlint --quiet 'packages/repository-check-dirty'"
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: packages/repository-check-dirty/pob.json
@@ -1936,7 +1936,7 @@ jobs:
     "@types/node": "<pob-dependencies>"
   },
   "engines": {
-    "node": "<engines.node 26>"
+    "node": ">=26.15.0"
   }
 }
 >>>>> pob-harness created: packages/yarn-version/pob.json
@@ -2013,7 +2013,7 @@ trustPolicyExcludePrune: true
     "test": "pnpm run --dir '../..' test -- 'pob-examples/simple-lib'"
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: pob-examples/simple-lib/pob.json
@@ -2106,7 +2106,7 @@ trustPolicyExcludePrune: true
     ]
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: pob-examples/typescript-lib-rollup-esbuild/pob.json
@@ -2190,7 +2190,7 @@ trustPolicyExcludePrune: true
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: pob-examples/typescript-lib-without-rollup/pob.json
@@ -2271,7 +2271,7 @@ trustPolicyExcludePrune: true
     "vite": "<pob-dependencies>"
   },
   "engines": {
-    "node": "<engines.node 24>"
+    "node": "^24.24.0 || >=26.15.0"
   }
 }
 >>>>> pob-harness created: pob-examples/vite-app/pob.json

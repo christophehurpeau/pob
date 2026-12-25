@@ -98,4 +98,16 @@ describe("replaceEnginesNode", () => {
       `"node": "${expected}"`,
     );
   });
+
+  test("replaces every range of a snapshot", () => {
+    expect(
+      replaceEnginesNode(
+        '"node": "^24.8.0 || >=26.2.0"\n"node": ">=26.2.0"\n"node": ">=26.2.0"',
+        current,
+        next,
+      ),
+    ).toBe(
+      '"node": "^24.9.0 || >=26.3.0"\n"node": ">=26.3.0"\n"node": ">=26.3.0"',
+    );
+  });
 });

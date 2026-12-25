@@ -1,9 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { enginesNodeForMajor } from "../../src/steps/core/nodeEngines.ts";
 import type { HarnessResult } from "./snapshot.ts";
 import {
   VERSION_PLACEHOLDER,
-  getEnginesNodePlaceholder,
   replaceVersions,
   restoreVersions,
 } from "./versionPlaceholders.ts";
@@ -64,31 +62,6 @@ describe("replaceVersions", () => {
     expect(
       contentOf(replaceVersions(resultWith(content), getVersion, initialTree)),
     ).toBe(`    "semver": "7.8.6"\n    "@pob/root": "${VERSION_PLACEHOLDER}",`);
-  });
-});
-
-describe("engines.node", () => {
-  test.each([...enginesNodeForMajor])(
-    "replaces then restores the range of min major %s",
-    (minMajor, enginesNode) => {
-      const content = `  "engines": {\n    "node": "${enginesNode}"\n  }`;
-      const replaced = replaceVersions(
-        resultWith(content),
-        getVersion,
-        new Map(),
-      );
-      expect(contentOf(replaced)).toBe(
-        `  "engines": {\n    "node": "${getEnginesNodePlaceholder(minMajor)}"\n  }`,
-      );
-      expect(contentOf(restoreVersions(replaced, getVersion))).toBe(content);
-    },
-  );
-
-  test("keeps another range", () => {
-    const content = '    "node": ">=22.0.0"';
-    expect(
-      contentOf(replaceVersions(resultWith(content), getVersion, new Map())),
-    ).toBe(content);
   });
 });
 
