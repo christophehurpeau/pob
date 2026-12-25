@@ -53,9 +53,11 @@ export const createEsbuildPlugin = ({ extensions, target, jsx = false }) => ({
     );
   },
 
-  async transform(code, id) {
-    if (id.includes("\0")) return null;
-    const loader = getLoader(id, extensions);
+  // The id of a module imported with attributes (`with { type: "json" }`)
+  // ends with them, encoded as a query: the file is `rawId`.
+  async transform(code, id, { rawId }) {
+    if (rawId.includes("\0")) return null;
+    const loader = getLoader(rawId, extensions);
     if (!loader) return null;
 
     const result = await transform(code, {
@@ -63,7 +65,7 @@ export const createEsbuildPlugin = ({ extensions, target, jsx = false }) => ({
       format: loader === "json" ? "esm" : undefined,
       target,
       jsx: jsx ? "automatic" : undefined,
-      sourcefile: id,
+      sourcefile: rawId,
       sourcemap: true,
     });
 
