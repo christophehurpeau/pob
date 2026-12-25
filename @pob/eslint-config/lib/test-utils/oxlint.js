@@ -6,9 +6,15 @@ import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 
-// the bin used by projects, which also locates tsgolint for type-aware rules
+// the bin used by projects
 const oxlintBinPath = fileURLToPath(
   new URL("./bin/oxlint.js", import.meta.resolve("@pob/root/package.json")),
+);
+
+// type-aware rules run with tsrs-lint in projects using tsrs. The bin looks for
+// it from `cwd`: in a temporary directory, it would fall back to tsgolint.
+const tsrsLintBinPath = fileURLToPath(
+  new URL("./bin/tsrs-lint", import.meta.resolve("tsrs/package.json")),
 );
 
 export const oxlintConfigsDir = fileURLToPath(
@@ -32,7 +38,11 @@ const execOxlint = async (cwd, args) => {
     const { stdout } = await execFileAsync(
       process.execPath,
       [oxlintBinPath, ...args],
-      { cwd, maxBuffer: 16 * 1024 * 1024 },
+      {
+        cwd,
+        env: { ...process.env, OXLINT_TSGOLINT_PATH: tsrsLintBinPath },
+        maxBuffer: 16 * 1024 * 1024,
+      },
     );
     return JSON.parse(stdout);
   } catch (error) {
