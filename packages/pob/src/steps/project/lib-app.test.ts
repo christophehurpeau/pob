@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import type { PackageContext } from "../../engine/context.ts";
 import { defineStep } from "../../engine/step.ts";
 import {
@@ -209,6 +209,135 @@ describe("app", () => {
       [appStep, appExpoStep],
     );
     expect(plannedOp(plan, "src/AppEntry.tsx")).toBeUndefined();
+  });
+
+  const runExpo = (
+    files: Record<string, string> = {},
+    pkg: Record<string, unknown> = {},
+  ) =>
+    runTestSteps(
+      createTestContext({
+        files: { ...appFiles({ type: "expo" }, pkg), ...files },
+      }),
+      [appExpoStep],
+    );
+
+  const route = { "src/app/index.tsx": "export default null;\n" };
+
+  test("new expo app: +html.tsx and app.json seeded", async () => {
+    const plan = await runExpo({}, { name: "@scope/my-app" });
+
+    expect(plannedContent(plan, "src/app/+html.tsx")).toContain(
+      "useServerDocumentContext()",
+    );
+    expect(JSON.parse(plannedContent(plan, "app.json") ?? "")).toEqual({
+      expo: {
+        name: "my-app",
+        slug: "my-app",
+        plugins: [["expo-router", { asyncRoutes: { web: false } }]],
+      },
+    });
+  });
+
+  test("expo app with routes: +html.tsx seeded, no app.json created", async () => {
+    const plan = await runExpo(route, { dependencies: { expo: "~58.0.0" } });
+
+    expect(plannedOp(plan, "src/app/+html.tsx")).toBe("create");
+    expect(plannedOp(plan, "app.json")).toBeUndefined();
+  });
+
+  test.each([
+    ["an existing +html.tsx", { "src/app/+html.tsx": "custom\n" }, "58.0.0"],
+    ["routes in app/", { "app/index.tsx": "export default null;\n" }, "58.0.0"],
+    ["expo before SDK 58", route, "~55.0.0"],
+  ])("no +html.tsx written with %s", async (_, files, expo) => {
+    const plan = await runExpo(files, { dependencies: { expo } });
+
+    expect(plannedOp(plan, "src/app/+html.tsx")).toBeUndefined();
+  });
+
+  test("app.json: async routes pinned and font weights made numbers", async () => {
+    const plan = await runExpo({
+      ...route,
+      "app.json": json({
+        expo: {
+          name: "kept",
+          plugins: [
+            "expo-router",
+            [
+              "expo-font",
+              {
+                android: {
+                  fonts: [
+                    {
+                      fontFamily: "A",
+                      fontDefinitions: [{ path: "a.ttf", weight: "700" }],
+                    },
+                  ],
+                },
+              },
+            ],
+            "expo-status-bar",
+          ],
+        },
+      }),
+    });
+
+    expect(JSON.parse(plannedContent(plan, "app.json") ?? "")).toEqual({
+      expo: {
+        name: "kept",
+        plugins: [
+          ["expo-router", { asyncRoutes: { web: false } }],
+          [
+            "expo-font",
+            {
+              android: {
+                fonts: [
+                  {
+                    fontFamily: "A",
+                    fontDefinitions: [{ path: "a.ttf", weight: 700 }],
+                  },
+                ],
+              },
+            },
+          ],
+          "expo-status-bar",
+        ],
+      },
+    });
+  });
+
+  test.each([true, "production", { web: true }, { default: false }])(
+    "app.json: explicit asyncRoutes %j kept",
+    async (asyncRoutes) => {
+      const plan = await runExpo({
+        ...route,
+        "app.json": json({
+          expo: { plugins: [["expo-router", { asyncRoutes }]] },
+        }),
+      });
+
+      expect(plannedOp(plan, "app.json")).toBeUndefined();
+    },
+  );
+
+  test("app.json: invalid JSON left unchanged with a warning", async () => {
+    const ctx = createTestContext({
+      files: {
+        ...appFiles({ type: "expo" }),
+        ...route,
+        "app.json": "{ // comment\n}",
+      },
+    });
+    const warn = vi.fn();
+    ctx.warn = warn;
+
+    const plan = await runTestSteps(ctx, [appExpoStep]);
+
+    expect(plannedOp(plan, "app.json")).toBeUndefined();
+    expect(warn).toHaveBeenCalledWith(
+      "app.json is not valid JSON: left unchanged",
+    );
   });
 
   test("untranspiled library: main and exports from the existing entry", async () => {
