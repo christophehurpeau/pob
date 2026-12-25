@@ -124,7 +124,7 @@ describe("getOnlyLatestLTS", () => {
     });
   });
 
-  test("monorepo root: app project or onlyLatestLTS", () => {
+  test("monorepo root: supports the maintenance LTS unless onlyLatestLTS", () => {
     const monorepoContext = (project: Record<string, unknown>) =>
       createTestContext({
         facts: { isMonorepoRoot: true },
@@ -143,7 +143,10 @@ describe("getOnlyLatestLTS", () => {
     expect(getOnlyLatestLTS(monorepoContext({ supportsNode14: false }))).toBe(
       true,
     );
-    expect(getOnlyLatestLTS(monorepoContext({ type: "app" }))).toBe(true);
+    expect(getOnlyLatestLTS(monorepoContext({ type: "app" }))).toBe(false);
+    expect(
+      getOnlyLatestLTS(monorepoContext({ type: "app", onlyLatestLTS: true })),
+    ).toBe(true);
   });
 });
 
