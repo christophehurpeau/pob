@@ -259,6 +259,7 @@ const writeRollupConfig = (
     typeof bundler === "string"
   ) {
     const entries = (build.entries ?? ["index"]) as unknown[];
+    const enableRun = !options.isAppLibrary && entries.includes("index");
     ctx.output.owned(
       "rollup.config.mjs",
       options.isApp
@@ -266,7 +267,10 @@ const writeRollupConfig = (
             rollupConfigLib: bundler,
             config: options.useAppConfig,
             outDirectory: options.buildDirectory,
-            enableRun: !options.isAppLibrary && entries.includes("index"),
+            enableRun,
+            // only @pob/rollup-esbuild takes a function
+            pluginsPerEntry:
+              enableRun && entries.length > 1 && bundler === "rollup-esbuild",
           })
         : libRollupConfig({
             rollupConfigLib: bundler,

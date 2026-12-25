@@ -45,6 +45,8 @@ interface AppRollupConfigOptions extends LibRollupConfigOptions {
   config: boolean;
   /** run the built app in watch mode */
   enableRun: boolean;
+  /** several entries, each built with its own instances of the plugins */
+  pluginsPerEntry: boolean;
 }
 
 const appConfigImport = "import config from 'alp-rollup-plugin-config';\n";
@@ -69,15 +71,21 @@ export const appRollupConfig = (options: AppRollupConfigOptions): string =>
 export default createRollupConfig({
   cwd: dirname(fileURLToPath(import.meta.url)),
   outDirectory: '${escapeHtml(options.outDirectory)}',
-  plugins: [
 ${
-  options.config
-    ? `    config({
+  options.pluginsPerEntry
+    ? `  // a function, so that each entry gets its own run plugin: shared, the one
+  // instance kills the app when it forks the next entry
+  plugins: () => [
+`
+    : "  plugins: [\n"
+}${
+    options.config
+      ? `    config({
       targets: [{ src: 'src/config/**/*.yml' }],
     }),
 `
-    : ""
-}${
+      : ""
+  }${
     options.enableRun
       ? "    watch && run({ execArgv: ['--enable-source-maps'] }),\n"
       : ""

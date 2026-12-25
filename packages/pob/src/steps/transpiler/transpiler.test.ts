@@ -440,6 +440,31 @@ export default createRollupConfig({
     );
   });
 
+  test("alp-node app with several entries: each entry gets its own plugins", async () => {
+    const { plan } = await run({
+      ".yo-rc.json": appYoRc("alp-node"),
+      "package.json": json({
+        name: "app",
+        pob: {
+          bundler: "rollup-esbuild",
+          entries: ["client", "index"],
+          envs: [{ target: "node", version: "24" }],
+        },
+      }),
+    });
+    expect(plannedContent(plan, "rollup.config.mjs")).toContain(
+      `  // a function, so that each entry gets its own run plugin: shared, the one
+  // instance kills the app when it forks the next entry
+  plugins: () => [
+    config({
+      targets: [{ src: "src/config/**/*.yml" }],
+    }),
+    watch && run({ execArgv: ["--enable-source-maps"] }),
+  ],
+`,
+    );
+  });
+
   test("node-library app: sideEffects set with a warning", async () => {
     const { pkg, plan, warnings } = await run({
       ".yo-rc.json": appYoRc("node-library"),
