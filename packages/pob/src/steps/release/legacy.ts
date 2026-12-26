@@ -158,7 +158,6 @@ export const oldDependenciesLegacyPart: LegacyPart = {
       // in @pob/root
       "yarn-deduplicate",
       // replaced by yarn dedupe
-      "yarn-berry-deduplicate",
       "yarn-update-lock",
       "pob-release",
       "eslint-plugin-typescript",

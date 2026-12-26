@@ -113,6 +113,10 @@ jobs:
         run: yarn run lint:eslint
         if: startsWith(matrix.node-version, '26.')
 
+      - name: Dedupe
+        run: yarn run dedupe:check
+        if: startsWith(matrix.node-version, '26.')
+
       - name: Check nothing was forgotten before commit
         if: startsWith(matrix.node-version, '26.')
         run: yarn repository-check-dirty
@@ -370,6 +374,8 @@ export default createLintStagedConfig();
     "#/*": "./src/*"
   },
   "scripts": {
+    "dedupe:check": "yarn-berry-deduplicate --check",
+    "dedupe:fix": "yarn && yarn dedupe && yarn-berry-deduplicate && yarn && yarn dedupe",
     "format": "oxfmt",
     "format:check": "oxfmt --check .",
     "lint": "yarn run format && yarn run lint:oxlint && tsrs && yarn run lint:eslint",
@@ -392,7 +398,8 @@ export default createLintStagedConfig();
     "@storybook/react-native": "9.0.0",
     "eslint": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
-    "typescript": "<pob-dependencies>"
+    "typescript": "<pob-dependencies>",
+    "yarn-berry-deduplicate": "<pob-dependencies>"
   },
   "commitlint": {
     "extends": [

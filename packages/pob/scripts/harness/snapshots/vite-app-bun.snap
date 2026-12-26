@@ -101,6 +101,10 @@ jobs:
         run: bun run lint:eslint
         if: startsWith(matrix.node-version, '26.')
 
+      - name: Dedupe
+        run: bun run dedupe:check
+        if: startsWith(matrix.node-version, '26.')
+
       - name: Check nothing was forgotten before commit
         if: startsWith(matrix.node-version, '26.')
         run: bun run repository-check-dirty
@@ -318,6 +322,8 @@ export default createLintStagedConfig();
   "scripts": {
     "build": "vite build",
     "build:analyze": "ENABLE_ANALYZER=true vite build",
+    "dedupe:check": "bun-dedupe --check",
+    "dedupe:fix": "bun install && bun-dedupe && bun install",
     "format": "oxfmt",
     "format:check": "oxfmt --check .",
     "lint": "bun run format && bun run lint:oxlint && tsrs && bun run lint:eslint",
@@ -336,6 +342,7 @@ export default createLintStagedConfig();
     "@pob/eslint-config": "<pob-dependencies>",
     "@pob/eslint-config-typescript-react": "<pob-dependencies>",
     "@pob/root": "<pob-dependencies>",
+    "bun-dedup": "<pob-dependencies>",
     "eslint": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
     "typescript": "<pob-dependencies>",

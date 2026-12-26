@@ -43,6 +43,7 @@ const writePushWorkflow = (
     testRunner: options.testRunner,
     e2eTesting: options.e2eTesting,
     checks,
+    dedupeCheck: !!ctx.pkg.get("scripts.dedupe:check"),
     build: options.build,
     typescript: options.typescript,
     codecov: options.codecov,
@@ -86,7 +87,7 @@ const writePushWorkflow = (
  */
 export const ciStep = defineStep<PackageContext>({
   name: "ci",
-  reads: ["pkg.scripts.checks"],
+  reads: ["pkg.scripts.checks", "pkg.scripts.dedupe:check"],
   writes: [
     "ci.requiredChecks",
     `files:${pushWorkflowPath}`,

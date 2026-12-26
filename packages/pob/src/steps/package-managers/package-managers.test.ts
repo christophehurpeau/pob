@@ -477,6 +477,8 @@ describe("bun", () => {
     );
     expect(plan.effects.map((effect) => effect.command)).toEqual([
       "bun install --save-text-lockfile",
+      "bun run bun-dedupe --no-clusters",
+      "bun install --save-text-lockfile",
     ]);
   });
 });

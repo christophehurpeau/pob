@@ -230,6 +230,8 @@ export default createLintStagedConfig();
     "build": "pnpm run clean:build && rollup --config rollup.config.mjs && pnpm run build:definitions",
     "build:definitions": "tsrs -b",
     "clean:build": "pnpm -r --parallel run clean:build",
+    "dedupe:check": "pnpm-dedupe --check",
+    "dedupe:fix": "pnpm install && pnpm-dedupe",
     "format": "oxfmt",
     "format:check": "oxfmt --check .",
     "generate:api": "typedoc --tsconfig tsconfig.doc.json",
@@ -246,6 +248,7 @@ export default createLintStagedConfig();
     "@pob/rollup-esbuild": "<pob-dependencies>",
     "@pob/root": "<pob-dependencies>",
     "eslint": "<pob-dependencies>",
+    "pnpm-dedup": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
     "typedoc": "<pob-dependencies>",
     "typescript": "<pob-dependencies>"

@@ -228,6 +228,8 @@ export default createLintStagedConfig();
   ],
   "type": "module",
   "scripts": {
+    "dedupe:check": "pnpm-dedupe --check",
+    "dedupe:fix": "pnpm install && pnpm-dedupe",
     "format": "oxfmt",
     "format:check": "oxfmt --check .",
     "lint": "pnpm run format && pnpm run lint:oxlint && pnpm run lint:eslint",
@@ -246,6 +248,7 @@ export default createLintStagedConfig();
     "@pob/root": "<pob-dependencies>",
     "@vitest/coverage-v8": "<pob-dependencies>",
     "eslint": "<pob-dependencies>",
+    "pnpm-dedup": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
     "typescript": "<pob-dependencies>",
     "vite": "<pob-dependencies>",

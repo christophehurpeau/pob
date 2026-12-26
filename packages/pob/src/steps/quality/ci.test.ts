@@ -93,6 +93,25 @@ describe("ci", () => {
     ]);
   });
 
+  test("dedupe check: run when the script exists, not a required check of its own", async () => {
+    const withScript = await runCi(
+      libFiles(
+        { testing: false },
+        { name: "lib", scripts: { "dedupe:check": "pnpm-dedupe --check" } },
+      ),
+    );
+    expect(
+      plannedContent(withScript.plan, ".github/workflows/push.yml"),
+    ).toContain(
+      `      - name: Dedupe\n        run: pnpm run dedupe:check\n        if: startsWith(matrix.node-version, '${latestLTS}.')\n`,
+    );
+    const withoutScript = await runCi(libFiles({ testing: false }));
+    expect(
+      plannedContent(withoutScript.plan, ".github/workflows/push.yml"),
+    ).not.toContain("dedupe:check");
+    expect(withScript.contexts).toEqual(withoutScript.contexts);
+  });
+
   test("dependency review: every scope, skipped on private repositories", async () => {
     const { plan } = await runCi(libFiles({ testing: false }));
     const workflow = plannedContent(
@@ -183,6 +202,7 @@ describe("ci", () => {
         "package.json": JSON.stringify({
           name: "root",
           workspaces: ["packages/*"],
+          scripts: { "dedupe:check": "yarn-berry-deduplicate --check" },
         }),
         ".yo-rc.json": yoRc({
           project: { type: "lib", packageManager: "yarn", ci: true },
@@ -202,6 +222,9 @@ describe("ci", () => {
     const plan = await runTestSteps(ctx, [ciStep, readContextsStep]);
     const push = plannedContent(plan, ".github/workflows/push.yml");
     expect(push).toContain("  lint:");
+    expect(push).toContain(
+      "      - name: Dedupe\n        run: yarn run dedupe:check\n",
+    );
     expect(push?.slice(push.indexOf("  test-e2e:"))).toContain(
       "      - name: E2E testing prepare\n        run: yarn packages/p0 run test:e2e:prepare\n\n      - name: E2E testing\n",
     );

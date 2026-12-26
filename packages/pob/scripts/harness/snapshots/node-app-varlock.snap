@@ -125,6 +125,10 @@ jobs:
         run: pnpm run lint:eslint
         if: startsWith(matrix.node-version, '26.')
 
+      - name: Dedupe
+        run: pnpm run dedupe:check
+        if: startsWith(matrix.node-version, '26.')
+
       - name: Check nothing was forgotten before commit
         if: startsWith(matrix.node-version, '26.')
         run: pnpm exec repository-check-dirty
@@ -312,6 +316,8 @@ export default createLintStagedConfig();
     "build": "pnpm run clean:build && rollup --config rollup.config.mjs",
     "clean": "pnpm run clean:build",
     "clean:build": "pob-esbuild-clean-out build",
+    "dedupe:check": "pnpm-dedupe --check",
+    "dedupe:fix": "pnpm install && pnpm-dedupe",
     "dev": "varlock run -- pnpm run start",
     "format": "oxfmt",
     "format:check": "oxfmt --check .",
@@ -330,6 +336,7 @@ export default createLintStagedConfig();
     "@pob/rollup-esbuild": "<pob-dependencies>",
     "@pob/root": "<pob-dependencies>",
     "eslint": "<pob-dependencies>",
+    "pnpm-dedup": "<pob-dependencies>",
     "tsrs": "<pob-dependencies>",
     "typescript": "<pob-dependencies>"
   },

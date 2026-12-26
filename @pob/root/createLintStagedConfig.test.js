@@ -25,6 +25,20 @@ describe("createLintStagedConfig", () => {
     });
   });
 
+  it("checks the lockfile is deduped, after the install", () => {
+    // this monorepo uses pnpm and has a dedupe:check script
+    const config = createLintStagedConfig();
+    const commands = config["*"](["pnpm-lock.yaml"]);
+    expect(commands.slice(0, 3)).toEqual([
+      "pnpm install",
+      "pnpm dedupe",
+      "pnpm run dedupe:check",
+    ]);
+    expect(config["*"](["packages/pob/src/index.ts"])).not.toContain(
+      "pnpm run dedupe:check",
+    );
+  });
+
   it("builds with tsrs when it is a devDependency", () => {
     // this monorepo has tsrs and @pob/rollup-esbuild as devDependencies
     const config = createLintStagedConfig();

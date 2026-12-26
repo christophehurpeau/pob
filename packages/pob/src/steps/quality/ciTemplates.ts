@@ -98,6 +98,7 @@ export interface PushWorkflowOptions {
   /** "" for none */
   e2eTesting: string;
   checks: boolean;
+  dedupeCheck: boolean;
   build: boolean;
   typescript: boolean;
   codecov: boolean;
@@ -200,6 +201,14 @@ export const renderPushWorkflow = (options: PushWorkflowOptions): string => {
     "      - name: Eslint",
     `        run: ${pm} run lint:eslint`,
     ifLatest,
+    ...(options.dedupeCheck
+      ? [
+          "",
+          "      - name: Dedupe",
+          `        run: ${pm} run dedupe:check`,
+          ifLatest,
+        ]
+      : []),
     "",
     "      - name: Check nothing was forgotten before commit",
     ifLatest,
@@ -376,6 +385,9 @@ export const renderPushWorkflowSplit = (
     "",
     "      - name: Eslint",
     `        run: ${run("lint:eslint")}`,
+    ...(options.dedupeCheck
+      ? ["", "      - name: Dedupe", `        run: ${run("dedupe:check")}`]
+      : []),
     ...(options.testing ? testJob() : []),
     ...(options.e2eTesting
       ? [
