@@ -110,6 +110,10 @@ jobs:
         run: yarn run lint:eslint
         if: startsWith(matrix.node-version, '26.')
 
+      - name: Dedupe
+        run: yarn run dedupe:check
+        if: startsWith(matrix.node-version, '26.')
+
       - name: Check nothing was forgotten before commit
         if: startsWith(matrix.node-version, '26.')
         run: yarn repository-check-dirty
@@ -393,6 +397,8 @@ export default createLintStagedConfig();
   ],
   "type": "module",
   "scripts": {
+    "dedupe:check": "yarn-berry-deduplicate --check",
+    "dedupe:fix": "yarn && yarn dedupe && yarn-berry-deduplicate && yarn && yarn dedupe",
     "format": "oxfmt",
     "format:check": "oxfmt --check .",
     "lint": "yarn run format && yarn run lint:oxlint && yarn run lint:eslint",
@@ -407,7 +413,8 @@ export default createLintStagedConfig();
   "devDependencies": {
     "@pob/eslint-config": "<pob-dependencies>",
     "@pob/root": "<pob-dependencies>",
-    "eslint": "<pob-dependencies>"
+    "eslint": "<pob-dependencies>",
+    "yarn-berry-deduplicate": "<pob-dependencies>"
   },
   "commitlint": {
     "extends": [

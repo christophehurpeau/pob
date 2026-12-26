@@ -144,7 +144,10 @@ export const getInstallReasons = (
 
 interface InstallCommands {
   install: { args: string[]; env?: Record<string, string> };
-  dedupe: boolean;
+  /** args of the command merging what the install left duplicated */
+  dedupe?: string[];
+  /** the dedupe only rewrites the lockfile: install it */
+  installAfterDedupe?: boolean;
 }
 
 const installCommands: Record<PackageManager, InstallCommands> = {
@@ -155,17 +158,20 @@ const installCommands: Record<PackageManager, InstallCommands> = {
       // change, in particular in CI
       env: { YARN_ENABLE_IMMUTABLE_INSTALLS: "false" },
     },
-    dedupe: true,
+    dedupe: ["dedupe"],
   },
   pnpm: {
     install: { args: ["install", "--no-frozen-lockfile"] },
-    dedupe: true,
+    dedupe: ["dedupe"],
   },
   bun: {
     install: { args: ["install", "--save-text-lockfile"] },
-    dedupe: false,
+    // bun has no dedupe: the lockfile pass of bun-dedup is the equivalent,
+    // the other one edits package.json
+    dedupe: ["run", "bun-dedupe", "--no-clusters"],
+    installAfterDedupe: true,
   },
-  npm: { install: { args: ["install"] }, dedupe: false },
+  npm: { install: { args: ["install"] } },
 };
 
 /** `pnpm with <range>` when the running pnpm is too old */
@@ -270,9 +276,23 @@ const planInstall = (
         id: "dedupe",
         packageManager,
         pnpmVersionRange,
-        args: ["dedupe"],
+        args: commands.dedupe,
         reason: "after install",
         after: ["install"],
+        mayModify: [lockfiles[packageManager]],
+      }),
+    );
+  }
+  if (commands.installAfterDedupe) {
+    ctx.effects.add(
+      commandEffect({
+        id: "install-deduped",
+        packageManager,
+        pnpmVersionRange,
+        args: commands.install.args,
+        env: commands.install.env,
+        reason: "after dedupe",
+        after: ["dedupe"],
         mayModify: [lockfiles[packageManager]],
       }),
     );
@@ -286,7 +306,13 @@ const planInstall = (
         pnpmVersionRange,
         args: ["run", buildScript],
         reason: "after install",
-        after: ["install", "dedupe", "yarn-sdks", "yarn-format"],
+        after: [
+          "install",
+          "dedupe",
+          "install-deduped",
+          "yarn-sdks",
+          "yarn-format",
+        ],
         // the yeoman generators ignored build failures, except for npm
         ignoreFailure: packageManager !== "npm",
       }),

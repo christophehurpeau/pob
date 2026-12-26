@@ -201,6 +201,8 @@ export default createLintStagedConfig();
   "scripts": {
     "build": "pnpm run clean:build && rollup --config rollup.config.mjs",
     "clean:build": "pnpm -r --parallel run clean:build",
+    "dedupe:check": "pnpm-dedupe --check",
+    "dedupe:fix": "pnpm install && pnpm-dedupe",
     "format": "oxfmt",
     "format:check": "oxfmt --check .",
     "lint": "pnpm run format && pnpm run lint:oxlint && pnpm run lint:eslint",
@@ -214,7 +216,8 @@ export default createLintStagedConfig();
     "@pob/eslint-config": "<pob-dependencies>",
     "@pob/rollup-esbuild": "<pob-dependencies>",
     "@pob/root": "<pob-dependencies>",
-    "eslint": "<pob-dependencies>"
+    "eslint": "<pob-dependencies>",
+    "pnpm-dedup": "<pob-dependencies>"
   },
   "commitlint": {
     "extends": [

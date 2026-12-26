@@ -111,6 +111,9 @@ jobs:
       - name: Eslint
         run: pnpm run lint:eslint
 
+      - name: Dedupe
+        run: pnpm run dedupe:check
+
   test:
     runs-on: ubuntu-latest
 
@@ -1530,6 +1533,8 @@ jobs:
     "build": "pnpm run clean:build && rollup --config rollup.config.mjs && pnpm run build:definitions",
     "build:definitions": "tsrs -b",
     "clean:build": "pnpm -r --parallel run clean:build",
+    "dedupe:check": "pnpm-dedupe --check",
+    "dedupe:fix": "pnpm install && pnpm-dedupe",
     "format": "oxfmt",
     "format:check": "oxfmt --check .",
     "lint": "pnpm run format && pnpm run lint:oxlint && pnpm run lint:eslint",
@@ -1553,6 +1558,7 @@ jobs:
     "@vitest/coverage-v8": "<pob-dependencies>",
     "eslint": "<pob-dependencies>",
     "oxfmt": "0.78.0",
+    "pnpm-dedup": "<pob-dependencies>",
     "react": "19.3.1",
     "tsrs": "<pob-dependencies>",
     "typescript": "<pob-dependencies>",

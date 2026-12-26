@@ -123,6 +123,9 @@ jobs:
       - name: Eslint
         run: pnpm run lint:eslint
 
+      - name: Dedupe
+        run: pnpm run dedupe:check
+
   test:
     runs-on: ubuntu-latest
 
@@ -393,6 +396,8 @@ export default createLintStagedConfig();
   ],
   "type": "module",
   "scripts": {
+    "dedupe:check": "pnpm-dedupe --check",
+    "dedupe:fix": "pnpm install && pnpm-dedupe",
     "format": "oxfmt",
     "format:check": "oxfmt --check .",
     "lint": "pnpm run format && pnpm run lint:oxlint && pnpm run lint:eslint",
@@ -410,6 +415,7 @@ export default createLintStagedConfig();
     "@pob/root": "<pob-dependencies>",
     "@vitest/coverage-v8": "<pob-dependencies>",
     "eslint": "<pob-dependencies>",
+    "pnpm-dedup": "<pob-dependencies>",
     "vite": "<pob-dependencies>",
     "vitest": "<pob-dependencies>"
   },

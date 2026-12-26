@@ -368,6 +368,7 @@ const effectsBeforeInitialCommit = [
   "yarn-plugins",
   "install",
   "dedupe",
+  "install-deduped",
   "build",
   "yarn-sdks",
   "yarn-format",

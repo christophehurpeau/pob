@@ -190,6 +190,8 @@ export default createLintStagedConfig();
   ],
   "type": "module",
   "scripts": {
+    "dedupe:check": "pnpm-dedupe --check",
+    "dedupe:fix": "pnpm install && pnpm-dedupe",
     "format": "oxfmt",
     "format:check": "oxfmt --check .",
     "lint": "pnpm run format && pnpm run lint:oxlint && pnpm run lint:eslint",
@@ -201,7 +203,8 @@ export default createLintStagedConfig();
   "devDependencies": {
     "@pob/eslint-config": "<pob-dependencies>",
     "@pob/root": "<pob-dependencies>",
-    "eslint": "<pob-dependencies>"
+    "eslint": "<pob-dependencies>",
+    "pnpm-dedup": "<pob-dependencies>"
   },
   "commitlint": {
     "extends": [

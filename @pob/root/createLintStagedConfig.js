@@ -9,6 +9,8 @@ const pm = whichPmRuns();
 
 assertYarnBerry(pm);
 
+const pkg = JSON.parse(fs.readFileSync(path.resolve("package.json"), "utf8"));
+
 const { lockfile, configfile, installAndDedupe } = (() => {
   if (pm.name === "yarn") {
     return {
@@ -40,7 +42,11 @@ const { lockfile, configfile, installAndDedupe } = (() => {
   if (pm.name === "bun") {
     return {
       lockfile: "bun.lock",
-      installAndDedupe: ["bun i"],
+      // bun has no dedupe: the lockfile pass of bun-dedup is the equivalent,
+      // it only rewrites the lockfile
+      installAndDedupe: pkg.devDependencies?.["bun-dedup"]
+        ? ["bun i", "bun run bun-dedupe --no-clusters", "bun i"]
+        : ["bun i"],
     };
   }
   if (pm.name === "pnpm") {
@@ -55,13 +61,17 @@ const { lockfile, configfile, installAndDedupe } = (() => {
   );
 })();
 
-const pkg = JSON.parse(fs.readFileSync(path.resolve("package.json"), "utf8"));
 const workspaces = pkg.workspaces || false;
 
 const workspacesPattern = (() => {
   if (!workspaces) return undefined;
   return workspaces.length === 1 ? workspaces[0] : `{${workspaces.join(",")}}`;
 })();
+
+// written by pob, projects not yet migrated do not have it
+const DEDUPE_CHECK = pkg.scripts?.["dedupe:check"]
+  ? `${pm.name} run dedupe:check`
+  : undefined;
 
 const OXFMT = "oxfmt --no-error-on-unmatched-pattern";
 // Above this many files, commands run on the whole project instead.
@@ -176,6 +186,7 @@ const createLegacyConfig = ({
 
       return [
         ...installAndDedupe,
+        DEDUPE_CHECK,
         pkg.scripts?.checks ? `${pm.name} run checks` : undefined,
         ESLINT_FIX,
         packagejsonFilenames.length === 0
@@ -269,7 +280,7 @@ const createConfig = ({
       };
 
       return [
-        ...(hasPmFiles ? installAndDedupe : []),
+        ...(hasPmFiles ? [...installAndDedupe, DEDUPE_CHECK] : []),
         hasPmFiles && pkg.scripts?.checks ? `${pm.name} run checks` : undefined,
         getOxlintCommand(),
         getEslintCommand(),

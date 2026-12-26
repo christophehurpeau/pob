@@ -42,6 +42,7 @@ export const stepConfigKeys: Readonly<Record<string, readonly string[]>> = {
     "project.type",
   ],
   bun: ["project.packageManager"],
+  dedupe: ["project.packageManager"],
   config: ["*"],
   ci: [
     "app.codecov",
