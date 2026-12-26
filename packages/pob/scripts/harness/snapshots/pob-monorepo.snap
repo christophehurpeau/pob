@@ -1955,7 +1955,6 @@ jobs:
 allowBuilds:
   esbuild: true
   unrs-resolver: true
-dedupePeerDependents: true
 # keep in sync with minimumReleaseAge and its exclusions in renovate.json
 minimumReleaseAge: 3600
 minimumReleaseAgeExclude:

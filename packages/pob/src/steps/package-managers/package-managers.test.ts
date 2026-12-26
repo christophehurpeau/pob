@@ -370,7 +370,7 @@ trustPolicyExclude:
       files: {
         ...pnpmFiles,
         "pnpm-workspace.yaml":
-          "allowBuilds:\n  esbuild: false\n  sharp: set this to true or false\nminimumReleaseAgeExclude:\n  - foo@1.0.0\ntrustPolicyExclude:\n  - bar@1.0.0\ncatalog:\n  react: 19.0.0\n",
+          "allowBuilds:\n  esbuild: false\n  sharp: set this to true or false\nminimumReleaseAgeExclude:\n  - foo@1.0.0\ntrustPolicyExclude:\n  - bar@1.0.0\ncatalog:\n  react: 19.0.0\ndedupePeerDependents: true\n",
         "pnpm-lock.yaml":
           "---\nimporters:\n  .:\n    packageManagerDependencies:\n      pnpm: 12.0.0\n---\nlockfileVersion: '9.0'\n",
       },
@@ -380,7 +380,6 @@ trustPolicyExclude:
   sharp: set this to true or false
 catalog:
   react: 19.0.0
-dedupePeerDependents: true
 minimumReleaseAge: 3600
 minimumReleaseAgeExclude:
   - "@pob/*"

@@ -320,7 +320,6 @@ console.log(monorepoRootRepositoryLib);
 >>>>> pob-harness created: pnpm-workspace.yaml
 allowBuilds:
   esbuild: true
-dedupePeerDependents: true
 minimumReleaseAge: 3600
 minimumReleaseAgeExclude:
   - "@pob/*"

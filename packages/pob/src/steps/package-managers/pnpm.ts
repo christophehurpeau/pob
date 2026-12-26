@@ -140,7 +140,8 @@ const writePnpmWorkspace = (ctx: PackageContext): void => {
   // exclusions are decided per repository, by hand, each with its reason;
   // pruning drops them once the lockfile no longer resolves them
   workspace.set("trustPolicyExcludePrune", true);
-  workspace.set("dedupePeerDependents", true);
+  // true by default, deprecated: pnpm 13 does not read it
+  workspace.delete("dedupePeerDependents");
   workspace.set("nodeLinker", "hoisted");
 
   const initialContent = ctx.initial.read("pnpm-workspace.yaml");

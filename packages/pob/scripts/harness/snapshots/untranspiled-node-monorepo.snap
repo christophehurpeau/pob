@@ -446,7 +446,6 @@ insert_final_newline = true
 >>>>> pob-harness created: pnpm-workspace.yaml
 allowBuilds:
   esbuild: true
-dedupePeerDependents: true
 minimumReleaseAge: 3600
 minimumReleaseAgeExclude:
   - "@pob/*"

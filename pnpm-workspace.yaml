@@ -3,7 +3,6 @@ allowBuilds:
   "@vscode/vsce-sign": false
   esbuild: true
   unrs-resolver: true
-dedupePeerDependents: true
 minimumReleaseAge: 3600
 minimumReleaseAgeExclude:
   - "@pob/*"
