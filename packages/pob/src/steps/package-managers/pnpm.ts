@@ -5,13 +5,22 @@ import type { PackageContext } from "../../engine/context.ts";
 import type { JsonObject } from "../../engine/model.ts";
 import { defineStep } from "../../engine/step.ts";
 import {
+  isOwnPackageReleaseAgeEntry,
   isVscodeExtensionApp,
-  minimumReleaseAgeExcludePatterns,
+  releaseAgeExclusions,
 } from "../../utils/misc.ts";
+import { fetchPublishTime } from "../../utils/npmRegistry.ts";
+import {
+  getResolvedOwnPackageNames,
+  parseLockfilePackages,
+  pruneReleaseAgeEntries,
+} from "../../utils/releaseAgeEntries.ts";
 import { getPnpmVersionRanges } from "./pnpmVersion.ts";
 import {
+  getDeclaredPackageNames,
   keepYamlComments,
   parseYamlConfig,
+  releaseAgeReads,
   serializeYamlConfig,
 } from "./shared.ts";
 
@@ -106,7 +115,9 @@ const parseAllowBuilds = (value: unknown): Record<string, unknown> =>
     ),
   );
 
-const writePnpmWorkspace = (ctx: PackageContext): void => {
+const minimumReleaseAgeMinutes = 1440 * 2.5;
+
+const writePnpmWorkspace = async (ctx: PackageContext): Promise<void> => {
   const { pkg, output } = ctx;
   const workspace = ctx.model(
     "pnpmWorkspace",
@@ -137,12 +148,35 @@ const writePnpmWorkspace = (ctx: PackageContext): void => {
   if (workspaces) workspace.set("packages", workspaces);
   else workspace.delete("packages");
   workspace.set("savePrefix", ctx.config.project.type === "app" ? "" : "^");
-  workspace.set("minimumReleaseAge", 1440 * 2.5);
-  // keeps the entries added by renovate for security updates, or by hand
+  workspace.set("minimumReleaseAge", minimumReleaseAgeMinutes);
+  // keeps the entries added by renovate for security updates, or by hand,
+  // except the own packages (pob decides them from what is installed) and the
+  // ones no longer needed: not in the lockfile, or pinned to a version
+  // published before the minimum release age
+  const lockfile = ctx.initial.read("pnpm-lock.yaml");
+  const resolved =
+    lockfile === undefined ? undefined : parseLockfilePackages(lockfile);
+  const keptEntries = await pruneReleaseAgeEntries(
+    (workspace.get<string[]>("minimumReleaseAgeExclude") ?? []).filter(
+      (entry) => !isOwnPackageReleaseAgeEntry(entry),
+    ),
+    {
+      resolved,
+      lookup: ctx.options.lookupPublishTime ?? fetchPublishTime,
+      now: new Date(),
+      minimumReleaseAgeMinutes,
+    },
+  );
   workspace.set("minimumReleaseAgeExclude", [
     ...new Set([
-      ...minimumReleaseAgeExcludePatterns,
-      ...(workspace.get<string[]>("minimumReleaseAgeExclude") ?? []),
+      ...releaseAgeExclusions(
+        new Set([
+          ...getDeclaredPackageNames(ctx),
+          ...getResolvedOwnPackageNames(resolved),
+        ]),
+        { globs: true },
+      ),
+      ...keptEntries,
     ]),
   ]);
   // fails on a version published with weaker trust evidence than an earlier
@@ -174,7 +208,7 @@ const writePnpmWorkspace = (ctx: PackageContext): void => {
 export const pnpmStep = defineStep<PackageContext>({
   name: "pnpm",
   // MonorepoWorkspaces sets workspaces: the yeoman generator read it before
-  reads: ["pkg.workspaces"],
+  reads: ["pkg.workspaces", ...releaseAgeReads],
   writes: [
     "pkg.packageManager",
     "pkg.devEngines.packageManager",
@@ -184,7 +218,7 @@ export const pnpmStep = defineStep<PackageContext>({
     "files:package-lock.json",
     "files:yarn.lock",
   ],
-  run(ctx) {
+  async run(ctx) {
     const { pkg, output } = ctx;
 
     if (!isPnpmEnabled(ctx)) {
@@ -217,7 +251,7 @@ export const pnpmStep = defineStep<PackageContext>({
       if (newLockfile !== lockfile) output.owned("pnpm-lock.yaml", newLockfile);
     }
 
-    writePnpmWorkspace(ctx);
+    await writePnpmWorkspace(ctx);
 
     output.removed("package-lock.json");
     output.removed("yarn.lock");

@@ -408,15 +408,7 @@ enableGlobalCache: true
 npmMinimalAgeGate: 3600
 npmPreapprovedPackages:
   - "@pob/*"
-  - pob
-  - pob-dependencies
-  - check-package-dependencies
-  - alouette
-  - alouette-icons
-  - nightingale
-  - nightingale-logger
-  - nightingale-levels
-  - nightingale-types
+  - yarn-berry-deduplicate
 >>>>> pob-harness deleted: .yo-rc.json
 >>>>> pob-harness deleted: docs/.nojekyll
 >>>>> pob-harness deleted: docs/index.html

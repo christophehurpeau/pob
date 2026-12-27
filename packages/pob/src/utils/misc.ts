@@ -22,26 +22,158 @@ export const unsupportedNodeMajors: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Packages exempt from the minimum release age, so a repository can use a
- * release of pob or of its own dependencies right away. Lockstep releases are
- * listed together: nightingale-logger pins nightingale-levels and
- * nightingale-types to the version published with it.
+ * Own packages published by the monorepos of the owner, exempt from the
+ * minimum release age so a repository can use their releases right away.
  */
-const otherReleaseAgePackages = [
+export const ownPackages = [
   "pob",
   "pob-dependencies",
   "check-package-dependencies",
-  "alouette",
-  "alouette-icons",
+  "babel-preset-pob-env",
+  "repository-check-dirty",
+  "yarn-version",
+  "pnpm-dedup",
+  "yarn-berry-deduplicate",
+  "bun-dedup",
+  "pm-dedup-core",
+  "yarn-why-duplicate",
+  "error-html",
+  "react-error-html",
+  "router-segments",
+  "object-properties",
+  "deep-freeze-es6",
+  "graceful-kill",
+  "rollup-config-external-dependencies",
+  "use-react-intl-formatters",
+  "use-formatted-message",
+  "@reviewflow/sdk",
+  "@reviewflow/ui",
+  "@reviewflow/app",
   "nightingale",
-  "nightingale-logger",
+  "nightingale-ansi-formatter",
+  "nightingale-app-console",
+  "nightingale-app-react-native",
+  "nightingale-browser-console",
+  "nightingale-browser-console-formatter",
+  "nightingale-console",
+  "nightingale-console-output",
+  "nightingale-debug",
+  "nightingale-formatter",
+  "nightingale-html-formatter",
+  "nightingale-json-formatter",
+  "nightingale-level-names",
   "nightingale-levels",
+  "nightingale-logger",
+  "nightingale-markdown-formatter",
+  "nightingale-raw-formatter",
+  "nightingale-react-native-console",
+  "nightingale-sentry",
+  "nightingale-slack",
+  "nightingale-string",
   "nightingale-types",
+  "nightingale-unit-testing",
+  "nightingale-web-processor",
+  "nightingale-winston-adapter",
+  "alouette",
+  "alouette-dnd",
+  "alouette-editor",
+  "alouette-files",
+  "alouette-icons",
+  "alouette-install-skills",
+  "alp-body-parser",
+  "alp-migrations",
+  "alp-node",
+  "alp-node-auth",
+  "alp-rollup-plugin-config",
+  "extended-json",
+  "liwi",
+  "liwi-mongo",
+  "liwi-resources",
+  "liwi-resources-client",
+  "liwi-resources-direct-client",
+  "liwi-resources-http-client",
+  "liwi-resources-http-server",
+  "liwi-resources-server",
+  "liwi-resources-void-client",
+  "liwi-resources-websocket-client",
+  "liwi-resources-websocket-client-node",
+  "liwi-resources-websocket-server",
+  "liwi-store",
+  "liwi-subscribe-store",
+  "react-liwi",
 ];
+
+/**
+ * Packages pinned to the exact version they were published with
+ * (`workspace:*`), by package: a release of one is installable only with the
+ * release of its pins (nightingale-logger pins nightingale-levels and
+ * nightingale-types), so the pins are exempt with it.
+ */
+const exactSiblingPins: Readonly<Record<string, readonly string[]>> = {
+  "alp-migrations": ["alp-node"],
+  "nightingale-ansi-formatter": ["nightingale"],
+  "nightingale-app-console": ["nightingale"],
+  "nightingale-app-react-native": ["nightingale"],
+  "nightingale-browser-console-formatter": ["nightingale"],
+  "nightingale-browser-console": ["nightingale"],
+  "nightingale-console-output": ["nightingale"],
+  "nightingale-console": ["nightingale"],
+  "nightingale-debug": ["nightingale"],
+  "nightingale-formatter": ["nightingale"],
+  "nightingale-html-formatter": ["nightingale"],
+  "nightingale-json-formatter": ["nightingale"],
+  "nightingale-markdown-formatter": ["nightingale"],
+  "nightingale-string": ["nightingale"],
+  "nightingale-unit-testing": ["nightingale"],
+  nightingale: [
+    "nightingale-levels",
+    "nightingale-logger",
+    "nightingale-types",
+  ],
+  "nightingale-logger": ["nightingale-levels", "nightingale-types"],
+  "nightingale-raw-formatter": ["nightingale", "nightingale-types"],
+  "nightingale-slack": ["nightingale", "nightingale-types"],
+  "nightingale-react-native-console": ["nightingale-app-react-native"],
+  "nightingale-sentry": ["nightingale-levels", "nightingale-types"],
+  "nightingale-types": ["nightingale-levels"],
+  "nightingale-web-processor": ["nightingale-types"],
+  "nightingale-winston-adapter": [
+    "nightingale-level-names",
+    "nightingale-types",
+  ],
+  "liwi-mongo": ["liwi-store", "liwi-subscribe-store"],
+  "liwi-resources-client": ["extended-json", "liwi-resources", "liwi-store"],
+  "liwi-resources-direct-client": [
+    "extended-json",
+    "liwi-resources-client",
+    "liwi-resources-server",
+  ],
+  "liwi-resources-http-client": ["extended-json", "liwi-resources-client"],
+  "liwi-resources-http-server": ["extended-json", "liwi-resources-server"],
+  "liwi-resources-server": ["extended-json", "liwi-resources", "liwi-store"],
+  "liwi-resources-void-client": [
+    "liwi-resources-client",
+    "liwi-resources-server",
+  ],
+  "liwi-resources-websocket-client-node": [
+    "liwi-resources-client",
+    "liwi-resources-websocket-client",
+  ],
+  "liwi-resources-websocket-client": ["extended-json", "liwi-resources-client"],
+  "liwi-resources-websocket-server": [
+    "extended-json",
+    "liwi-resources-server",
+    "liwi-store",
+  ],
+  "liwi-resources": ["extended-json", "liwi-store"],
+  "liwi-subscribe-store": ["liwi-store"],
+  "react-liwi": ["liwi-resources-client", "liwi-store"],
+  "alouette-dnd": ["alouette", "alouette-icons"],
+};
 
 // bun matches exact names only (no glob): every published @pob package,
 // including @pob/eslint-config-typescript, no longer in this repository.
-const pobScopePackages = [
+export const pobScopePackages = [
   "@pob/codemods",
   "@pob/commitlint-config",
   "@pob/esbuild",
@@ -59,17 +191,51 @@ const pobScopePackages = [
   "@pob/version",
 ];
 
-/** pnpm `minimumReleaseAgeExclude`, yarn `npmPreapprovedPackages` (globs) */
-export const minimumReleaseAgeExcludePatterns = [
-  "@pob/*",
-  ...otherReleaseAgePackages,
-];
+const withExactSiblingPins = (
+  installed: ReadonlySet<string>,
+): ReadonlySet<string> => {
+  const closure = new Set(installed);
+  for (const name of closure) {
+    for (const pinned of exactSiblingPins[name] ?? []) closure.add(pinned);
+  }
+  return closure;
+};
 
-/** bun `minimumReleaseAgeExcludes` (exact names) */
-export const minimumReleaseAgeExcludeNames = [
-  ...pobScopePackages,
-  ...otherReleaseAgePackages,
-];
+/**
+ * Packages exempt from the minimum release age for a repository installing
+ * `installed`: the own packages it declares and their exact pins. pnpm and yarn
+ * take globs (`@pob/*`), bun exact names only.
+ */
+export const releaseAgeExclusions = (
+  installed: ReadonlySet<string>,
+  { globs }: { globs: boolean },
+): string[] => {
+  const closure = withExactSiblingPins(installed);
+  const hasPobScope = [...installed].some((name) => name.startsWith("@pob/"));
+  const pobScopeGlob = hasPobScope ? ["@pob/*"] : [];
+  const pobScopeEntries = globs
+    ? pobScopeGlob
+    : pobScopePackages.filter((name) => closure.has(name));
+  return [
+    ...pobScopeEntries,
+    ...ownPackages.filter((name) => closure.has(name)),
+  ];
+};
+
+/**
+ * Whether a release-age exemption entry names one of the own packages (the
+ * `@pob/*` glob, a name, or a name with an exact version): pob decides them.
+ */
+export const isOwnPackageReleaseAgeEntry = (entry: string): boolean => {
+  if (entry === "@pob/*") return true;
+  const versionIndex = entry.lastIndexOf("@");
+  const name = versionIndex > 0 ? entry.slice(0, versionIndex) : entry;
+  return (
+    name.startsWith("@pob/") ||
+    ownPackages.includes(name) ||
+    pobScopePackages.includes(name)
+  );
+};
 
 /**
  * Repository name for a package name: without its scope, nor the "-monorepo"

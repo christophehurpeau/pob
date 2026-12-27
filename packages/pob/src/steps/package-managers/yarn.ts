@@ -5,8 +5,14 @@ import type { PackageContext } from "../../engine/context.ts";
 import type { JsonObject } from "../../engine/model.ts";
 import { normalizePackagePath } from "../../engine/paths.ts";
 import { defineStep } from "../../engine/step.ts";
-import { minimumReleaseAgeExcludePatterns } from "../../utils/misc.ts";
-import { parseYamlConfig, runCommand, serializeYamlConfig } from "./shared.ts";
+import { releaseAgeExclusions } from "../../utils/misc.ts";
+import {
+  getDeclaredPackageNames,
+  parseYamlConfig,
+  releaseAgeReads,
+  runCommand,
+  serializeYamlConfig,
+} from "./shared.ts";
 
 export const yarnVersion = "4.15.0";
 
@@ -148,7 +154,10 @@ const writeYarnrc = (ctx: PackageContext): void => {
   if (facts.yarnNodeLinker) yarnrc.set("nodeLinker", facts.yarnNodeLinker);
   else yarnrc.delete("nodeLinker");
   yarnrc.set("npmMinimalAgeGate", 1440 * 2.5);
-  yarnrc.set("npmPreapprovedPackages", [...minimumReleaseAgeExcludePatterns]);
+  yarnrc.set(
+    "npmPreapprovedPackages",
+    releaseAgeExclusions(getDeclaredPackageNames(ctx), { globs: true }),
+  );
 
   const yarnPath = yarnrc.get<string>("yarnPath");
   if (yarnPath) {
@@ -196,7 +205,7 @@ export const yarnStep = defineStep<PackageContext>({
   name: "yarn",
   // pnpm removes a pnpm packageManager that yarn then replaces
   overrides: ["pnpm"],
-  reads: ["pkg.name", "pkg.private"],
+  reads: ["pkg.name", "pkg.private", ...releaseAgeReads],
   writes: [
     "pkg.devDependencies.pinst",
     "pkg.scripts.prepack",

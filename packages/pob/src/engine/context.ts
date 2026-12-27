@@ -1,3 +1,4 @@
+import type { PublishTimeLookup } from "../utils/releaseAgeEntries.ts";
 import type {
   PackageManager,
   PobConfig,
@@ -42,6 +43,8 @@ export interface RunOptions {
   check: boolean;
   /** `update from-pob`: no install, no build */
   fromPob: boolean;
+  /** publish time of a package version, the npm registry when not set */
+  lookupPublishTime?: PublishTimeLookup;
 }
 
 export interface MonorepoWorkspace {

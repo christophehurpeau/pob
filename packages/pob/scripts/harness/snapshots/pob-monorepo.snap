@@ -1965,21 +1965,17 @@ allowBuilds:
 minimumReleaseAge: 3600
 minimumReleaseAgeExclude:
   - "@pob/*"
-  - pob
   - pob-dependencies
   - check-package-dependencies
-  - alouette
-  - alouette-icons
+  - pnpm-dedup
+  - rollup-config-external-dependencies
   - nightingale
-  - nightingale-logger
   - nightingale-levels
+  - nightingale-logger
   - nightingale-types
+  - alp-rollup-plugin-config
   # Renovate security update: js-yaml@5.4.1
   - js-yaml@5.4.1
-  # Renovate security update: vitest@4.1.11
-  - vitest@4.1.11
-  # fixes a storage cache regression of 10.0.0
-  - yeoman-generator@10.0.1
 nodeLinker: hoisted
 packages:
   - packages/*

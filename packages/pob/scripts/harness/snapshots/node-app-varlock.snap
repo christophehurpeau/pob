@@ -362,15 +362,7 @@ allowBuilds:
 minimumReleaseAge: 3600
 minimumReleaseAgeExclude:
   - "@pob/*"
-  - pob
-  - pob-dependencies
-  - check-package-dependencies
-  - alouette
-  - alouette-icons
-  - nightingale
-  - nightingale-logger
-  - nightingale-levels
-  - nightingale-types
+  - pnpm-dedup
 nodeLinker: hoisted
 savePrefix: ""
 trustPolicy: no-downgrade
