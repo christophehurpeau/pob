@@ -250,7 +250,7 @@ describe("app", () => {
       expo: {
         name: "my-app",
         slug: "my-app",
-        plugins: [["expo-router", { asyncRoutes: { web: false } }]],
+        plugins: ["expo-router"],
       },
     });
   });
@@ -272,7 +272,7 @@ describe("app", () => {
     expect(plannedOp(plan, "src/app/+html.tsx")).toBeUndefined();
   });
 
-  test("app.json: async routes pinned and font weights made numbers", async () => {
+  test("app.json: font weights made numbers, the other plugins kept", async () => {
     const plan = await runExpo({
       ...route,
       "app.json": json({
@@ -303,7 +303,7 @@ describe("app", () => {
       expo: {
         name: "kept",
         plugins: [
-          ["expo-router", { asyncRoutes: { web: false } }],
+          "expo-router",
           [
             "expo-font",
             {
@@ -323,19 +323,14 @@ describe("app", () => {
     });
   });
 
-  test.each([true, "production", { web: true }, { default: false }])(
-    "app.json: explicit asyncRoutes %j kept",
-    async (asyncRoutes) => {
-      const plan = await runExpo({
-        ...route,
-        "app.json": json({
-          expo: { plugins: [["expo-router", { asyncRoutes }]] },
-        }),
-      });
+  test("app.json: how expo-router loads the routes is left to the app", async () => {
+    const plan = await runExpo({
+      ...route,
+      "app.json": json({ expo: { plugins: ["expo-router"] } }),
+    });
 
-      expect(plannedOp(plan, "app.json")).toBeUndefined();
-    },
-  );
+    expect(plannedOp(plan, "app.json")).toBeUndefined();
+  });
 
   test("app.json: invalid JSON left unchanged with a warning", async () => {
     const ctx = createTestContext({

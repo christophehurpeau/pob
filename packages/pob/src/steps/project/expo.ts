@@ -40,8 +40,6 @@ export default function Root({ children }: PropsWithChildren) {
 }
 `;
 
-const pinnedAsyncRoutes = { web: false };
-
 export const createAppJson = (packageName: string): string => {
   const name = packageName.slice(packageName.indexOf("/") + 1);
   return `${JSON.stringify(
@@ -49,7 +47,7 @@ export const createAppJson = (packageName: string): string => {
       expo: {
         name,
         slug: name,
-        plugins: [["expo-router", { asyncRoutes: pinnedAsyncRoutes }]],
+        plugins: ["expo-router"],
       },
     },
     null,
@@ -59,26 +57,6 @@ export const createAppJson = (packageName: string): string => {
 
 const isObject = (value: unknown): value is JsonObject =>
   value !== null && typeof value === "object" && !Array.isArray(value);
-
-/**
- * SDK 58 turns async routes on for web when the app says nothing: pinned so
- * that upgrading does not change the bundles. An explicit value is kept.
- */
-const pinAsyncRoutes = (options: unknown): JsonObject => {
-  const props = isObject(options) ? options : {};
-  const { asyncRoutes } = props;
-  if (asyncRoutes === undefined || asyncRoutes === null) {
-    return { ...props, asyncRoutes: pinnedAsyncRoutes };
-  }
-  if (
-    isObject(asyncRoutes) &&
-    asyncRoutes.web === undefined &&
-    asyncRoutes.default === undefined
-  ) {
-    return { ...props, asyncRoutes: { ...asyncRoutes, ...pinnedAsyncRoutes } };
-  }
-  return props;
-};
 
 const toNumericWeight = (definition: unknown): unknown =>
   isObject(definition) &&
@@ -109,10 +87,8 @@ const fixFontWeights = (options: unknown): unknown => {
 };
 
 const updatePlugin = (plugin: unknown): unknown => {
-  if (plugin === "expo-router") return [plugin, pinAsyncRoutes(undefined)];
   if (!Array.isArray(plugin)) return plugin;
   const [name, options] = plugin as unknown[];
-  if (name === "expo-router") return [name, pinAsyncRoutes(options)];
   if (name === "expo-font") {
     const fixed = fixFontWeights(options);
     return isDeepStrictEqual(fixed, options) ? plugin : [name, fixed];
