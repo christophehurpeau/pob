@@ -25,7 +25,7 @@ export const listReviewtoolsBadges = (ctx: PackageContext): string[] => {
   const server = reports.url.replace(/\/$/, "");
   return [
     ...(reports.testRunner ? [{ tool: "coverage", label: "coverage" }] : []),
-    ...(reports.libraries.length > 0
+    ...(reports.bundledLibraries.length > 0
       ? [{ tool: "size", label: "bundle size" }]
       : []),
   ].map(

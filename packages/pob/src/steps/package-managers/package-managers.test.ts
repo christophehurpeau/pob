@@ -537,6 +537,32 @@ describe("release age exclusions", () => {
     );
   });
 
+  test("bun: what the lockfile resolves counts too", async () => {
+    const plan = await run({
+      files: {
+        "package.json": json({
+          name: "lib",
+          version: "1.0.0",
+          devDependencies: { "@pob/root": "31.0.0" },
+        }),
+        ".yo-rc.json": libYoRc({ packageManager: "bun" }),
+        "bun.lock": `{
+  "lockfileVersion": 1,
+  "packages": {
+    "@pob/root": ["@pob/root@31.0.0", "", { "dependencies": { "@pob/version": "10.0.0", }, }, "sha512-a=="],
+    "@pob/version": ["@pob/version@10.0.0", "", {}, "sha512-b=="],
+    "react": ["react@19.0.0", "", {}, "sha512-c=="],
+    "react/error-html": ["error-html@0.6.0", "", {}, "sha512-d=="],
+  }
+}
+`,
+      },
+    });
+    expect(plannedContent(plan, "bunfig.toml")).toContain(
+      'minimumReleaseAgeExcludes = [\n  "@pob/root",\n  "@pob/version",\n  "error-html",\n]',
+    );
+  });
+
   test("pnpm monorepo root: the packages of the workspace count", async () => {
     const packageCtx = createTestContext(
       monorepoPackage("pnpm", {

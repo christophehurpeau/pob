@@ -1,6 +1,10 @@
 import type { PackageContext } from "../../engine/context.ts";
 import { defineStep } from "../../engine/step.ts";
 import { releaseAgeExclusions } from "../../utils/misc.ts";
+import {
+  getResolvedOwnPackageNames,
+  parseBunLockfilePackages,
+} from "../../utils/releaseAgeEntries.ts";
 import { getDeclaredPackageNames, releaseAgeReads } from "./shared.ts";
 
 export const bunfigTemplate = ({
@@ -29,11 +33,18 @@ export const bunStep = defineStep<PackageContext>({
   writes: ["files:bunfig.toml", "files:bun.lock"],
   run(ctx) {
     if (isBunEnabled(ctx)) {
+      const lockfile = ctx.initial.read("bun.lock");
+      const resolved =
+        lockfile === undefined ? undefined : parseBunLockfilePackages(lockfile);
       ctx.output.owned(
         "bunfig.toml",
         bunfigTemplate({
           minimumReleaseAgeExcludes: releaseAgeExclusions(
-            getDeclaredPackageNames(ctx),
+            // bun has no glob: @pob/root alone does not exempt @pob/version
+            new Set([
+              ...getDeclaredPackageNames(ctx),
+              ...getResolvedOwnPackageNames(resolved),
+            ]),
             { globs: false },
           ),
         }),

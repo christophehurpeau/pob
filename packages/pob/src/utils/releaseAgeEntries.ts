@@ -3,7 +3,7 @@
  * packages (see `isOwnPackageReleaseAgeEntry`): an entry no longer needed is
  * dropped.
  */
-import { FAILSAFE_SCHEMA, loadAll } from "js-yaml";
+import { FAILSAFE_SCHEMA, load, loadAll } from "js-yaml";
 import semver from "semver";
 import { isOwnPackageReleaseAgeEntry } from "./misc.ts";
 
@@ -70,6 +70,27 @@ export const parseLockfilePackages = (
     );
     const packages = resolved
       .map((key) => parseLockfileKey(key))
+      .filter((pkg): pkg is ResolvedPackage => pkg !== undefined);
+    return packages.length > 0 ? packages : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+ * Packages a bun.lock resolves, `undefined` when it cannot be read. It is json
+ * with trailing commas, which yaml allows: `"key": ["name@version", …]`, the
+ * key being a path when the package is nested.
+ */
+export const parseBunLockfilePackages = (
+  lockfile: string,
+): ResolvedPackage[] | undefined => {
+  try {
+    const document = load(lockfile, { schema: FAILSAFE_SCHEMA }) as {
+      packages?: Record<string, unknown[]>;
+    } | null;
+    const packages = Object.values(document?.packages ?? {})
+      .map(([resolution]) => parseLockfileKey(String(resolution)))
       .filter((pkg): pkg is ResolvedPackage => pkg !== undefined);
     return packages.length > 0 ? packages : undefined;
   } catch {

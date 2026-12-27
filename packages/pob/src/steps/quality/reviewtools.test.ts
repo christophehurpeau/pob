@@ -74,6 +74,35 @@ describe("reviewtools", () => {
     expect(devDependencies?.["@reviewtools/cli"]).not.toBe("0.1.0");
   });
 
+  test("an entry that exports nothing has no public api", async () => {
+    const config = { project: { reviewtools: url }, build };
+    const { plan } = await run(config, {
+      "src/index.ts": "const a = 1;\nexport { a };\n",
+      "src/cli.ts": 'import { a } from "./index.ts";\nconsole.log(a);\n',
+    });
+    const workflow = plannedContent(plan, workflowPath);
+    expect(workflow).toContain('"dist/definitions/index.d.ts"');
+    expect(workflow).not.toContain("dist/definitions/cli.d.ts");
+
+    const { plan: planOfCli } = await run(config, {
+      "src/index.ts": "console.log(1);\n",
+      "src/cli.ts": "console.log(2);\n",
+    });
+    expect(plannedContent(planOfCli, workflowPath)).not.toContain(
+      "Report the public api",
+    );
+  });
+
+  test("tsc makes no bundle to measure", async () => {
+    const { plan } = await run({
+      project: { reviewtools: url },
+      build: { bundler: "tsc", entries: ["index"] },
+    });
+    const workflow = plannedContent(plan, workflowPath);
+    expect(workflow).not.toContain("Report the size");
+    expect(workflow).toContain('"dist/definitions/index.d.ts"');
+  });
+
   test("measures the files of the browsers when there are", async () => {
     const { plan } = await run({
       project: { reviewtools: url },
