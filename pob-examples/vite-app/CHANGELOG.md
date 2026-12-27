@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.26.0](https://github.com/christophehurpeau/pob/compare/example-vite-app%400.25.0...example-vite-app%400.26.0) (2026-12-27)
+
+### Features
+
+* **deps:** update dependency vite to v8.4.6 ([#3070](https://github.com/christophehurpeau/pob/issues/3070))
+
 ## [0.25.0](https://github.com/christophehurpeau/pob/compare/example-vite-app%400.24.1...example-vite-app%400.25.0) (2026-12-25)
 
 ### Features

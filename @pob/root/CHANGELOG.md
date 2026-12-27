@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [31.0.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4030.2.0...%40pob%2Froot%4031.0.0) (2026-12-27)
+
+### Features
+
+* **pob:** add lib.sideEffects for packages that act on import
+* **pob:** check the lockfile is deduplicated in lint-staged and CI ([#3069](https://github.com/christophehurpeau/pob/issues/3069))
+* **root:** add pob-docs to check the documentation and the published skills
+
+### Bug Fixes
+
+* **root:** only write the postinstall files that change
+
+Version bump for dependency: @pob/version
+Version bump for dependency: pob-dependencies
+
+
 ## [30.2.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4030.1.0...%40pob%2Froot%4030.2.0) (2026-12-25)
 
 Version bump for dependency: @pob/version

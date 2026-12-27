@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [10.2.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fversion%4010.1.0...%40pob%2Fversion%4010.2.0) (2026-12-27)
+
+### Features
+
+* **git:** add retry logic for creating git tags with error handling
+* **pob,version:** set up new packages on npm, and publish the others without them ([#3071](https://github.com/christophehurpeau/pob/issues/3071))
+
 ## [10.1.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fversion%4010.0.0...%40pob%2Fversion%4010.1.0) (2026-12-25)
 
 ### Features

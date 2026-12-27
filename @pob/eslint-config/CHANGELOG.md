@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [69.2.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-config%4069.1.0...%40pob%2Feslint-config%4069.2.0) (2026-12-27)
+
+### Features
+
+* **deps:** update dependency check-package-dependencies to v14 ([#3065](https://github.com/christophehurpeau/pob/issues/3065))
+
 ## [69.1.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-config%4069.0.0...%40pob%2Feslint-config%4069.1.0) (2026-12-25)
 
 ### Features

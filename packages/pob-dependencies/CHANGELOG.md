@@ -3,6 +3,24 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [31.0.0](https://github.com/christophehurpeau/pob/compare/pob-dependencies%4030.1.0...pob-dependencies%4031.0.0) (2026-12-27)
+
+### ⚠ BREAKING CHANGES
+
+* **pob:** `documentation: true` no longer runs typedoc. It builds the
+  markdown pages of `website/` with rspress. pob creates the home page only:
+  write the pages, or `docs:check` fails on the exports they do not name.
+
+### Features
+
+* **deps:** update dependency vite to v8.4.6 ([#3070](https://github.com/christophehurpeau/pob/issues/3070))
+* **pob:** build a documentation site instead of typedoc, and maintain published skills
+* **pob:** check the lockfile is deduplicated in lint-staged and CI ([#3069](https://github.com/christophehurpeau/pob/issues/3069))
+
+Version bump for dependency: @pob/eslint-config
+Version bump for dependency: @pob/eslint-config-typescript-react
+
+
 ## [30.1.0](https://github.com/christophehurpeau/pob/compare/pob-dependencies%4030.0.0...pob-dependencies%4030.1.0) (2026-12-25)
 
 ### Features

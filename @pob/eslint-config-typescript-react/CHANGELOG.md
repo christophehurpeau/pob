@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [70.2.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-config-typescript-react%4070.1.0...%40pob%2Feslint-config-typescript-react%4070.2.0) (2026-12-27)
+
+### Bug Fixes
+
+* **deps:** update dependency eslint-plugin-react-x to v5.30.10 ([#3068](https://github.com/christophehurpeau/pob/issues/3068))
+
+Version bump for dependency: @pob/eslint-config
+
+
 ## [70.1.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Feslint-config-typescript-react%4070.0.0...%40pob%2Feslint-config-typescript-react%4070.1.0) (2026-12-25)
 
 ### Features
