@@ -162,7 +162,7 @@ export const stepConfigKeys: Readonly<Record<string, readonly string[]>> = {
     "project.ci",
     "project.type",
   ],
-  "lib:side-effects": ["project.type"],
+  "lib:side-effects": ["build.envs", "lib.sideEffects", "project.type"],
   lint: [
     "app.buildInGit",
     "app.distribute",

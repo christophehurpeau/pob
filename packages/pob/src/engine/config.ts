@@ -67,6 +67,11 @@ export interface LibConfig {
   e2e?: boolean;
   /** commit the build output in git */
   buildInGit?: boolean;
+  /**
+   * importing the package does something by itself (configures, registers): the
+   * bundlers keep the imports whose exports are not used. Default false
+   */
+  sideEffects?: boolean;
 }
 
 export interface AppConfig {

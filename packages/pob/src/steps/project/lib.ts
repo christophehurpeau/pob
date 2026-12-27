@@ -54,7 +54,8 @@ const hasExecutableEnv = (ctx: PackageContext): boolean =>
 
 /**
  * The transpiler sets sideEffects to true when it is absent, pob:lib forces it
- * to false: a library is tree-shakable, unless it builds an executable.
+ * to false: a library is tree-shakable, unless it builds an executable or its
+ * config says otherwise.
  */
 export const libSideEffectsStep = defineStep<PackageContext>({
   name: "lib:side-effects",
@@ -63,6 +64,9 @@ export const libSideEffectsStep = defineStep<PackageContext>({
   overrides: ["transpiler"],
   run(ctx) {
     if (!ctx.pkg.has("sideEffects")) return;
-    ctx.pkg.set("sideEffects", hasExecutableEnv(ctx));
+    ctx.pkg.set(
+      "sideEffects",
+      ctx.config.lib?.sideEffects === true || hasExecutableEnv(ctx),
+    );
   },
 });
