@@ -166,6 +166,8 @@ const guardedEnv = (
   NODE_OPTIONS: `--import ${guardPath}`,
   POB_HARNESS_LOG: logPath,
   POB_HARNESS_ROOT: directory,
+  // no registry lookup: snapshots must not depend on the network nor the date
+  POB_OFFLINE: "1",
 });
 
 /** the directory pob runs in */

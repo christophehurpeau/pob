@@ -203,6 +203,21 @@ export const releaseAgeExclusions = (
 };
 
 /**
+ * Whether a release-age exemption entry names one of the own packages (the
+ * `@pob/*` glob, a name, or a name with an exact version): pob decides them.
+ */
+export const isOwnPackageReleaseAgeEntry = (entry: string): boolean => {
+  if (entry === "@pob/*") return true;
+  const versionIndex = entry.lastIndexOf("@");
+  const name = versionIndex > 0 ? entry.slice(0, versionIndex) : entry;
+  return (
+    name.startsWith("@pob/") ||
+    ownPackages.includes(name) ||
+    pobScopePackages.includes(name)
+  );
+};
+
+/**
  * Repository name for a package name: without its scope, nor the "-monorepo"
  * suffix of monorepo roots.
  */

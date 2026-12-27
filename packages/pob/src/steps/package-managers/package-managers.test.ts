@@ -9,6 +9,7 @@ import {
   runTestSteps,
 } from "../../engine/testing.ts";
 import type { TestContextOptions } from "../../engine/testing.ts";
+import type { PublishTimeLookup } from "../../utils/releaseAgeEntries.ts";
 import { legacyStep } from "../legacy/index.ts";
 import { npmStep } from "../project/npm.ts";
 import { bunStep } from "./bun.ts";
@@ -31,10 +32,17 @@ const effectIds = (plan: Plan): string[] =>
 /** ctx.warn goes to the pipeline: collected in plan.warnings here */
 const run = async (
   options: TestContextOptions,
-  { fromPob = false }: { fromPob?: boolean } = {},
+  {
+    fromPob = false,
+    lookupPublishTime = () => Promise.resolve(undefined),
+  }: { fromPob?: boolean; lookupPublishTime?: PublishTimeLookup } = {},
 ): Promise<Plan> => {
   const ctx = createTestContext(options);
-  ctx.options = { check: true, fromPob };
+  ctx.options = {
+    check: true,
+    fromPob,
+    lookupPublishTime,
+  };
   const warnings: string[] = [];
   ctx.warn = (message) => {
     warnings.push(message);
@@ -464,16 +472,41 @@ describe("release age exclusions", () => {
     );
   });
 
-  test("pnpm: keeps the entries already there", async () => {
+  test("pnpm: keeps the other entries, drops the own packages", async () => {
     const plan = await run({
       files: {
         "package.json": declared,
         ".yo-rc.json": libYoRc({ packageManager: "pnpm" }),
-        "pnpm-workspace.yaml": "minimumReleaseAgeExclude:\n  - foo@1.0.0\n",
+        "pnpm-workspace.yaml":
+          'minimumReleaseAgeExclude:\n  - foo@1.0.0\n  - alouette@27.4.0\n  - nightingale-logger@19.0.0\n  - "@pob/old"\n  - bar@2.0.0\n',
       },
     });
     expect(plannedContent(plan, "pnpm-workspace.yaml")).toContain(
-      'minimumReleaseAgeExclude:\n  - "@pob/*"\n  - nightingale-levels\n  - nightingale-logger\n  - nightingale-types\n  - foo@1.0.0\n',
+      'minimumReleaseAgeExclude:\n  - "@pob/*"\n  - nightingale-levels\n  - nightingale-logger\n  - nightingale-types\n  - foo@1.0.0\n  - bar@2.0.0\n',
+    );
+  });
+
+  test("pnpm: drops the entries the lockfile does not resolve or past the release age", async () => {
+    const plan = await run(
+      {
+        files: {
+          "package.json": json({ name: "lib", version: "1.0.0" }),
+          ".yo-rc.json": libYoRc({ packageManager: "pnpm" }),
+          "pnpm-lock.yaml":
+            "lockfileVersion: '9.0'\npackages:\n  old@1.0.0:\n    resolution: {}\n  fresh@1.0.0:\n    resolution: {}\n  other@1.0.0:\n    resolution: {}\n",
+          "pnpm-workspace.yaml":
+            "minimumReleaseAgeExclude:\n  - old@1.0.0\n  - fresh@1.0.0\n  - gone@1.0.0\n  - other\n",
+        },
+      },
+      {
+        lookupPublishTime: (name) =>
+          Promise.resolve(
+            new Date(Date.now() - (name === "old" ? 30 : 1) * 86_400_000),
+          ),
+      },
+    );
+    expect(plannedContent(plan, "pnpm-workspace.yaml")).toContain(
+      "minimumReleaseAgeExclude:\n  - fresh@1.0.0\n  - other\n",
     );
   });
 

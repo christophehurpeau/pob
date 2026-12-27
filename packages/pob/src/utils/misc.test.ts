@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  isOwnPackageReleaseAgeEntry,
   parseGitUrl,
   parseRepositoryUrl,
   releaseAgeExclusions,
@@ -147,5 +148,29 @@ describe("releaseAgeExclusions", () => {
       "nightingale-logger",
       "nightingale-types",
     ]);
+  });
+});
+
+describe("isOwnPackageReleaseAgeEntry", () => {
+  test.each([
+    "alouette",
+    "@pob/root",
+    "@pob/*",
+    "@pob/eslint-config-typescript",
+    "alp-rollup-plugin-config@4.4.0",
+    "@pob/root@31.0.0",
+    "nightingale-logger@19.0.0",
+  ])("%s is an own package", (entry) => {
+    expect(isOwnPackageReleaseAgeEntry(entry)).toBe(true);
+  });
+
+  test.each([
+    "nativewind@5.0.0-rc.2",
+    "js-yaml@5.4.1",
+    "react",
+    "@scope/alouette@1.0.0",
+    "pob-other",
+  ])("%s is kept", (entry) => {
+    expect(isOwnPackageReleaseAgeEntry(entry)).toBe(false);
   });
 });
