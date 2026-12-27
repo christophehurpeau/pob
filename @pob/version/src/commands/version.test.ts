@@ -3,10 +3,18 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { URL, fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Level, LoggerCLI, StringHandler } from "nightingale";
+import type * as gitUtils from "../utils/gitUtils.ts";
 import type { VersionCommandOptions } from "./version.ts";
 import { Defaults, versionCommandAction } from "./version.ts";
+
+// The fixtures are in this repository, whose HEAD is detached when a workflow
+// checks out a pull request.
+vi.mock("../utils/gitUtils.ts", async (importOriginal) => ({
+  ...(await importOriginal<typeof gitUtils>()),
+  getGitCurrentBranch: () => Promise.resolve("main"),
+}));
 
 interface ExecuteCommandResult {
   exitCode: number;
