@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [10.2.1](https://github.com/christophehurpeau/pob/compare/%40pob%2Fversion%4010.2.0...%40pob%2Fversion%4010.2.1) (2026-12-27)
+
+### Bug Fixes
+
+* **version:** throw when a dependency bumps a workspace at 0.0.0 ([#3076](https://github.com/christophehurpeau/pob/issues/3076))
+
 ## [10.2.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Fversion%4010.1.0...%40pob%2Fversion%4010.2.0) (2026-12-27)
 
 ### Features

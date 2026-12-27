@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [31.1.0](https://github.com/christophehurpeau/pob/compare/pob-dependencies%4031.0.0...pob-dependencies%4031.1.0) (2026-12-27)
+
+### Features
+
+* **pob:** measure the pull requests with reviewtools ([#3078](https://github.com/christophehurpeau/pob/issues/3078))
+
 ## [31.0.0](https://github.com/christophehurpeau/pob/compare/pob-dependencies%4030.1.0...pob-dependencies%4031.0.0) (2026-12-27)
 
 ### ⚠ BREAKING CHANGES
