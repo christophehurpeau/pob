@@ -104,6 +104,7 @@ export interface LibSettings {
   withBabel: boolean;
   withTypescript: boolean;
   documentation: boolean;
+  skills: boolean;
   testing: boolean;
   codecov: boolean;
   e2e: boolean;
@@ -132,6 +133,7 @@ export const getLibSettings = (config: PobConfig): LibSettings => {
     withBabel,
     withTypescript,
     documentation: !!lib.documentation,
+    skills: !!lib.skills,
     testing: !!lib.testing,
     codecov: !!(lib.testing && lib.testing.codecov),
     e2e: !!lib.e2e,

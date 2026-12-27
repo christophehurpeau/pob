@@ -190,74 +190,111 @@ Hand written.
 });
 
 describe("doc", () => {
-  test("monorepo root: references and entry points of the packages", async () => {
-    const workspacePackage = (
-      location: string,
-      pob: Record<string, unknown> = {},
-    ): ReturnType<typeof createTestContext> =>
+  const rulePath = ".claude/rules/pob-docs.md";
+  const skillPath = ".claude/skills/pob-docs/SKILL.md";
+  const runDoc = async (
+    config: Record<string, unknown>,
+    pkg: Record<string, unknown> = {},
+    options: Partial<Parameters<typeof createTestContext>[0]> = {},
+  ): ReturnType<typeof runTestSteps> =>
+    runTestSteps(
       createTestContext({
-        location,
-        facts: { isRoot: false },
+        ...options,
         files: {
-          "package.json": json({ name: location, pob }),
-          ".yo-rc.json": yoRc({ project: { type: "lib" }, lib: {} }),
-          "tsconfig.json": "{}",
-        },
-      });
-    const withEntries = workspacePackage("packages/b", {
-      bundler: "tsc",
-      entries: ["index", "x"],
-    });
-    const plan = await runTestSteps(
-      createTestContext({
-        files: {
-          "package.json": json({ name: "root", workspaces: ["packages/*"] }),
+          "package.json": json({ name: "lib", ...pkg }),
           ".yo-rc.json": yoRc({
-            project: { type: "lib", packageManager: "yarn", ci: true },
-            monorepo: { documentation: true, typescript: true },
+            project: { type: "lib", packageManager: "pnpm", ci: true },
+            ...config,
           }),
-          "tsconfig.doc.json": '{ typedocOptions: { readme: "DOC.md" } }',
+          ...options.files,
         },
-        facts: { isMonorepoRoot: true },
-        workspacePackages: [
-          workspacePackage("packages/a"),
-          withEntries,
-          workspacePackage("packages/a-example"),
-        ],
       }),
       [docStep],
     );
-    const content = plannedContent(plan, "tsconfig.doc.json") ?? "";
-    expect(content).toContain(
-      '"references": [\n    { "path": "packages/a/tsconfig.json" },\n    { "path": "packages/b/tsconfig.json" }\n  ],',
+
+  test("documentation: site config, home page, scripts, rule and skill", async () => {
+    const plan = await runDoc(
+      { lib: { documentation: true } },
+      {
+        description: "A lib",
+        repository: "https://github.com/octo-org/lib-repo.git",
+      },
     );
-    expect(content).toContain(
-      '"entryPoints": ["packages/b/src/index.ts", "packages/b/src/x.ts"]',
+    const config = plannedContent(plan, "rspress.config.mjs") ?? "";
+    expect(config).toContain('base: "/lib-repo/"');
+    expect(config).toContain(
+      'docRepoBaseUrl: "https://github.com/octo-org/lib-repo/edit/main/website"',
     );
-    expect(content).toContain('"readme": "DOC.md"');
+    expect(plannedContent(plan, "website/index.md")).toContain(
+      'title: "lib"\ndescription: "A lib"\nsources: []',
+    );
     expect(plannedPkg(plan).scripts).toEqual({
-      "generate:api": "typedoc --tsconfig tsconfig.doc.json",
+      "docs:dev": "rspress dev",
+      "docs:build": "rspress build",
+      "docs:check": "pob-docs check",
     });
+    expect(plannedPkg(plan).devDependencies).toHaveProperty("@rspress/core");
+    expect(plannedContent(plan, rulePath)).toContain(
+      'paths:\n  - "src/**"\n  - "website/**"\n---',
+    );
+    const skill = plannedContent(plan, skillPath);
+    expect(skill).toContain("## Pages of the site");
+    expect(skill).not.toContain("## Skills");
   });
 
-  test("disabled: tsconfig.doc.json, typedoc and script removed", async () => {
-    const plan = await runTestSteps(
-      createTestContext({
+  test("the home page is only created when absent", async () => {
+    const plan = await runDoc(
+      { lib: { documentation: true } },
+      {},
+      {
+        files: { "website/index.md": "# Mine\n" },
+      },
+    );
+    expect(plannedContent(plan, "website/index.md")).toBeUndefined();
+  });
+
+  test("skills of a monorepo, without a site", async () => {
+    const plan = await runDoc(
+      { monorepo: { skills: true } },
+      { workspaces: ["packages/*", "@lib/*"] },
+      { facts: { isMonorepoRoot: true } },
+    );
+    expect(plannedContent(plan, "rspress.config.mjs")).toBeUndefined();
+    expect(plannedPkg(plan).scripts).toEqual({
+      "docs:check": "pob-docs check",
+    });
+    expect(plannedPkg(plan).devDependencies).toBeUndefined();
+    expect(plannedContent(plan, rulePath)).toContain(
+      'paths:\n  - "packages/*/src/**"\n  - "packages/*/skills/**"\n  - "@lib/*/src/**"\n  - "@lib/*/skills/**"\n---',
+    );
+    const skill = plannedContent(plan, skillPath);
+    expect(skill).toContain("## Skills");
+    expect(skill).not.toContain("## Pages of the site");
+    expect(skill).not.toContain("docs:build");
+  });
+
+  test("disabled: everything removed, except the pages", async () => {
+    const plan = await runDoc(
+      { lib: { documentation: false } },
+      {
+        scripts: { "docs:build": "rspress build", "docs:check": "x" },
+        devDependencies: { "@rspress/core": "1.0.0" },
+      },
+      {
         files: {
-          "package.json": json({
-            name: "lib",
-            scripts: { "generate:api": "typedoc" },
-            devDependencies: { typedoc: "1.0.0" },
-          }),
-          ".yo-rc.json": libYoRc({ documentation: false }),
-          "tsconfig.doc.json": "{}",
+          "rspress.config.mjs": "",
+          "website/index.md": "# Mine\n",
+          [rulePath]: "",
+          [skillPath]: "",
         },
-      }),
-      [docStep],
+      },
     );
     const pkg = plannedPkg(plan);
     expect(pkg.scripts).toBeUndefined();
     expect(pkg.devDependencies).toBeUndefined();
-    expect(plannedOp(plan, "tsconfig.doc.json")).toBe("delete");
+    for (const file of ["rspress.config.mjs", rulePath, skillPath]) {
+      expect(plannedOp(plan, file)).toBe("delete");
+    }
+    expect(plannedOp(plan, "website/index.md")).toBeUndefined();
   });
 });

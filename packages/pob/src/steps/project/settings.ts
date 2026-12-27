@@ -16,12 +16,12 @@ export const getRootMonorepoConfig = (
 
 /**
  * pob:lib forced `documentation: false` in the packages of a monorepo, whatever
- * the stored config.
+ * the stored config. The skills of the packages are an option of the root too.
  */
 export const getProjectLibSettings = (ctx: PackageContext): LibSettings => {
   const settings = getLibSettings(ctx.config);
   return ctx.facts.inMonorepo
-    ? { ...settings, documentation: false }
+    ? { ...settings, documentation: false, skills: false }
     : settings;
 };
 

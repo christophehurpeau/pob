@@ -6,6 +6,7 @@ interface Dependencies {
   "@pob/pretty-pkg": "workspace:*";
   "@pob/rollup-esbuild": "workspace:*";
   "@pob/rollup-typescript": "workspace:*";
+  "@rspress/core": "2.2.1";
   "@types/node": "26.6.12";
   "@vitest/coverage-v8": "5.1.2";
   "@vscode/vsce": "4.1.1";
@@ -20,10 +21,9 @@ interface Dependencies {
   semver: "7.8.6";
   tslib: "2.9.1";
   tsrs: "7.1.0";
-  typedoc: "0.28.20";
   typescript: "npm:@typescript/typescript6@6.0.2";
   varlock: "1.26.0";
-  vite: "8.4.5";
+  vite: "8.4.6";
   vitest: "5.1.2";
   "yarn-berry-deduplicate": "8.0.2";
 }

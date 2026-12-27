@@ -139,6 +139,18 @@ const docLegacyPart: LegacyPart = {
   },
 };
 
+/** the api documentation of typedoc, replaced by the site of the doc step */
+const typedocLegacyPart: LegacyPart = {
+  name: "typedoc",
+  writes: ["pkg.devDependencies", "pkg.scripts", "files:tsconfig.doc.json"],
+  run: (ctx) => {
+    if (getProjectKind(ctx) === "app") return;
+    ctx.output.removed("tsconfig.doc.json");
+    ctx.pkg.removeDevDependencies(["typedoc"]);
+    ctx.pkg.removeScripts(["generate:api"]);
+  },
+};
+
 /** the generated docs directory is now generated-docs: lib, app and doc */
 const generatedDocsLegacyPart: LegacyPart = {
   name: "generated-docs",
@@ -153,5 +165,6 @@ export const projectLegacyParts: readonly LegacyPart[] = [
   libLegacyPart,
   appLegacyPart,
   docLegacyPart,
+  typedocLegacyPart,
   generatedDocsLegacyPart,
 ];

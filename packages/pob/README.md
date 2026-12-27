@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center">
-  Pile of bones, library generator with git/babel/typescript/typedoc/readme/vitest
+  Pile of bones, library generator with git/babel/typescript/documentation/readme/vitest
 </p>
 
 <p align="center">
@@ -44,7 +44,15 @@ You can check the code by running the task `yarn run lint`. With an editor, inst
 
 ### Generate documentation
 
-Documentation (api + test coverage) is deployed to gh-pages via a github action.
+With `documentation: true` in `pob.json`, `website/` holds the pages of a documentation site, in Markdown, built with [Rspress](https://rspress.rs) and deployed to github pages via a github action.
+
+With `skills: true`, the package publishes the [agent skills](https://agentskills.io) of its `skills/` directory.
+
+Both derive from the code. Each page and skill lists the files it documents in the `sources` of its frontmatter:
+
+- `pob-docs check` (in CI) fails when a source no longer exists, when a TypeScript code block does not compile against the sources, or when no page names a public export.
+- `pob-docs status --base origin/main` lists the pages and skills whose sources changed.
+- pob writes a Claude Code rule and skill (`pob-docs`) that make the agents update them with the code.
 
 ### Publish a new release
 

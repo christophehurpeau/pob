@@ -99,6 +99,8 @@ export interface PushWorkflowOptions {
   e2eTesting: string;
   checks: boolean;
   dedupeCheck: boolean;
+  /** the scripts of the doc step the project has */
+  docsScripts: string[];
   build: boolean;
   typescript: boolean;
   codecov: boolean;
@@ -109,6 +111,11 @@ export interface PushWorkflowOptions {
   packageManagerRun: (script: string, packagePath?: string) => string;
   packageManagerExec: (command: string) => string;
 }
+
+const docsStepNames: Record<string, string> = {
+  "docs:check": "Check documentation",
+  "docs:build": "Build documentation",
+};
 
 const mongodbCache = (mongodbBinaryCacheKeyFile: string): string[] => [
   "      - name: Cache mongod binary",
@@ -209,6 +216,12 @@ export const renderPushWorkflow = (options: PushWorkflowOptions): string => {
           ifLatest,
         ]
       : []),
+    ...options.docsScripts.flatMap((script) => [
+      "",
+      `      - name: ${docsStepNames[script] ?? script}`,
+      `        run: ${pm} run ${script}`,
+      ifLatest,
+    ]),
     "",
     "      - name: Check nothing was forgotten before commit",
     ifLatest,
@@ -388,6 +401,11 @@ export const renderPushWorkflowSplit = (
     ...(options.dedupeCheck
       ? ["", "      - name: Dedupe", `        run: ${run("dedupe:check")}`]
       : []),
+    ...options.docsScripts.flatMap((script) => [
+      "",
+      `      - name: ${docsStepNames[script] ?? script}`,
+      `        run: ${run(script)}`,
+    ]),
     ...(options.testing ? testJob() : []),
     ...(options.e2eTesting
       ? [
@@ -423,8 +441,6 @@ export const renderPushWorkflowSplit = (
 export interface DocumentationWorkflowOptions {
   packageManager: PackageManager;
   disableYarnGitCache: boolean;
-  build: boolean;
-  typedoc: boolean;
   nodeLatestMajorVersion: string;
 }
 
@@ -453,19 +469,9 @@ export const renderDocumentationWorkflow = (
     `          node-version: ${e(options.nodeLatestMajorVersion)}`,
     "",
     ...namedInstall({ ...options, withNpm: false }),
-    ...(options.build
-      ? ["", "      - name: Build", `        run: ${pm} run build`]
-      : []),
     "",
-    ...(options.typedoc
-      ? [
-          "      - name: Run tsc for tsc cache",
-          `        run: ${pm} tsc`,
-          "",
-          "      - name: Generate Typedoc",
-          `        run: ${pm} typedoc --tsconfig tsconfig.doc.json`,
-        ]
-      : []),
+    "      - name: Build documentation",
+    `        run: ${pm} run docs:build`,
     "",
     "      - name: Create nojekyll",
     "        run: touch generated-docs/.nojekyll",

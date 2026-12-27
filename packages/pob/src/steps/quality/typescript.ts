@@ -370,7 +370,7 @@ export const typescriptStep = defineStep<PackageContext>({
     const withBun = ctx.facts.packageManager === "bun";
 
     // "typescript" is aliased to the typescript 6 api package, still required
-    // by typescript-eslint and typedoc. "tsrs" is the rust port of typescript
+    // by typescript-eslint. "tsrs" is the rust port of typescript
     // 7, used by the scripts.
     pkg.addOrRemoveDevDependencies(
       options.enable || ctx.initial.exists("lib/index.d.ts"),
