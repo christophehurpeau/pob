@@ -5,6 +5,7 @@
  */
 import { FAILSAFE_SCHEMA, loadAll } from "js-yaml";
 import semver from "semver";
+import { isOwnPackageReleaseAgeEntry } from "./misc.ts";
 
 export interface ResolvedPackage {
   name: string;
@@ -77,6 +78,21 @@ export const parseLockfilePackages = (
 };
 
 /**
+ * Own packages the lockfile resolves, installed even when no package.json
+ * declares them: another own package pulls them with a non-exact range
+ * (alp-node depends on error-html).
+ */
+export const getResolvedOwnPackageNames = (
+  resolved: readonly ResolvedPackage[] | undefined,
+): string[] => [
+  ...new Set(
+    (resolved ?? [])
+      .map((pkg) => pkg.name)
+      .filter((name) => isOwnPackageReleaseAgeEntry(name)),
+  ),
+];
+
+/**
  * Whether the lockfile still resolves what an entry exempts: the exact
  * version for `name@version`, any version of the package for a name, any
  * package matching a glob.
@@ -145,19 +161,18 @@ export const isPastReleaseAge = async (
 export const pruneReleaseAgeEntries = async (
   entries: readonly string[],
   {
-    lockfile,
+    resolved,
     lookup,
     now,
     minimumReleaseAgeMinutes,
   }: {
-    lockfile: string | undefined;
+    /** packages of the lockfile, undefined without a readable one */
+    resolved: readonly ResolvedPackage[] | undefined;
     lookup: PublishTimeLookup;
     now: Date;
     minimumReleaseAgeMinutes: number;
   },
 ): Promise<string[]> => {
-  const resolved =
-    lockfile === undefined ? undefined : parseLockfilePackages(lockfile);
   const inLockfile = entries.filter(
     (entry) => !resolved || isEntryResolved(entry, resolved),
   );

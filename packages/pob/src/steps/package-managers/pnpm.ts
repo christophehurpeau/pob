@@ -10,7 +10,11 @@ import {
   releaseAgeExclusions,
 } from "../../utils/misc.ts";
 import { fetchPublishTime } from "../../utils/npmRegistry.ts";
-import { pruneReleaseAgeEntries } from "../../utils/releaseAgeEntries.ts";
+import {
+  getResolvedOwnPackageNames,
+  parseLockfilePackages,
+  pruneReleaseAgeEntries,
+} from "../../utils/releaseAgeEntries.ts";
 import { getPnpmVersionRanges } from "./pnpmVersion.ts";
 import {
   getDeclaredPackageNames,
@@ -149,12 +153,15 @@ const writePnpmWorkspace = async (ctx: PackageContext): Promise<void> => {
   // except the own packages (pob decides them from what is installed) and the
   // ones no longer needed: not in the lockfile, or pinned to a version
   // published before the minimum release age
+  const lockfile = ctx.initial.read("pnpm-lock.yaml");
+  const resolved =
+    lockfile === undefined ? undefined : parseLockfilePackages(lockfile);
   const keptEntries = await pruneReleaseAgeEntries(
     (workspace.get<string[]>("minimumReleaseAgeExclude") ?? []).filter(
       (entry) => !isOwnPackageReleaseAgeEntry(entry),
     ),
     {
-      lockfile: ctx.initial.read("pnpm-lock.yaml"),
+      resolved,
       lookup: ctx.options.lookupPublishTime ?? fetchPublishTime,
       now: new Date(),
       minimumReleaseAgeMinutes,
@@ -162,7 +169,13 @@ const writePnpmWorkspace = async (ctx: PackageContext): Promise<void> => {
   );
   workspace.set("minimumReleaseAgeExclude", [
     ...new Set([
-      ...releaseAgeExclusions(getDeclaredPackageNames(ctx), { globs: true }),
+      ...releaseAgeExclusions(
+        new Set([
+          ...getDeclaredPackageNames(ctx),
+          ...getResolvedOwnPackageNames(resolved),
+        ]),
+        { globs: true },
+      ),
       ...keptEntries,
     ]),
   ]);

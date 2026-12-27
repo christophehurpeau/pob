@@ -752,6 +752,7 @@ allowBuilds:
 minimumReleaseAge: 3600
 minimumReleaseAgeExclude:
   - "@pob/*"
+  - pnpm-dedup
 nodeLinker: hoisted
 packages:
   - packages/*

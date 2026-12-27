@@ -510,6 +510,21 @@ describe("release age exclusions", () => {
     );
   });
 
+  test("pnpm: own packages resolved by the lockfile are exempt, not third-party ones", async () => {
+    const plan = await run({
+      files: {
+        "package.json": json({ name: "lib", version: "1.0.0" }),
+        ".yo-rc.json": libYoRc({ packageManager: "pnpm" }),
+        "pnpm-lock.yaml":
+          "lockfileVersion: '9.0'\npackages:\n  error-html@0.6.0:\n    resolution: {}\n  react@19.0.0:\n    resolution: {}\n",
+      },
+    });
+    expect(plannedContent(plan, "pnpm-workspace.yaml")).toContain(
+      "minimumReleaseAgeExclude:\n  - error-html\n",
+    );
+    expect(plannedContent(plan, "pnpm-workspace.yaml")).not.toContain("react");
+  });
+
   test("bun: exact names", async () => {
     const plan = await run({
       files: {

@@ -1967,6 +1967,8 @@ minimumReleaseAgeExclude:
   - "@pob/*"
   - pob-dependencies
   - check-package-dependencies
+  - pnpm-dedup
+  - rollup-config-external-dependencies
   - nightingale
   - nightingale-levels
   - nightingale-logger

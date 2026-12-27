@@ -361,6 +361,7 @@ nodeLinker: pnp
 npmMinimalAgeGate: 3600
 npmPreapprovedPackages:
   - "@pob/*"
+  - yarn-berry-deduplicate
 >>>>> pob-harness deleted: .yo-rc.json
 >>>>> pob-harness created: eslint.config.js
 import pobConfig from "@pob/eslint-config";

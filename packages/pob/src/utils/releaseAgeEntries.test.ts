@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { PublishTimeLookup } from "./releaseAgeEntries.ts";
 import {
+  getResolvedOwnPackageNames,
   isEntryResolved,
   isPastReleaseAge,
   parseLockfilePackages,
@@ -135,7 +136,7 @@ describe("pruneReleaseAgeEntries", () => {
   test("without a lockfile: only the release age applies", async () => {
     expect(
       await pruneReleaseAgeEntries(["foo@1.2.3", "baz@1.0.0", "other"], {
-        lockfile: undefined,
+        resolved: undefined,
         lookup,
         now,
         minimumReleaseAgeMinutes: gate,
@@ -147,8 +148,30 @@ describe("pruneReleaseAgeEntries", () => {
     expect(
       await pruneReleaseAgeEntries(
         ["@scope/bar@2.0.0", "gone@1.0.0", "foo@1.2.3", "foo"],
-        { lockfile, lookup, now, minimumReleaseAgeMinutes: gate },
+        {
+          resolved: parseLockfilePackages(lockfile),
+          lookup,
+          now,
+          minimumReleaseAgeMinutes: gate,
+        },
       ),
     ).toEqual(["@scope/bar@2.0.0", "foo"]);
+  });
+});
+
+describe("getResolvedOwnPackageNames", () => {
+  test("own packages only, without duplicates", () => {
+    expect(
+      getResolvedOwnPackageNames([
+        { name: "error-html", version: "0.6.0" },
+        { name: "react", version: "19.0.0" },
+        { name: "error-html", version: "0.5.0" },
+        { name: "@pob/root", version: "31.0.0" },
+      ]),
+    ).toEqual(["error-html", "@pob/root"]);
+  });
+
+  test("no lockfile: nothing", () => {
+    expect(getResolvedOwnPackageNames(undefined)).toEqual([]);
   });
 });

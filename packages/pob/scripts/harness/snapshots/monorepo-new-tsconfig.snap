@@ -746,6 +746,7 @@ allowBuilds:
 minimumReleaseAge: 3600
 minimumReleaseAgeExclude:
   - "@pob/*"
+  - pnpm-dedup
 nodeLinker: hoisted
 overrides:
   unhead>parse5: ^8.1.1

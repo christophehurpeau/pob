@@ -493,6 +493,7 @@ allowBuilds:
 minimumReleaseAge: 3600
 minimumReleaseAgeExclude:
   - "@pob/*"
+  - pnpm-dedup
 nodeLinker: hoisted
 savePrefix: ^
 trustPolicy: no-downgrade
