@@ -22,6 +22,8 @@ export interface ReviewtoolsWorkflowOptions {
   definitions: readonly string[];
   /** undefined without tests */
   testRunner: string | undefined;
+  /** glob of the directories that hold the sources, from the root */
+  sources: string;
   installPlaywrightBrowserCommand: string;
   mongodbBinaryCacheKeyFile: string;
   packageManagerRun: (script: string) => string;
@@ -30,28 +32,45 @@ export interface ReviewtoolsWorkflowOptions {
 
 interface Coverage {
   command: string;
+  env: Record<string, string>;
   /** the lcov file it writes */
   file: string;
 }
 
+/**
+ * The files that no test loads count too, but with bun, which cannot: without
+ * them, code without any test would not lower the coverage.
+ */
 const getCoverage = (
   testRunner: string,
-  packageManagerRun: (script: string) => string,
+  {
+    sources,
+    packageManagerRun,
+  }: Pick<ReviewtoolsWorkflowOptions, "packageManagerRun" | "sources">,
 ): Coverage => {
   switch (testRunner) {
     case "vitest":
       return {
-        command: `${packageManagerRun("test:coverage:generate")} --coverage.reporter=lcovonly`,
+        command: [
+          packageManagerRun("test:coverage:generate"),
+          "--coverage.reporter=lcovonly",
+          `'--coverage.include=${sources}/**/*.{js,jsx,ts,tsx}'`,
+          "'--coverage.exclude=**/*.stories.*'",
+        ].join(" "),
+        env: {},
         file: "coverage/lcov.info",
       };
     case "node":
       return {
         command: packageManagerRun("test:coverage:generate"),
+        // an option after the files of the script would be read as a file
+        env: { NODE_OPTIONS: "--test-coverage-include-all" },
         file: "generated-docs/coverage.lcov",
       };
     case "bun":
       return {
         command: `${packageManagerRun("test")} --coverage --coverage-reporter=lcov`,
+        env: {},
         file: "coverage/lcov.info",
       };
     default:
@@ -80,7 +99,7 @@ export const renderReviewtoolsWorkflow = (
   const coverage =
     options.testRunner === undefined
       ? undefined
-      : getCoverage(options.testRunner, options.packageManagerRun);
+      : getCoverage(options.testRunner, options);
   const coverageSteps = coverage
     ? [
         ...(options.installPlaywrightBrowserCommand
@@ -98,6 +117,9 @@ export const renderReviewtoolsWorkflow = (
         `        run: ${coverage.command}`,
         "        env:",
         "          CI: true",
+        ...Object.entries(coverage.env).map(
+          ([name, value]) => `          ${name}: ${value}`,
+        ),
         "",
         "      - name: Report the coverage",
         `        run: ${reviewtools("coverage")} ${coverage.file}`,

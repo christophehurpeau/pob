@@ -13,7 +13,8 @@ import type { Entry } from "../transpiler/exports.ts";
 import { entryName } from "../transpiler/exports.ts";
 import { generatedHeader } from "./ciTemplates.ts";
 import { renderReviewtoolsWorkflow } from "./reviewtoolsTemplate.ts";
-import { getCiOptions } from "./settings.ts";
+import { getCiOptions, getTestingOptions } from "./settings.ts";
+import { getWorkspacesPattern } from "./testing.ts";
 
 const workflowPath = ".github/workflows/reviewtools.yml";
 const cliPackage = "@reviewtools/cli";
@@ -59,6 +60,13 @@ const getDefinitions = ({ prefix, build }: BuiltLibrary): string[] =>
           `${prefix}dist/definitions/${entryName(entry).replace(/\.[jt]sx?$/, "")}.d.ts`,
       );
 
+const getSources = (ctx: PackageContext): string => {
+  const { monorepo, srcDirectory } = getTestingOptions(ctx);
+  return monorepo
+    ? `${getWorkspacesPattern(ctx.pkg.get("workspaces") ?? ["packages/*"])}/*/${srcDirectory}`
+    : srcDirectory;
+};
+
 export interface ReviewtoolsReports {
   url: string;
   /** names the reports, the packages of a monorepo being measured together */
@@ -92,6 +100,7 @@ export const getReviewtoolsReports = (
  */
 export const reviewtoolsStep = defineStep<PackageContext>({
   name: "reviewtools",
+  reads: ["pkg.workspaces"],
   writes: ["pkg.devDependencies", `files:${workflowPath}`],
   run: (ctx) => {
     if (!ctx.facts.isRoot) return;
@@ -122,6 +131,7 @@ export const reviewtoolsStep = defineStep<PackageContext>({
         bundles: libraries.map(getBundleGlob),
         definitions: libraries.flatMap(getDefinitions),
         testRunner,
+        sources: getSources(ctx),
         installPlaywrightBrowserCommand: options.playwrightBrowserTestingPath
           ? packageManagerExecWithCwd(
               packageManager,

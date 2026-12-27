@@ -67,6 +67,8 @@ describe("reviewtools", () => {
     expect(workflow).toContain(
       "reviewtools coverage --project lib coverage/lcov.info",
     );
+    // the files that no test loads count too
+    expect(workflow).toContain("'--coverage.include=src/**/*.{js,jsx,ts,tsx}'");
     expect(devDependencies?.["@reviewtools/cli"]).not.toBe("0.1.0");
   });
 
@@ -90,6 +92,7 @@ describe("reviewtools", () => {
     expect(workflow).toContain(
       "reviewtools coverage --project lib generated-docs/coverage.lcov",
     );
+    expect(workflow).toContain("NODE_OPTIONS: --test-coverage-include-all");
     expect(workflow).not.toContain("Report the size");
   });
 

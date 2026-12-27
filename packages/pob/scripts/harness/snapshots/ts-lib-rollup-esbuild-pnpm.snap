@@ -287,7 +287,7 @@ jobs:
           "dist/definitions/index.d.ts"
 
       - name: Generate Test Coverage
-        run: pnpm run test:coverage:generate --coverage.reporter=lcovonly
+        run: pnpm run test:coverage:generate --coverage.reporter=lcovonly '--coverage.include=src/**/*.{js,jsx,ts,tsx}' '--coverage.exclude=**/*.stories.*'
         env:
           CI: true
 

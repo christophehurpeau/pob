@@ -107,7 +107,7 @@ const testScripts = (context: TestCommandContext): Record<string, string> => ({
   }),
 });
 
-const getWorkspacesPattern = (workspaces: unknown): string => {
+export const getWorkspacesPattern = (workspaces: unknown): string => {
   const workspacesWithoutStar = (workspaces as string[]).map((workspace) => {
     if (!workspace.endsWith("/*")) {
       throw new Error(`Invalid workspace format: ${workspace}`);
