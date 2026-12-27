@@ -7,7 +7,7 @@ import type { JsonObject } from "../../engine/model.ts";
 import { getEntryEnvs } from "../settings.ts";
 import { getConfigBundler } from "./settings.ts";
 
-type Entry = string | { name: string; envs?: BuildEnv[] };
+export type Entry = string | { name: string; envs?: BuildEnv[] };
 
 interface ExtraEntry {
   name: string;
@@ -38,7 +38,7 @@ export interface EntryPointsOptions {
   warn: (message: string) => void;
 }
 
-const entryName = (entry: Entry): string =>
+export const entryName = (entry: Entry): string =>
   typeof entry === "string" ? entry : entry.name;
 
 type ExportTarget = Record<string, string | undefined>;

@@ -151,7 +151,12 @@ export const fixtures: Fixture[] = [
     description: "typescript library built with rollup-esbuild, pnpm, vitest",
     files: {
       ".yo-rc.json": rootYoRc({
-        project: { type: "lib", packageManager: "pnpm", ci: true },
+        project: {
+          type: "lib",
+          packageManager: "pnpm",
+          ci: true,
+          reviewtools: "https://reviewtools.example",
+        },
         lib: {
           documentation: false,
           testing: { runner: "vitest", codecov: true },

@@ -2,6 +2,7 @@ import type { PackageContext } from "../../engine/context.ts";
 import { defineStep } from "../../engine/step.ts";
 import { extractLibReadmeContent } from "../../utils/misc.ts";
 import { camelCase } from "../../utils/untyped.ts";
+import { listReviewtoolsBadges } from "../quality/reviewtoolsBadges.ts";
 import { getProjectKind } from "../settings.ts";
 import { escapeHtml as e } from "./escape.ts";
 import { getProjectLibSettings } from "./settings.ts";
@@ -17,6 +18,8 @@ export interface ReadmeOptions {
   testing: boolean;
   codecov: boolean;
   ci: boolean;
+  /** html, a line each */
+  reviewtoolsBadges: readonly string[];
   /** the hand-written body of the current README */
   content: string | undefined;
 }
@@ -38,6 +41,7 @@ const renderBadges = (options: ReadmeOptions): string[] => {
       `  <a href="https://codecov.io/gh/${e(gitAccount)}/${e(gitName)}"><img src="https://img.shields.io/codecov/c/github/${e(gitAccount)}/${e(gitName)}/main.svg?style=flat-square"></a>`,
     );
   }
+  badges.push(...options.reviewtoolsBadges.map((badge) => `  ${badge}`));
   if (options.documentation) {
     const documentationUrl = `https://${gitAccount}.github.io/${gitName}/`;
     badges.push(
@@ -113,7 +117,13 @@ export const parseGitRepository = (
 export const readmeStep = defineStep<PackageContext>({
   name: "lib:readme",
   when: (ctx) => getProjectKind(ctx) === "lib",
-  reads: ["pkg.name", "pkg.private", "pkg.description", "pkg.repository"],
+  reads: [
+    "pkg.name",
+    "pkg.private",
+    "pkg.description",
+    "pkg.repository",
+    "pkg.license",
+  ],
   writes: ["files:README.md"],
   run(ctx) {
     const { pkg } = ctx;
@@ -127,6 +137,7 @@ export const readmeStep = defineStep<PackageContext>({
       testing: settings.testing,
       codecov: settings.codecov,
       ci: !!ctx.config.project.ci,
+      reviewtoolsBadges: listReviewtoolsBadges(ctx),
     };
     ctx.output.section(
       "README.md",

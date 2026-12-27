@@ -101,6 +101,8 @@ export const ownPackages = [
   "liwi-store",
   "liwi-subscribe-store",
   "react-liwi",
+  "@reviewtools/cli",
+  "@reviewtools/shared",
 ];
 
 /**
@@ -169,6 +171,7 @@ const exactSiblingPins: Readonly<Record<string, readonly string[]>> = {
   "liwi-subscribe-store": ["liwi-store"],
   "react-liwi": ["liwi-resources-client", "liwi-store"],
   "alouette-dnd": ["alouette", "alouette-icons"],
+  "@reviewtools/cli": ["@reviewtools/shared"],
 };
 
 // bun matches exact names only (no glob): every published @pob package,
@@ -352,6 +355,17 @@ const matchFirst = (content: string, regexes: RegExp[]): string => {
   return content;
 };
 
+/** Removes the badges pob writes first under the title, see listReviewtoolsBadges */
+const removeReviewtoolsBadges = (intro: string): string => {
+  const end = "</p>";
+  const trimmed = intro.trimStart();
+  const endIndex = trimmed.indexOf(end);
+  const isBadges =
+    trimmed.startsWith('<p align="center">') &&
+    trimmed.slice(0, endIndex).includes("/api/badges/github/");
+  return isBadges ? trimmed.slice(endIndex + end.length) : intro;
+};
+
 export interface MonorepoReadmeParts {
   /** between the title and the packages table */
   intro: string;
@@ -366,10 +380,16 @@ export interface MonorepoReadmeParts {
  */
 export const extractMonorepoReadmeParts = (
   readmeFullContent: string,
+  { hasBadges }: { hasBadges: boolean },
 ): MonorepoReadmeParts => {
   const match = monorepoHeaderRegex.exec(readmeFullContent);
   if (match) {
-    return { intro: (match[1] ?? "").trim(), content: (match[2] ?? "").trim() };
+    const [, intro = ""] = match;
+    return {
+      // without badges of its own, pob keeps those written by hand
+      intro: (hasBadges ? removeReviewtoolsBadges(intro) : intro).trim(),
+      content: (match[2] ?? "").trim(),
+    };
   }
   return {
     intro: "",

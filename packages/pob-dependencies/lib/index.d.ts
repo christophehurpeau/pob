@@ -6,6 +6,7 @@ interface Dependencies {
   "@pob/pretty-pkg": "workspace:*";
   "@pob/rollup-esbuild": "workspace:*";
   "@pob/rollup-typescript": "workspace:*";
+  "@reviewtools/cli": "0.2.1";
   "@rspress/core": "2.2.1";
   "@types/node": "26.6.12";
   "@vitest/coverage-v8": "5.1.2";

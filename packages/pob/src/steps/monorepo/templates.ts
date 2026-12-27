@@ -128,11 +128,14 @@ const readmePackageRow = (pkg: JsonObject): string => {
 /** monorepo/workspaces/templates/README.md.ejs, without description */
 export const monorepoReadmeTemplate = ({
   title,
+  badges,
   packages,
   intro,
   content,
 }: {
   title: string;
+  /** html */
+  badges: readonly string[];
   packages: readonly JsonObject[];
   intro: string;
   content: string;
@@ -141,7 +144,7 @@ export const monorepoReadmeTemplate = ({
   ${escapeHtml(title)}
 </h1>
 
-${intro ? `${intro}\n\n` : ""}<h3>📦 Packages</h3>
+${badges.length > 0 ? `<p align="center">\n${badges.map((badge) => `  ${badge}\n`).join("")}</p>\n\n` : ""}${intro ? `${intro}\n\n` : ""}<h3>📦 Packages</h3>
 
 This repository is a monorepo using workspaces.
 
