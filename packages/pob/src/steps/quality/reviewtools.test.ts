@@ -50,7 +50,7 @@ const build = {
 };
 
 describe("reviewtools", () => {
-  test("measures what a library builds and publishes, and its tests", async () => {
+  test("measures what a library builds and publishes, and its coverage", async () => {
     const { plan, devDependencies } = await run({
       project: { reviewtools: url },
       lib: { testing: { runner: "vitest" } },
@@ -64,7 +64,9 @@ describe("reviewtools", () => {
     expect(workflow).toContain('"dist/*.mjs"');
     expect(workflow).toContain('"dist/definitions/index.d.ts"');
     expect(workflow).toContain('"dist/definitions/cli.d.ts"');
-    expect(workflow).toContain("--outputFile.junit=junit.xml");
+    expect(workflow).toContain(
+      "reviewtools coverage --project lib coverage/lcov.info",
+    );
     expect(devDependencies?.["@reviewtools/cli"]).not.toBe("0.1.0");
   });
 
@@ -76,16 +78,18 @@ describe("reviewtools", () => {
     const workflow = plannedContent(plan, workflowPath);
     expect(workflow).toContain('"dist/*-browser*.js"');
     expect(workflow).not.toContain("dist/*.mjs");
-    expect(workflow).not.toContain("junit");
+    expect(workflow).not.toContain("coverage");
   });
 
-  test("the reporters of node go through its environment", async () => {
+  test("node writes its coverage in another file", async () => {
     const { plan } = await run({
       project: { reviewtools: url },
       lib: { testing: { runner: "node" } },
     });
     const workflow = plannedContent(plan, workflowPath);
-    expect(workflow).toContain("NODE_OPTIONS: --test-reporter=spec");
+    expect(workflow).toContain(
+      "reviewtools coverage --project lib generated-docs/coverage.lcov",
+    );
     expect(workflow).not.toContain("Report the size");
   });
 
@@ -146,7 +150,7 @@ describe("reviewtools badges", () => {
     const workflow =
       "https://github.com/acc/lib/actions/workflows/reviewtools.yml";
     for (const [tool, label] of [
-      ["tests", "tests"],
+      ["coverage", "coverage"],
       ["size", "bundle size"],
     ] as const) {
       expect(readme).toContain(
@@ -163,7 +167,7 @@ describe("reviewtools badges", () => {
   });
 
   test("those of a monorepo are not read as its hand-written intro", () => {
-    const badge = `<a href="https://github.com/acc/lib"><img src="${url}/api/badges/github/acc/lib/tests.svg?project=lib" alt="tests"></a>`;
+    const badge = `<a href="https://github.com/acc/lib"><img src="${url}/api/badges/github/acc/lib/coverage.svg?project=lib" alt="coverage"></a>`;
     const readme = `<h1 align="center">
   lib
 </h1>

@@ -43,7 +43,7 @@ export interface ProjectConfig {
   ci?: boolean;
   /**
    * url of the reviewtools server that measures the pull requests (dependencies,
-   * size, public api, tests), only at the root and with ci. Its github app has
+   * size, public api, coverage), only at the root and with ci. Its github app has
    * to be installed on the repository
    */
   reviewtools?: string;

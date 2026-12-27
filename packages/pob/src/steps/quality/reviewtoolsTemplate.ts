@@ -28,30 +28,32 @@ export interface ReviewtoolsWorkflowOptions {
   packageManagerExec: (command: string) => string;
 }
 
-const junitFile = "junit.xml";
+interface Coverage {
+  command: string;
+  /** the lcov file it writes */
+  file: string;
+}
 
-/** The test script, that writes a junit file too. */
-const testStep = (
+const getCoverage = (
   testRunner: string,
   packageManagerRun: (script: string) => string,
-): string[] => {
-  const test = packageManagerRun("test");
+): Coverage => {
   switch (testRunner) {
     case "vitest":
-      return [
-        `        run: ${test} --reporter=default --reporter=junit --outputFile.junit=${junitFile}`,
-      ];
+      return {
+        command: `${packageManagerRun("test:coverage:generate")} --coverage.reporter=lcovonly`,
+        file: "coverage/lcov.info",
+      };
     case "node":
-      // options after the files of the script would be read as files
-      return [
-        `        run: ${test}`,
-        "        env:",
-        `          NODE_OPTIONS: --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=${junitFile}`,
-      ];
+      return {
+        command: packageManagerRun("test:coverage:generate"),
+        file: "generated-docs/coverage.lcov",
+      };
     case "bun":
-      return [
-        `        run: ${test} --reporter=junit --reporter-outfile=${junitFile}`,
-      ];
+      return {
+        command: `${packageManagerRun("test")} --coverage --coverage-reporter=lcov`,
+        file: "coverage/lcov.info",
+      };
     default:
       throw new Error(`Invalid runner: "${testRunner}"`);
   }
@@ -65,7 +67,7 @@ const multiline = (command: string, files: readonly string[]): string[] => [
 
 /**
  * What a pull request changes, compared with main: dependencies, size, public
- * api, tests. No secret: the job signs in with its own identity, which github
+ * api, coverage. No secret: the job signs in with its own identity, which github
  * does not give to the pull requests of forks nor of dependabot.
  */
 export const renderReviewtoolsWorkflow = (
@@ -75,7 +77,11 @@ export const renderReviewtoolsWorkflow = (
     options.packageManagerExec(
       `reviewtools ${command} --project ${options.project}`,
     );
-  const testSteps = options.testRunner
+  const coverage =
+    options.testRunner === undefined
+      ? undefined
+      : getCoverage(options.testRunner, options.packageManagerRun);
+  const coverageSteps = coverage
     ? [
         ...(options.installPlaywrightBrowserCommand
           ? [
@@ -88,12 +94,13 @@ export const renderReviewtoolsWorkflow = (
           ? ["", ...mongodbCache(options.mongodbBinaryCacheKeyFile)]
           : []),
         "",
-        "      - name: Test",
-        ...testStep(options.testRunner, options.packageManagerRun),
+        "      - name: Generate Test Coverage",
+        `        run: ${coverage.command}`,
+        "        env:",
+        "          CI: true",
         "",
-        "      - name: Report the tests",
-        "        if: ${{ !cancelled() }}",
-        `        run: ${reviewtools("tests")} ${junitFile}`,
+        "      - name: Report the coverage",
+        `        run: ${reviewtools("coverage")} ${coverage.file}`,
       ]
     : [];
   return `${[
@@ -155,6 +162,6 @@ export const renderReviewtoolsWorkflow = (
           ...multiline(reviewtools("api"), options.definitions),
         ]
       : []),
-    ...testSteps,
+    ...coverageSteps,
   ].join("\n")}\n`;
 };

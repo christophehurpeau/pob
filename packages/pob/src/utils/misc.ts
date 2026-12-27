@@ -355,9 +355,16 @@ const matchFirst = (content: string, regexes: RegExp[]): string => {
   return content;
 };
 
-/** the block of badges pob writes under the title, see listReviewtoolsBadges */
-const reviewtoolsBadgesRegex =
-  /<p align="center">\s*(?:<a [^>]*><img [^>]*\/api\/badges\/github\/[^>]*><\/a>\s*)+<\/p>/;
+/** Removes the badges pob writes first under the title, see listReviewtoolsBadges */
+const removeReviewtoolsBadges = (intro: string): string => {
+  const end = "</p>";
+  const trimmed = intro.trimStart();
+  const endIndex = trimmed.indexOf(end);
+  const isBadges =
+    trimmed.startsWith('<p align="center">') &&
+    trimmed.slice(0, endIndex).includes("/api/badges/github/");
+  return isBadges ? trimmed.slice(endIndex + end.length) : intro;
+};
 
 export interface MonorepoReadmeParts {
   /** between the title and the packages table */
@@ -380,10 +387,7 @@ export const extractMonorepoReadmeParts = (
     const [, intro = ""] = match;
     return {
       // without badges of its own, pob keeps those written by hand
-      intro: (hasBadges
-        ? intro.replace(reviewtoolsBadgesRegex, "")
-        : intro
-      ).trim(),
+      intro: (hasBadges ? removeReviewtoolsBadges(intro) : intro).trim(),
       content: (match[2] ?? "").trim(),
     };
   }

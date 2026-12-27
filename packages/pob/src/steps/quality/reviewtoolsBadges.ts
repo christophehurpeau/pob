@@ -24,7 +24,7 @@ export const listReviewtoolsBadges = (ctx: PackageContext): string[] => {
   const workflow = `https://github.com/${name}/actions/workflows/reviewtools.yml`;
   const server = reports.url.replace(/\/$/, "");
   return [
-    ...(reports.testRunner ? [{ tool: "tests", label: "tests" }] : []),
+    ...(reports.testRunner ? [{ tool: "coverage", label: "coverage" }] : []),
     ...(reports.libraries.length > 0
       ? [{ tool: "size", label: "bundle size" }]
       : []),
