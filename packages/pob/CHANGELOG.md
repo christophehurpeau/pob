@@ -3,6 +3,11 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [43.0.1](https://github.com/christophehurpeau/pob/compare/pob%4043.0.0...pob%4043.0.1) (2026-12-27)
+
+Version bump for dependency: @pob/root
+
+
 ## [43.0.0](https://github.com/christophehurpeau/pob/compare/pob%4042.2.0...pob%4043.0.0) (2026-12-27)
 
 ### ⚠ BREAKING CHANGES

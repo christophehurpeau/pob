@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [31.0.1](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4031.0.0...%40pob%2Froot%4031.0.1) (2026-12-27)
+
+### Bug Fixes
+
+* **root:** do not leave the deploy key on disk while dependencies run ([#3074](https://github.com/christophehurpeau/pob/issues/3074))
+
 ## [31.0.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4030.2.0...%40pob%2Froot%4031.0.0) (2026-12-27)
 
 ### Features
