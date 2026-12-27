@@ -44,7 +44,8 @@ export interface ProjectConfig {
   /**
    * url of the reviewtools server that measures the pull requests (dependencies,
    * size, public api, coverage), only at the root and with ci. Its github app has
-   * to be installed on the repository
+   * to be installed on the repository. The audit sends the names and the versions
+   * of all the packages of the lockfile to the npm registry, private ones included
    */
   reviewtools?: string;
   /** see https://yarnpkg.com/features/caching#offline-mirror, default true */

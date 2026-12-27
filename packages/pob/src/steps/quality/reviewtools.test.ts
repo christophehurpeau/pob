@@ -59,7 +59,7 @@ describe("reviewtools", () => {
     const workflow = plannedContent(plan, workflowPath);
     expect(workflow).toContain(`REVIEWTOOLS_URL: "${url}"`);
     expect(workflow).toContain(
-      "run: pnpm exec reviewtools dependencies --project lib\n",
+      "run: pnpm exec reviewtools dependencies --project lib --audit\n",
     );
     expect(workflow).toContain('"dist/*.mjs"');
     expect(workflow).toContain('"dist/definitions/index.d.ts"');

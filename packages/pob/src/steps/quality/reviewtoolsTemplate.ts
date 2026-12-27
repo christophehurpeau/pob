@@ -162,7 +162,7 @@ export const renderReviewtoolsWorkflow = (
     ...namedInstall({ ...options, withNpm: true }),
     "",
     "      - name: Report the dependencies",
-    `        run: ${reviewtools("dependencies")}`,
+    `        run: ${reviewtools("dependencies")} --audit`,
     ...(options.build
       ? [
           "",
