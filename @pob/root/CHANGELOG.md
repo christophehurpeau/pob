@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [31.2.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4031.1.0...%40pob%2Froot%4031.2.0) (2026-12-27)
+
+### Features
+
+* **pob:** audit the dependencies in the reviewtools workflow ([#3079](https://github.com/christophehurpeau/pob/issues/3079))
+
+Version bump for dependency: @pob/version
+
+
 ## [31.1.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4031.0.1...%40pob%2Froot%4031.1.0) (2026-12-27)
 
 ### Features

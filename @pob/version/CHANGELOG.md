@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [10.2.2](https://github.com/christophehurpeau/pob/compare/%40pob%2Fversion%4010.2.1...%40pob%2Fversion%4010.2.2) (2026-12-27)
+
+### Bug Fixes
+
+* **deps:** update dependency nightingale to v19.0.1 ([#3077](https://github.com/christophehurpeau/pob/issues/3077))
+
 ## [10.2.1](https://github.com/christophehurpeau/pob/compare/%40pob%2Fversion%4010.2.0...%40pob%2Fversion%4010.2.1) (2026-12-27)
 
 ### Bug Fixes

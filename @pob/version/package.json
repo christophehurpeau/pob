@@ -1,6 +1,6 @@
 {
   "name": "@pob/version",
-  "version": "10.2.1",
+  "version": "10.2.2",
   "description": "simple versioning using conventional commits",
   "keywords": [
     "bun",

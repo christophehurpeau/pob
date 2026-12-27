@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [43.3.0](https://github.com/christophehurpeau/pob/compare/pob%4043.2.0...pob%4043.3.0) (2026-12-27)
+
+### Features
+
+* **pob:** audit the dependencies in the reviewtools workflow ([#3079](https://github.com/christophehurpeau/pob/issues/3079))
+
+Version bump for dependency: @pob/root
+
+
 ## [43.2.0](https://github.com/christophehurpeau/pob/compare/pob%4043.1.0...pob%4043.2.0) (2026-12-27)
 
 ### Features
