@@ -365,6 +365,22 @@ trustPolicyExclude:
     expect(content.endsWith("# end\n")).toBe(true);
   });
 
+  test("documentation: overrides the vulnerable parse5, keeps the others", async () => {
+    const plan = await run({
+      files: {
+        ...pnpmFiles,
+        ".yo-rc.json": yoRc({
+          project: { type: "lib", packageManager: "pnpm", ci: true },
+          lib: { documentation: true },
+        }),
+        "pnpm-workspace.yaml": "overrides:\n  foo: 1.0.0\n",
+      },
+    });
+    expect(plannedContent(plan, "pnpm-workspace.yaml")).toContain(
+      "overrides:\n  foo: 1.0.0\n  unhead>parse5: ^8.1.1\n",
+    );
+  });
+
   test("merges pnpm-workspace.yaml and removes the lockfile document", async () => {
     const plan = await run({
       files: {

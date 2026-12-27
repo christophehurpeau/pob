@@ -756,6 +756,8 @@ minimumReleaseAgeExclude:
   - nightingale-levels
   - nightingale-types
 nodeLinker: hoisted
+overrides:
+  unhead>parse5: ^8.1.1
 packages:
   - packages/*
 savePrefix: ^
