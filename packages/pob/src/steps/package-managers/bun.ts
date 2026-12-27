@@ -1,6 +1,7 @@
 import type { PackageContext } from "../../engine/context.ts";
 import { defineStep } from "../../engine/step.ts";
-import { minimumReleaseAgeExcludeNames } from "../../utils/misc.ts";
+import { releaseAgeExclusions } from "../../utils/misc.ts";
+import { getDeclaredPackageNames, releaseAgeReads } from "./shared.ts";
 
 export const bunfigTemplate = ({
   minimumReleaseAgeExcludes,
@@ -24,13 +25,17 @@ export const isBunEnabled = (ctx: PackageContext): boolean =>
 /** pob:core:bun: bunfig.toml */
 export const bunStep = defineStep<PackageContext>({
   name: "bun",
+  reads: releaseAgeReads,
   writes: ["files:bunfig.toml", "files:bun.lock"],
   run(ctx) {
     if (isBunEnabled(ctx)) {
       ctx.output.owned(
         "bunfig.toml",
         bunfigTemplate({
-          minimumReleaseAgeExcludes: minimumReleaseAgeExcludeNames,
+          minimumReleaseAgeExcludes: releaseAgeExclusions(
+            getDeclaredPackageNames(ctx),
+            { globs: false },
+          ),
         }),
       );
     } else {

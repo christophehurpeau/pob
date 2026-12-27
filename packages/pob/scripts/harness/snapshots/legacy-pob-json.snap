@@ -358,15 +358,6 @@ nodeLinker: node-modules
 npmMinimalAgeGate: 3600
 npmPreapprovedPackages:
   - "@pob/*"
-  - pob
-  - pob-dependencies
-  - check-package-dependencies
-  - alouette
-  - alouette-icons
-  - nightingale
-  - nightingale-logger
-  - nightingale-levels
-  - nightingale-types
 >>>>> pob-harness deleted: .yo-rc.json
 >>>>> pob-harness created: eslint.config.js
 import pobConfig from "@pob/eslint-config";

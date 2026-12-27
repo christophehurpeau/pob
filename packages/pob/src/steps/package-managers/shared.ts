@@ -1,7 +1,9 @@
 import { spawnSync } from "node:child_process";
 import sortObject from "@pob/sort-object";
 import { FAILSAFE_SCHEMA, dump, loadAll } from "js-yaml";
+import type { PackageContext } from "../../engine/context.ts";
 import type { JsonObject, TrackedJson } from "../../engine/model.ts";
+import { ownPackages, pobScopePackages } from "../../utils/misc.ts";
 
 const isObject = (value: unknown): value is JsonObject =>
   value !== null && typeof value === "object" && !Array.isArray(value);
@@ -19,6 +21,47 @@ export const parseYamlConfig =
     });
     return isObject(document) ? document : {};
   };
+
+const dependencyFields = [
+  "dependencies",
+  "devDependencies",
+  "peerDependencies",
+  "optionalDependencies",
+] as const;
+
+const releaseAgePackages = [...ownPackages, ...pobScopePackages];
+
+/**
+ * Declared paths of the own packages, not the whole dependency fields: yarn
+ * writes devDependencies.pinst, which would make pnpm and yarn wait for each
+ * other.
+ */
+export const releaseAgeReads: readonly string[] = releaseAgePackages.flatMap(
+  (name) => dependencyFields.map((field) => `pkg.${field}.${name}`),
+);
+
+/**
+ * Own packages declared in the package.json of the root or of a workspace
+ * package (already generated: read as they are).
+ */
+export const getDeclaredPackageNames = (
+  ctx: PackageContext,
+): ReadonlySet<string> => {
+  const declaredInWorkspaces = ctx.workspacePackages.map(({ pkg }) =>
+    pkg.snapshot(),
+  );
+  return new Set(
+    releaseAgePackages.filter((name) =>
+      dependencyFields.some(
+        (field) =>
+          ctx.pkg.get(`${field}.${name}`) !== undefined ||
+          declaredInWorkspaces.some((pkg) =>
+            Object.hasOwn((pkg[field] as JsonObject | undefined) ?? {}, name),
+          ),
+      ),
+    ),
+  );
+};
 
 export const serializeYamlConfig = (model: TrackedJson): string =>
   dump(sortObject(model.snapshot()), { lineWidth: 9999 });

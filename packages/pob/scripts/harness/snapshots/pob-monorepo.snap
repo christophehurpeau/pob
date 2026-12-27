@@ -1965,15 +1965,16 @@ allowBuilds:
 minimumReleaseAge: 3600
 minimumReleaseAgeExclude:
   - "@pob/*"
-  - pob
   - pob-dependencies
   - check-package-dependencies
+  - nightingale
+  - nightingale-levels
+  - nightingale-logger
+  - nightingale-types
+  - alp-rollup-plugin-config
+  - pob
   - alouette
   - alouette-icons
-  - nightingale
-  - nightingale-logger
-  - nightingale-levels
-  - nightingale-types
   # Renovate security update: js-yaml@5.4.1
   - js-yaml@5.4.1
   # Renovate security update: vitest@4.1.11

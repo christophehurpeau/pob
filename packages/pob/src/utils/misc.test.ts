@@ -1,5 +1,9 @@
 import { describe, expect, test } from "vitest";
-import { parseGitUrl, parseRepositoryUrl } from "./misc.ts";
+import {
+  parseGitUrl,
+  parseRepositoryUrl,
+  releaseAgeExclusions,
+} from "./misc.ts";
 
 describe("parseGitUrl", () => {
   test.each([
@@ -82,5 +86,66 @@ describe("parseRepositoryUrl", () => {
     "https://github.com/a/b/c.git",
   ])("unknown or invalid: %s", (url) => {
     expect(parseRepositoryUrl(url)).toBeUndefined();
+  });
+});
+
+describe("releaseAgeExclusions", () => {
+  test("nothing installed: nothing excluded", () => {
+    expect(releaseAgeExclusions(new Set(), { globs: true })).toEqual([]);
+    expect(releaseAgeExclusions(new Set(), { globs: false })).toEqual([]);
+  });
+
+  test("not an own package: nothing excluded", () => {
+    expect(releaseAgeExclusions(new Set(["react"]), { globs: true })).toEqual(
+      [],
+    );
+  });
+
+  test("a package brings the packages it is pinned to", () => {
+    expect(
+      releaseAgeExclusions(new Set(["nightingale-logger"]), { globs: true }),
+    ).toEqual([
+      "nightingale-levels",
+      "nightingale-logger",
+      "nightingale-types",
+    ]);
+  });
+
+  test("pins are followed transitively", () => {
+    expect(
+      releaseAgeExclusions(new Set(["nightingale-console"]), { globs: true }),
+    ).toEqual([
+      "nightingale",
+      "nightingale-console",
+      "nightingale-levels",
+      "nightingale-logger",
+      "nightingale-types",
+    ]);
+  });
+
+  test("@pob scope: a glob, or the installed exact names for bun", () => {
+    const installed = new Set(["@pob/root", "pob"]);
+    expect(releaseAgeExclusions(installed, { globs: true })).toEqual([
+      "@pob/*",
+      "pob",
+    ]);
+    expect(releaseAgeExclusions(installed, { globs: false })).toEqual([
+      "@pob/root",
+      "pob",
+    ]);
+  });
+
+  test("order of the data, without duplicates", () => {
+    expect(
+      releaseAgeExclusions(
+        new Set(["nightingale-types", "nightingale", "nightingale-levels"]),
+        { globs: true },
+      ),
+    ).toEqual([
+      "nightingale",
+      "nightingale-levels",
+      "nightingale-logger",
+      "nightingale-types",
+    ]);
   });
 });

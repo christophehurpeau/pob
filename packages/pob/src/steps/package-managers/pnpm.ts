@@ -6,12 +6,14 @@ import type { JsonObject } from "../../engine/model.ts";
 import { defineStep } from "../../engine/step.ts";
 import {
   isVscodeExtensionApp,
-  minimumReleaseAgeExcludePatterns,
+  releaseAgeExclusions,
 } from "../../utils/misc.ts";
 import { getPnpmVersionRanges } from "./pnpmVersion.ts";
 import {
+  getDeclaredPackageNames,
   keepYamlComments,
   parseYamlConfig,
+  releaseAgeReads,
   serializeYamlConfig,
 } from "./shared.ts";
 
@@ -141,7 +143,7 @@ const writePnpmWorkspace = (ctx: PackageContext): void => {
   // keeps the entries added by renovate for security updates, or by hand
   workspace.set("minimumReleaseAgeExclude", [
     ...new Set([
-      ...minimumReleaseAgeExcludePatterns,
+      ...releaseAgeExclusions(getDeclaredPackageNames(ctx), { globs: true }),
       ...(workspace.get<string[]>("minimumReleaseAgeExclude") ?? []),
     ]),
   ]);
@@ -174,7 +176,7 @@ const writePnpmWorkspace = (ctx: PackageContext): void => {
 export const pnpmStep = defineStep<PackageContext>({
   name: "pnpm",
   // MonorepoWorkspaces sets workspaces: the yeoman generator read it before
-  reads: ["pkg.workspaces"],
+  reads: ["pkg.workspaces", ...releaseAgeReads],
   writes: [
     "pkg.packageManager",
     "pkg.devEngines.packageManager",

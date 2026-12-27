@@ -586,15 +586,6 @@ allowBuilds:
 minimumReleaseAge: 3600
 minimumReleaseAgeExclude:
   - "@pob/*"
-  - pob
-  - pob-dependencies
-  - check-package-dependencies
-  - alouette
-  - alouette-icons
-  - nightingale
-  - nightingale-logger
-  - nightingale-levels
-  - nightingale-types
 nodeLinker: hoisted
 overrides:
   unhead>parse5: ^8.1.1
