@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { assertYarnBerry } from "../../lib/assert-yarn-berry.js";
 import { getPackageManagerCommands } from "./packageManagerHelpers.js";
+import { writeFileIfChanged } from "./writeFileIfChanged.js";
 
 // this workflow only exists to commit the build output back to the branch.
 const hasBuildOutputInGit = () => {
@@ -38,7 +39,7 @@ const installWorkflow = (
   condition = true,
 ) => {
   if (condition) {
-    fs.writeFileSync(
+    writeFileIfChanged(
       path.resolve(`.github/workflows/${workflowName}.yml`),
       fs
         .readFileSync(

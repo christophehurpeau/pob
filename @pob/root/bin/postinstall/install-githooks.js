@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { assertYarnBerry } from "../../lib/assert-yarn-berry.js";
 import { getPackageManagerCommands } from "./packageManagerHelpers.js";
+import { writeFileIfChanged } from "./writeFileIfChanged.js";
 
 const ensureLegacyHuskyConfigDeleted = () => {
   try {
@@ -25,7 +26,7 @@ const ensureHuskyNotInDevDependencies = (pkg) => {
 };
 
 const writeHook = (hookName, hookContent) => {
-  fs.writeFileSync(
+  writeFileIfChanged(
     path.resolve(`.git-hooks/${hookName}`),
     `#!/usr/bin/env sh
 [ "$POB_GIT_HOOKS" = "2" ] && set -x

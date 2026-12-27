@@ -1,4 +1,4 @@
-import fs from "node:fs";
+import { writeFileIfChanged } from "./writeFileIfChanged.js";
 
 const addPobRootPostinstallInScript = (pkg, scriptName) => {
   if (!pkg.scripts[scriptName]) {
@@ -22,5 +22,5 @@ export default function installScripts({ pkg, pm }) {
     addPobRootPostinstallInScript(pkg, "prepare");
   }
 
-  fs.writeFileSync("package.json", `${JSON.stringify(pkg, null, 2)}\n`, "utf8");
+  writeFileIfChanged("package.json", `${JSON.stringify(pkg, null, 2)}\n`);
 }

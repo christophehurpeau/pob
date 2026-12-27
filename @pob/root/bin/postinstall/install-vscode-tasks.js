@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import JSON5 from "json5";
 import { format } from "oxfmt";
+import { writeFileIfChanged } from "./writeFileIfChanged.js";
 
 function readJSON5(path, defaults = null) {
   try {
@@ -121,5 +122,5 @@ export default async function installVscodeTasks({ pkg }) {
     { printWidth: 80 },
   );
   fs.mkdirSync(".vscode", { recursive: true });
-  fs.writeFileSync(".vscode/tasks.json", formattedTasksFile);
+  writeFileIfChanged(".vscode/tasks.json", formattedTasksFile);
 }
