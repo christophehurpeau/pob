@@ -314,8 +314,8 @@ importers:
         specifier: 7.1.6
         version: 7.1.6
       nightingale:
-        specifier: 19.0.0
-        version: 19.0.0
+        specifier: 19.0.1
+        version: 19.0.1
       semver:
         specifier: 7.8.6
         version: 7.8.6
@@ -3990,20 +3990,20 @@ packages:
   neo-async@2.6.2:
     resolution: {integrity: sha512-Yd3UES5mWCSqR+qNT93S3UoYUkqAZ9lLg8a7g9rimsWmYGK8cVToA4/sF3RrshdyV3sAGMXVUmpMYOw+dLpOuw==}
 
-  nightingale-levels@19.0.0:
-    resolution: {integrity: sha512-Y5sQEaWgZN33OzvDLK6u5sYuVvr5iyCpJLQvmmXFS1jkLTa/k2xlclYbBgG9DOUsks1O9M9uO+vwoUxVsyAzpA==}
+  nightingale-levels@19.0.1:
+    resolution: {integrity: sha512-ayR/v4O4D4CR8VKxD9ZD/+LgCxKxHK4NGBhI4Oa3MBNEGFU3j4KO39CVGfav3GQWCaK5/dZr28vs9cl6DUIStw==}
     engines: {node: ^24.24.0 || >=26.15.0}
 
-  nightingale-logger@19.0.0:
-    resolution: {integrity: sha512-yltS+E0c6ljigL3Vvl7G50HZ3MfW8PntVaIwI8tJ+omQu+XeRWWLqtaJRX3FQcWhTCYTQdpp3CLsOE5pxeZ2fQ==}
+  nightingale-logger@19.0.1:
+    resolution: {integrity: sha512-j53Lov4jV1BNuyqV9DNL1dD6OvoM8JfyWTDOOaeRF2DV9XYF8OtIlAWCawVBRw5Fmn3otwgcEaEOzOHb1Fnr+Q==}
     engines: {node: ^24.24.0 || >=26.15.0}
 
-  nightingale-types@19.0.0:
-    resolution: {integrity: sha512-BoKo6+gKoJ9YKUFj3HJ10hL6XohrIwDZpzuEg3zxyF12X9M6rHV/ORABNkMeh45HG40q+mVae5kDgaQsjHWk0A==}
+  nightingale-types@19.0.1:
+    resolution: {integrity: sha512-22AS2nM5vkfrkPZWXw5YyO+J6CXEYbHCJdd7IFUNaGe9GLINjIZGX95MpEiqsk0XF0hL7P8PZUwMVEbgvfkL3Q==}
     engines: {node: ^24.24.0 || >=26.15.0}
 
-  nightingale@19.0.0:
-    resolution: {integrity: sha512-DLmEHXIUOCQcMD6VsZNB4QBsEnpopekMOueuKByt9F6KKgXKS6QNHKSC9PrbKkSAJ2dvwY7BmLlzSsrzJTA+pw==}
+  nightingale@19.0.1:
+    resolution: {integrity: sha512-LfZE6CJJKVxTH8wc3Jc5GaVZqVOlXbTCa7FvD+Do6HvupKCjDVx6fiwmIOFZ0KSSKJV0iTI+VsIF8Uwy/Jf8wQ==}
     engines: {node: ^24.24.0 || >=26.15.0}
 
   node-releases@2.0.57:
@@ -8381,25 +8381,25 @@ snapshots:
 
   neo-async@2.6.2: {}
 
-  nightingale-levels@19.0.0: {}
+  nightingale-levels@19.0.1: {}
 
-  nightingale-logger@19.0.0:
+  nightingale-logger@19.0.1:
     dependencies:
       '@types/node': 26.6.12
-      nightingale-levels: 19.0.0
-      nightingale-types: 19.0.0
+      nightingale-levels: 19.0.1
+      nightingale-types: 19.0.1
 
-  nightingale-types@19.0.0:
+  nightingale-types@19.0.1:
     dependencies:
-      nightingale-levels: 19.0.0
+      nightingale-levels: 19.0.1
 
-  nightingale@19.0.0:
+  nightingale@19.0.1:
     dependencies:
       '@types/node': 26.6.12
       ansi-styles: 7.0.0
-      nightingale-levels: 19.0.0
-      nightingale-logger: 19.0.0
-      nightingale-types: 19.0.0
+      nightingale-levels: 19.0.1
+      nightingale-logger: 19.0.1
+      nightingale-types: 19.0.1
 
   node-releases@2.0.57: {}
 
