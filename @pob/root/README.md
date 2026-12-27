@@ -25,6 +25,13 @@ npm install --save @pob/root
 npx pob
 ```
 
+## Documentation checks
+
+`pob-docs` checks the pages of a documentation site (`website/`) and the agent skills published with a package (`skills/`). Each one lists the files it documents in the `sources` of its frontmatter.
+
+- `pob-docs check` fails when a source no longer exists, when the frontmatter is invalid, when a TypeScript code block does not compile against the sources (`ts no-check` skips one), or when no page names a public export. `@internal` and `@deprecated` exports are left out.
+- `pob-docs status [--base <ref>]` lists the pages and skills whose sources changed since a git ref, the last release by default.
+
 ## Claude Code hooks
 
 pob registers these hooks in `.claude/settings.json`:

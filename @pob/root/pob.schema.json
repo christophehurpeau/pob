@@ -38,7 +38,11 @@
       "type": "object",
       "properties": {
         "documentation": {
-          "description": "generated documentation",
+          "description": "documentation site: the markdown pages of website/, on github pages",
+          "type": "boolean"
+        },
+        "skills": {
+          "description": "agent skills in skills/, published with the package",
           "type": "boolean"
         },
         "testing": {
@@ -121,7 +125,14 @@
           "anyOf": [{ "type": "string" }, { "const": false }, { "const": true }]
         },
         "codecov": { "type": "boolean" },
-        "documentation": { "type": "boolean" },
+        "documentation": {
+          "description": "documentation site: the markdown pages of website/, on github pages",
+          "type": "boolean"
+        },
+        "skills": {
+          "description": "agent skills in the skills/ of the packages, published with them",
+          "type": "boolean"
+        },
         "typescript": {
           "anyOf": [
             { "const": false },
