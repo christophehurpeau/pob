@@ -1,3 +1,5 @@
+import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import type { PackageContext } from "../../engine/context.ts";
 import type { JsonObject } from "../../engine/model.ts";
 import { defineStep } from "../../engine/step.ts";
@@ -5,6 +7,12 @@ import { getVscePackageCommand } from "../../utils/misc.ts";
 import { packageManagerRun } from "../../utils/packageManager.ts";
 import { getAppSettings, getProjectKind } from "../settings.ts";
 import { escapeHtml } from "./escape.ts";
+import {
+  createAppJson,
+  htmlTemplate,
+  isExpoBeforeServerDocument,
+  updateExpoPlugins,
+} from "./expo.ts";
 import { planUntrackBuild } from "./gitIndex.ts";
 import type { ProjectAppSettings } from "./settings.ts";
 import { getProjectAppSettings, shouldEnableHashSlash } from "./settings.ts";
@@ -190,6 +198,70 @@ export const appViteStep = defineStep<PackageContext>({
 });
 
 const appEntryPath = "src/AppEntry.tsx";
+const htmlPath = "src/app/+html.tsx";
+const appJsonPath = "app.json";
+
+const htmlFileNames = ["tsx", "ts", "jsx", "js"].map(
+  (extension) => `src/app/+html.${extension}`,
+);
+
+const appConfigFileNames = [
+  appJsonPath,
+  "app.config.js",
+  "app.config.ts",
+  "app.config.cjs",
+  "app.config.mjs",
+];
+
+/** expo-router uses src/app as soon as it exists: it would hide app/ */
+const hasRootRoutes = (ctx: PackageContext): boolean =>
+  ctx.initial.isDirectory("app") && !ctx.initial.isDirectory("src/app");
+
+const isNewExpoApp = (ctx: PackageContext): boolean =>
+  !["app", "src/app", ...appConfigFileNames].some((filePath) =>
+    ctx.initial.exists(filePath),
+  );
+
+const seedExpoHtml = (ctx: PackageContext): void => {
+  if (
+    hasRootRoutes(ctx) ||
+    htmlFileNames.some((fileName) => ctx.initial.exists(fileName)) ||
+    isExpoBeforeServerDocument(ctx.pkg.get(["dependencies", "expo"]))
+  ) {
+    return;
+  }
+  ctx.output.seed(htmlPath, htmlTemplate, { format: "oxfmt" });
+};
+
+/** app.json belongs to the app: only what an SDK upgrade needs is changed */
+const updateAppJson = (ctx: PackageContext): void => {
+  if (isNewExpoApp(ctx)) {
+    const name = ctx.pkg.get<string>("name") ?? path.basename(ctx.dir);
+    ctx.output.seed(appJsonPath, createAppJson(name), { format: "oxfmt" });
+    return;
+  }
+  let content;
+  try {
+    content = ctx.initial.readJson(appJsonPath);
+  } catch {
+    ctx.warn(`${appJsonPath} is not valid JSON: left unchanged`);
+    return;
+  }
+  if (!content) return;
+  const appJson = ctx.model("appJson", appJsonPath);
+  const pluginsPath = content.expo ? ["expo", "plugins"] : ["plugins"];
+  const plugins = appJson.get(pluginsPath);
+  if (!Array.isArray(plugins)) return;
+  const updated = updateExpoPlugins(plugins);
+  if (isDeepStrictEqual(updated, plugins)) return;
+  appJson.set(pluginsPath, updated);
+  ctx.output.merged(
+    appJsonPath,
+    appJson,
+    (model) => JSON.stringify(model.snapshot(), null, 2),
+    { format: "oxfmt" },
+  );
+};
 
 /**
  * pob:app:expo. main is always src/AppEntry.tsx, which imports expo-router's
@@ -199,10 +271,20 @@ const appEntryPath = "src/AppEntry.tsx";
 export const appExpoStep = defineStep<PackageContext>({
   name: "app:expo",
   when: (ctx) => isApp(ctx) && ctx.config.app?.type === "expo",
-  writes: ["pkg.main", `files:${appEntryPath}`],
+  reads: ["pkg.name", "pkg.dependencies.expo"],
+  writes: [
+    "pkg.main",
+    "appJson.expo.plugins",
+    "appJson.plugins",
+    `files:${appEntryPath}`,
+    `files:${htmlPath}`,
+    `files:${appJsonPath}`,
+  ],
   run(ctx) {
     ctx.pkg.set("main", `./${appEntryPath}`);
     ctx.output.seed(appEntryPath, 'import "expo-router/entry";\n');
+    seedExpoHtml(ctx);
+    updateAppJson(ctx);
   },
 });
 
