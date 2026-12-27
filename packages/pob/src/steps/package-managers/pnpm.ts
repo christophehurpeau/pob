@@ -23,6 +23,17 @@ const trustedBuilds = ["esbuild"];
 /** installs the binary vsce verifies the signature of a package with */
 const vscodeExtensionTrustedBuilds = ["@vscode/vsce-sign"];
 
+/**
+ * @rspress/core > unhead 2 asks for parse5 7, which has a vulnerability only
+ * fixed in 8.1.1 (GHSA-wp8c-jm64-5g84): the dependency review fails on it.
+ */
+const documentationOverrides = { "unhead>parse5": "^8.1.1" };
+
+const hasDocumentation = (ctx: PackageContext): boolean =>
+  !!(ctx.facts.isMonorepoRoot
+    ? ctx.config.monorepo?.documentation
+    : ctx.config.lib?.documentation);
+
 const hasVscodeExtension = (ctx: PackageContext): boolean =>
   isVscodeExtensionApp(ctx.config) ||
   ctx.workspacePackages.some((workspacePackage) =>
@@ -143,6 +154,12 @@ const writePnpmWorkspace = (ctx: PackageContext): void => {
   // true by default, deprecated: pnpm 13 does not read it
   workspace.delete("dedupePeerDependents");
   workspace.set("nodeLinker", "hoisted");
+  if (hasDocumentation(ctx)) {
+    workspace.set("overrides", {
+      ...workspace.get<JsonObject>("overrides"),
+      ...documentationOverrides,
+    });
+  }
 
   const initialContent = ctx.initial.read("pnpm-workspace.yaml");
   output.merged(
