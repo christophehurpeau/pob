@@ -22,7 +22,7 @@
           "type": "boolean"
         },
         "reviewtools": {
-          "description": "url of the reviewtools server that measures the pull requests (dependencies,\nsize, public api, coverage), only at the root and with ci. Its github app has\nto be installed on the repository",
+          "description": "url of the reviewtools server that measures the pull requests (dependencies,\nsize, public api, coverage), only at the root and with ci. Its github app has\nto be installed on the repository. The audit sends the names and the versions\nof all the packages of the lockfile to the npm registry, private ones included",
           "type": "string"
         },
         "disableYarnGitCache": {
