@@ -26,6 +26,20 @@ yarn @pob/version version --help
 
 `--create-release=github` creates releases with the `gh` CLI and requires `GH_TOKEN` by default. Locally, `--gh-session` uses the `gh` CLI session instead (checked with `gh auth status`, run `gh auth login` first). `gh` may still use a token from the environment: see [`gh help environment`](https://cli.github.com/manual/gh_help_environment).
 
+## Publish
+
+`pob-version publish` publishes to npm the public packages of a pnpm repository, in the versions npm does not have. It is what the release workflow of pob runs, with `--provenance`.
+
+A [trusted publisher](https://docs.npmjs.com/trusted-publishers) can only be set on a package that exists on npm, so the first version of a new package is [staged](https://docs.npmjs.com/staged-publishing) instead, and the summary of the job lists what is left to do:
+
+```bash
+npm stage list <package>
+npm stage approve <stage-id>
+npm trust github <package> --repo <owner/repo> --file release.yml --allow-publish --allow-stage-publish
+```
+
+Staging a new package takes a token, in `NPM_STAGE_TOKEN`: a granular access token that can only stage packages, on all packages, as the new one cannot be selected yet. It is used for nothing else. Without it, the other packages are published, then the command fails and names the new ones.
+
 ## Example with Github Action, for a simple repository
 
 ```yml

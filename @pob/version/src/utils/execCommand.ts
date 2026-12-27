@@ -167,6 +167,7 @@ export const execCommand = (
   workspace: Workspace,
   commandAndArgs: string[],
   stdo: "inherit" | "pipe" = "pipe",
+  env: typeof process.env = process.env,
 ): ReturnType<typeof execvp> => {
   const [command, ...args] = commandAndArgs;
   if (command === undefined) {
@@ -174,6 +175,7 @@ export const execCommand = (
   }
   return execvp(command, args, {
     cwd: workspace.cwd,
+    env,
     strict: true,
     stdo,
   });

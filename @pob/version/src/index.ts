@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { program } from "commander";
 
+import "./commands/publish.ts";
 import "./commands/version.ts";
 
 // relative to dist directory

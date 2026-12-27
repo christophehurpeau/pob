@@ -98,9 +98,9 @@ const publishLines = (
           ? "yarn workspaces foreach --all --parallel --no-private npm publish --tolerate-republish --provenance"
           : "yarn npm publish --provenance";
       case "pnpm":
-        return isMonorepo
-          ? "pnpm -r publish --no-git-checks --provenance"
-          : "pnpm publish --no-git-checks --provenance";
+        // stages the first version of a new package: npm only trusts the
+        // workflow for a package that exists
+        return `${packageManagerExec(packageManager, "pob-version")} publish --provenance`;
       case "bun":
       case "npm":
         return undefined;
@@ -115,6 +115,12 @@ const publishLines = (
     "        if: github.ref == 'refs/heads/main' && !inputs.dry-run",
     "        run: |",
     `          ${command}`,
+    ...(packageManager === "pnpm"
+      ? [
+          "        env:",
+          `          NPM_STAGE_TOKEN: ${githubExpression("secrets.NPM_STAGE_TOKEN")}`,
+        ]
+      : []),
   ];
 };
 
