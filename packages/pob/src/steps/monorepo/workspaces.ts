@@ -5,6 +5,7 @@ import { defineStep } from "../../engine/step.ts";
 import { getWorkspaceGlobs } from "../../engine/workspace.ts";
 import { extractMonorepoReadmeParts } from "../../utils/misc.ts";
 import { getPnpmVersionRanges } from "../package-managers/pnpmVersion.ts";
+import { listReviewtoolsBadges } from "../quality/reviewtoolsBadges.ts";
 import { workspacePkg } from "./packages.ts";
 import { isMonorepoRoot } from "./settings.ts";
 import { monorepoReadmeTemplate } from "./templates.ts";
@@ -86,7 +87,7 @@ const getReadmePackages = (
 export const monorepoWorkspacesStep = defineStep<PackageContext>({
   name: "monorepo-workspaces",
   when: isMonorepoRoot,
-  reads: ["pkg.name", "pkg.description"],
+  reads: ["pkg.name", "pkg.description", "pkg.repository", "pkg.license"],
   writes: [
     "pkg.engines.npm",
     "pkg.engines.pnpm",
@@ -112,15 +113,19 @@ export const monorepoWorkspacesStep = defineStep<PackageContext>({
       ctx,
       getWorkspaceGlobs({ workspaces: pkg.get("workspaces") }),
     );
+    const badges = listReviewtoolsBadges(ctx);
     ctx.output.section(
       "README.md",
       (current) =>
         monorepoReadmeTemplate({
           title,
+          badges,
           packages,
           ...(current === undefined
             ? { intro: "", content: "" }
-            : extractMonorepoReadmeParts(current)),
+            : extractMonorepoReadmeParts(current, {
+                hasBadges: badges.length > 0,
+              })),
         }),
       { format: "oxfmt" },
     );

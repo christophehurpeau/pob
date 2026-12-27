@@ -613,6 +613,8 @@ trustPolicyExcludePrune: true
   <a href="https://npmjs.org/package/ts-lib-rollup-esbuild-pnpm"><img src="https://img.shields.io/node/v/ts-lib-rollup-esbuild-pnpm.svg?style=flat-square" alt="node version"></a>
   <a href="https://npmjs.org/package/ts-lib-rollup-esbuild-pnpm"><img src="https://img.shields.io/npm/types/ts-lib-rollup-esbuild-pnpm.svg?style=flat-square" alt="types"></a>
   <a href="https://codecov.io/gh/pob-harness/ts-lib-rollup-esbuild-pnpm"><img src="https://img.shields.io/codecov/c/github/pob-harness/ts-lib-rollup-esbuild-pnpm/main.svg?style=flat-square"></a>
+  <a href="https://github.com/pob-harness/ts-lib-rollup-esbuild-pnpm/actions/workflows/reviewtools.yml"><img src="https://reviewtools.example/api/badges/github/pob-harness/ts-lib-rollup-esbuild-pnpm/tests.svg?project=ts-lib-rollup-esbuild-pnpm" alt="tests"></a>
+  <a href="https://github.com/pob-harness/ts-lib-rollup-esbuild-pnpm/actions/workflows/reviewtools.yml"><img src="https://reviewtools.example/api/badges/github/pob-harness/ts-lib-rollup-esbuild-pnpm/size.svg?project=ts-lib-rollup-esbuild-pnpm" alt="bundle size"></a>
 </p>
 
 ## Install

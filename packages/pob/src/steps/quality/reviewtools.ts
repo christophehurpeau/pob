@@ -59,6 +59,33 @@ const getDefinitions = ({ prefix, build }: BuiltLibrary): string[] =>
           `${prefix}dist/definitions/${entryName(entry).replace(/\.[jt]sx?$/, "")}.d.ts`,
       );
 
+export interface ReviewtoolsReports {
+  url: string;
+  /** names the reports, the packages of a monorepo being measured together */
+  project: string;
+  /** what the repository builds and publishes, measured once built */
+  libraries: BuiltLibrary[];
+  /** undefined without tests */
+  testRunner: string | undefined;
+}
+
+/** What the workflow reports of the repository, undefined without reviewtools. */
+export const getReviewtoolsReports = (
+  ctx: PackageContext,
+): ReviewtoolsReports | undefined => {
+  const url = ctx.facts.isRoot && ctx.config.project.reviewtools;
+  const options = getCiOptions(ctx);
+  if (!url || !options.enable) return undefined;
+  return {
+    url,
+    project: getRepoName(
+      ctx.initial.readJson<{ name?: string }>("package.json")?.name ?? "",
+    ),
+    libraries: options.build ? listBuiltLibraries(ctx) : [],
+    testRunner: options.testing ? options.testRunner : undefined,
+  };
+};
+
 /**
  * The workflow that measures the pull requests with reviewtools. A workflow of
  * the same name written by hand is kept when the option is not set.
@@ -68,9 +95,8 @@ export const reviewtoolsStep = defineStep<PackageContext>({
   writes: ["pkg.devDependencies", `files:${workflowPath}`],
   run: (ctx) => {
     if (!ctx.facts.isRoot) return;
-    const url = ctx.config.project.reviewtools;
-    const options = getCiOptions(ctx);
-    if (!url || !options.enable) {
+    const reports = getReviewtoolsReports(ctx);
+    if (!reports) {
       const isGenerated = ctx.initial
         .read(workflowPath)
         ?.startsWith(generatedHeader.join("\n"));
@@ -80,23 +106,22 @@ export const reviewtoolsStep = defineStep<PackageContext>({
       }
       return;
     }
+    const { url, project, libraries, testRunner } = reports;
+    const options = getCiOptions(ctx);
     const { packageManager } = options;
-    const libraries = options.build ? listBuiltLibraries(ctx) : [];
     ctx.pkg.addDevDependencies([cliPackage]);
     ctx.output.owned(
       workflowPath,
       renderReviewtoolsWorkflow({
         url,
-        project: getRepoName(
-          ctx.initial.readJson<{ name: string }>("package.json")?.name ?? "",
-        ),
+        project,
         packageManager,
         disableYarnGitCache: options.disableYarnGitCache,
         nodeMajorVersion: latestLTS,
         build: options.build,
         bundles: libraries.map(getBundleGlob),
         definitions: libraries.flatMap(getDefinitions),
-        testRunner: options.testing ? options.testRunner : undefined,
+        testRunner,
         installPlaywrightBrowserCommand: options.playwrightBrowserTestingPath
           ? packageManagerExecWithCwd(
               packageManager,

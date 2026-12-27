@@ -4,6 +4,8 @@ import {
   plannedContent,
   runTestSteps,
 } from "../../engine/testing.ts";
+import { extractMonorepoReadmeParts } from "../../utils/misc.ts";
+import { readmeStep } from "../project/readme.ts";
 import { reviewtoolsStep } from "./reviewtools.ts";
 
 const workflowPath = ".github/workflows/reviewtools.yml";
@@ -109,5 +111,79 @@ describe("reviewtools", () => {
       project: { ci: false, reviewtools: url },
     });
     expect(workflow).toBeUndefined();
+  });
+});
+
+describe("reviewtools badges", () => {
+  const readReadme = async (pkg: object, project: object = {}) => {
+    const ctx = createTestContext({
+      files: {
+        "package.json": JSON.stringify({
+          name: "lib",
+          repository: "https://github.com/acc/lib.git",
+          license: "MIT",
+          ...pkg,
+        }),
+        "pob.json": JSON.stringify({
+          project: {
+            type: "lib",
+            packageManager: "pnpm",
+            ci: true,
+            reviewtools: `${url}/`,
+            ...project,
+          },
+          lib: { testing: { runner: "vitest" } },
+          build,
+        }),
+      },
+    });
+    const plan = await runTestSteps(ctx, [readmeStep]);
+    return plannedContent(plan, "README.md");
+  };
+
+  test("a public library shows those the workflow reports", async () => {
+    const readme = await readReadme({});
+    const workflow =
+      "https://github.com/acc/lib/actions/workflows/reviewtools.yml";
+    for (const [tool, label] of [
+      ["tests", "tests"],
+      ["size", "bundle size"],
+    ] as const) {
+      expect(readme).toContain(
+        `<a href="${workflow}"><img src="${url}/api/badges/github/acc/lib/${tool}.svg?project=lib" alt="${label}"></a>`,
+      );
+    }
+  });
+
+  test("none for a private repository, nor without the option", async () => {
+    expect(await readReadme({ license: "UNLICENSED" })).not.toContain("badges");
+    expect(await readReadme({}, { reviewtools: undefined })).not.toContain(
+      "badges",
+    );
+  });
+
+  test("those of a monorepo are not read as its hand-written intro", () => {
+    const badge = `<a href="https://github.com/acc/lib"><img src="${url}/api/badges/github/acc/lib/tests.svg?project=lib" alt="tests"></a>`;
+    const readme = `<h1 align="center">
+  lib
+</h1>
+
+<p align="center">
+  ${badge}
+  ${badge}
+</p>
+
+Mine.
+
+<h3>📦 Packages</h3>
+
+| Package |
+|---------|
+| lib     |
+`;
+    const readIntro = (hasBadges: boolean): string =>
+      extractMonorepoReadmeParts(readme, { hasBadges }).intro;
+    expect(readIntro(true)).toBe("Mine.");
+    expect(readIntro(false)).toContain(badge);
   });
 });
