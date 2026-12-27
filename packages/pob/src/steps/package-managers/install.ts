@@ -5,6 +5,7 @@ import type { PackageContext } from "../../engine/context.ts";
 import type { EffectDefinition } from "../../engine/effects.ts";
 import type { JsonObject, TrackedJson } from "../../engine/model.ts";
 import { defineStep } from "../../engine/step.ts";
+import { isDedupeToolRepository } from "./dedupe.ts";
 import { getPnpmArgs, parsePnpmWorkspace } from "./pnpm.ts";
 import { getPnpmVersionRanges } from "./pnpmVersion.ts";
 import { runCommand } from "./shared.ts";
@@ -270,7 +271,9 @@ const planInstall = (
       mayModify: [lockfiles[packageManager]],
     }),
   );
-  if (commands.dedupe) {
+  // bun runs the tool of the repository
+  const isDeduped = packageManager !== "bun" || !isDedupeToolRepository(ctx);
+  if (commands.dedupe && isDeduped) {
     ctx.effects.add(
       commandEffect({
         id: "dedupe",
@@ -283,7 +286,7 @@ const planInstall = (
       }),
     );
   }
-  if (commands.installAfterDedupe) {
+  if (commands.installAfterDedupe && isDeduped) {
     ctx.effects.add(
       commandEffect({
         id: "install-deduped",

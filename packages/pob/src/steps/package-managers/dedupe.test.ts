@@ -11,7 +11,10 @@ const allTools = {
 
 const runDedupe = async (
   packageManager: PackageManager,
-  { inMonorepo = false }: { inMonorepo?: boolean } = {},
+  {
+    inMonorepo = false,
+    workspaces = [],
+  }: { inMonorepo?: boolean; workspaces?: string[] } = {},
 ) => {
   const project = { type: "lib" as const, packageManager, ci: true };
   const ctx = createTestContext({
@@ -23,6 +26,15 @@ const runDedupe = async (
       }),
       "pob.json": JSON.stringify({ project, lib: { testing: false } }),
     },
+    workspacePackages: workspaces.map((name) =>
+      createTestContext({
+        files: {
+          "package.json": JSON.stringify({ name }),
+          "pob.json": JSON.stringify({ project, lib: { testing: false } }),
+        },
+        location: `packages/${name}`,
+      }),
+    ),
     ...(inMonorepo && {
       location: "packages/a",
       rootConfig: { project, monorepo: {} },
@@ -86,6 +98,15 @@ describe("dedupe", () => {
       devDependencies: ["vitest"],
       scripts: { test: "vitest" },
     });
+  });
+
+  test("the repository of the tool does not install it from npm", async () => {
+    expect(await runDedupe("bun", { workspaces: ["bun-dedup"] })).toEqual({
+      devDependencies: ["vitest"],
+      scripts: { test: "vitest" },
+    });
+    const others = await runDedupe("bun", { workspaces: ["pnpm-dedup"] });
+    expect(others.devDependencies).toContain("bun-dedup");
   });
 
   test("monorepo package: the lockfile is at the root", async () => {

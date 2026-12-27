@@ -36,6 +36,18 @@ const dedupeTools: Record<PackageManager, DedupeTool | undefined> = {
 };
 
 /**
+ * Whether the repository is the one of the tool: installed from npm it would
+ * shadow its own workspace, which is only there once built.
+ */
+export const isDedupeToolRepository = (ctx: PackageContext): boolean => {
+  const dependency = dedupeTools[ctx.facts.packageManager]?.dependency;
+  return (
+    dependency !== undefined &&
+    ctx.workspacePackages.some(({ pkg }) => pkg.get("name") === dependency)
+  );
+};
+
+/**
  * dedupe:check, run by lint-staged and the CI, and dedupe:fix, to run when it
  * fails. At the root only: the lockfile is there.
  */
@@ -48,8 +60,12 @@ export const dedupeStep = defineStep<PackageContext>({
     "pkg.scripts.dedupe:check",
     "pkg.scripts.dedupe:fix",
   ],
-  run({ pkg, facts }) {
-    const tool = facts.isRoot ? dedupeTools[facts.packageManager] : undefined;
+  run(ctx) {
+    const { pkg, facts } = ctx;
+    const tool =
+      facts.isRoot && !isDedupeToolRepository(ctx)
+        ? dedupeTools[facts.packageManager]
+        : undefined;
     for (const other of Object.values(dedupeTools)) {
       if (other) {
         pkg.addOrRemoveDevDependencies(other === tool, [other.dependency]);
