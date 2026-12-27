@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [43.1.0](https://github.com/christophehurpeau/pob/compare/pob%4043.0.1...pob%4043.1.0) (2026-12-27)
+
+### Features
+
+* **pob:** exempt from the release age only the own packages a repository installs ([#3075](https://github.com/christophehurpeau/pob/issues/3075))
+
 ## [43.0.1](https://github.com/christophehurpeau/pob/compare/pob%4043.0.0...pob%4043.0.1) (2026-12-27)
 
 Version bump for dependency: @pob/root
