@@ -52,6 +52,22 @@ describe("lib", () => {
     expect(plannedPkg(plan).sideEffects).toBe(false);
   });
 
+  test("sideEffects true when the config says so", async () => {
+    const plan = await runTestSteps(
+      createTestContext({
+        files: {
+          "package.json": json({ name: "lib", sideEffects: false }),
+          ".yo-rc.json": yoRc({
+            project: { type: "lib", packageManager: "yarn", ci: true },
+            lib: { sideEffects: true },
+          }),
+        },
+      }),
+      [libSideEffectsStep, transpilerStub],
+    );
+    expect(plannedPkg(plan).sideEffects).toBe(true);
+  });
+
   test("sideEffects true with an executable env: importing it runs it", async () => {
     const plan = await runTestSteps(
       createTestContext({

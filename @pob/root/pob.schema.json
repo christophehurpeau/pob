@@ -62,6 +62,10 @@
         "buildInGit": {
           "description": "commit the build output in git",
           "type": "boolean"
+        },
+        "sideEffects": {
+          "description": "importing the package does something by itself (configures, registers): the\nbundlers keep the imports whose exports are not used. Default false",
+          "type": "boolean"
         }
       },
       "additionalProperties": false
