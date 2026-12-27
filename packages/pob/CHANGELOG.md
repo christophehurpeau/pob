@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [43.3.1](https://github.com/christophehurpeau/pob/compare/pob%4043.3.0...pob%4043.3.1) (2026-12-27)
+
+### Bug Fixes
+
+* **pob:** leave the async routes of expo-router to the app ([#3080](https://github.com/christophehurpeau/pob/issues/3080))
+* **pob:** write the coverage of the reviewtools workflow where it is read ([#3081](https://github.com/christophehurpeau/pob/issues/3081))
+
 ## [43.3.0](https://github.com/christophehurpeau/pob/compare/pob%4043.2.0...pob%4043.3.0) (2026-12-27)
 
 ### Features
