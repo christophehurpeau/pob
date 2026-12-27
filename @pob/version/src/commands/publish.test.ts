@@ -12,6 +12,8 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LoggerCLI } from "nightingale";
 import { publishCommandAction } from "./publish.ts";
+import type { SetupNpmCommandOptions } from "./setupNpm.ts";
+import { setupNpmCommandAction } from "./setupNpm.ts";
 
 class SilentLogger extends LoggerCLI {
   protected override getHandlersAndProcessors() {
@@ -19,177 +21,138 @@ class SilentLogger extends LoggerCLI {
   }
 }
 
-describe("publish", () => {
-  let directory: string;
-  let env: Record<string, string>;
+let directory: string;
 
-  const file = (name: string): string => path.join(directory, name);
-  const readIfExists = (name: string): string =>
-    existsSync(file(name)) ? readFileSync(file(name), "utf8") : "";
+const file = (name: string): string => path.join(directory, name);
 
-  /** The pnpm commands run: `<directory> <token> <arguments>` */
-  const pnpmCalls = (): string[] =>
-    readIfExists("calls").split("\n").filter(Boolean);
+/** The commands run by the fake pnpm and npm, but `npm whoami`. */
+const calls = (): string[] =>
+  existsSync(file("calls"))
+    ? readFileSync(file("calls"), "utf8").split("\n").filter(Boolean)
+    : [];
 
-  const writePackage = (
-    location: string,
-    pkg: Record<string, unknown>,
-  ): void => {
-    mkdirSync(file(location), { recursive: true });
-    writeFileSync(
-      file(path.join(location, "package.json")),
-      JSON.stringify(pkg),
+const writePackage = (location: string, pkg: Record<string, unknown>): void => {
+  mkdirSync(file(location), { recursive: true });
+  writeFileSync(file(path.join(location, "package.json")), JSON.stringify(pkg));
+};
+
+const writeNewPackage = (): void => {
+  writePackage("repo/packages/new", {
+    name: "@scope/new",
+    version: "0.0.0",
+    dependencies: { a: "workspace:*" },
+    repository: {
+      type: "git",
+      url: "https://github.com/owner/repo.git",
+      directory: "packages/new",
+    },
+  });
+};
+
+/** npm answers with these versions, and 404 for any other package. */
+const publishedOnNpm = (packages: Record<string, string[]>): void => {
+  vi.stubGlobal("fetch", (url: string) => {
+    const versions =
+      packages[decodeURIComponent(new URL(url).pathname.slice(1))];
+    return Promise.resolve(
+      versions
+        ? Response.json({
+            versions: Object.fromEntries(versions.map((v) => [v, {}])),
+          })
+        : new Response("{}", { status: 404 }),
     );
-  };
+  });
+};
 
-  /** npm answers with these versions, and 404 for any other package. */
-  const publishedOnNpm = (packages: Record<string, string[]>): void => {
-    vi.stubGlobal("fetch", (url: string) => {
-      const name = decodeURIComponent(new URL(url).pathname.slice(1));
-      const versions = packages[name];
-      return Promise.resolve(
-        versions
-          ? Response.json({
-              versions: Object.fromEntries(versions.map((v) => [v, {}])),
-            })
-          : new Response("{}", { status: 404 }),
-      );
-    });
-  };
+/** A command containing this argument fails. */
+const failOn = (argument: string): void => {
+  vi.stubEnv("FAIL_ON", argument);
+};
 
-  const publish = (): Promise<void> =>
-    publishCommandAction(
-      { cwd: file("repo"), provenance: true },
-      { logger: new SilentLogger("test", {}), env },
-    );
-
-  beforeEach(() => {
-    directory = mkdtempSync(path.join(tmpdir(), "pob-publish-"));
-    mkdirSync(file("bin"));
-    // FAIL_ON: fails on the commands containing it, with FAIL_MESSAGE
+beforeEach(() => {
+  directory = mkdtempSync(path.join(tmpdir(), "pob-publish-"));
+  mkdirSync(file("bin"));
+  for (const command of ["npm", "pnpm"]) {
     writeFileSync(
-      file("bin/pnpm"),
+      file(`bin/${command}`),
       `#!/bin/sh
-echo "$(basename "$PWD") \${NODE_AUTH_TOKEN:-none}\${NPM_STAGE_TOKEN:+ leaked} $*" >> "${directory}/calls"
+[ "$1" = whoami ] || echo "${command} $*" >> "${directory}/calls"
+[ "$1" = stage ] && cp package.json "${directory}/staged.json"
 case " $* " in
-  *" \${FAIL_ON:-nothing} "*) echo "$FAIL_MESSAGE" >&2; exit 1;;
+  *" \${FAIL_ON:-nothing} "*) exit 1;;
 esac
+exit 0
 `,
     );
-    chmodSync(file("bin/pnpm"), 0o755);
-    env = {
-      PATH: `${file("bin")}:${process.env.PATH ?? ""}`,
-      NPM_STAGE_TOKEN: "stage-token",
-      GITHUB_STEP_SUMMARY: file("summary"),
-      GITHUB_REPOSITORY: "owner/repo",
-      GITHUB_WORKFLOW_REF:
-        "owner/repo/.github/workflows/release.yml@refs/heads/main",
-    };
-    writePackage("repo", {
-      name: "root",
-      private: true,
-      workspaces: ["packages/*"],
-    });
-    writeFileSync(file("repo/pnpm-lock.yaml"), "");
-    writePackage("repo/packages/a", { name: "a", version: "1.1.0" });
-    writePackage("repo/packages/internal", {
-      name: "internal",
-      version: "1.0.0",
-      private: true,
-    });
+    chmodSync(file(`bin/${command}`), 0o755);
+  }
+  vi.stubEnv("PATH", `${file("bin")}:${process.env.PATH ?? ""}`);
+  writePackage("repo", {
+    name: "root",
+    private: true,
+    workspaces: ["packages/*"],
   });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    rmSync(directory, { recursive: true, force: true });
+  writeFileSync(file("repo/pnpm-lock.yaml"), "");
+  writePackage("repo/packages/a", { name: "a", version: "1.1.0" });
+  writePackage("repo/packages/internal", {
+    name: "internal",
+    version: "1.0.0",
+    private: true,
   });
+});
 
-  const addNewPackage = (): void => {
-    writePackage("repo/packages/new", { name: "@scope/new", version: "0.1.0" });
-  };
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  rmSync(directory, { recursive: true, force: true });
+});
+
+describe("publish", () => {
+  const publish = (): Promise<void> =>
+    publishCommandAction({ cwd: file("repo"), provenance: true });
 
   it("publishes everything at once when no package is new", async () => {
     publishedOnNpm({ a: ["1.0.0"] });
     await publish();
-    expect(pnpmCalls()).toEqual([
-      "repo none --recursive publish --no-git-checks --provenance",
+    expect(calls()).toEqual([
+      "pnpm --recursive publish --no-git-checks --provenance",
     ]);
-    expect(readIfExists("summary")).toBe("");
   });
 
-  it("stages a new package with the token, and publishes the others without it", async () => {
-    addNewPackage();
-    publishedOnNpm({ a: ["1.0.0"] });
-    await publish();
-    expect(pnpmCalls()).toEqual([
-      "repo none --recursive --filter=!@scope/new publish --no-git-checks --provenance",
-      "new stage-token stage publish --access=public --no-git-checks --provenance",
-    ]);
-    const summary = readIfExists("summary");
-    expect(summary).toContain("### @scope/new@0.1.0");
-    expect(summary).toContain("npm stage list @scope/new\n");
-    expect(summary).toContain(
-      "npm trust github @scope/new --repo owner/repo --file release.yml --allow-publish --allow-stage-publish\n",
-    );
-    expect(summary).not.toContain("cannot be installed");
-  });
-
-  it("takes a package with only the placeholder of npm for a new one", async () => {
-    addNewPackage();
+  it("publishes last the first version of a package set up on npm", async () => {
+    writeNewPackage();
     publishedOnNpm({ a: ["1.0.0"], "@scope/new": ["0.0.0-stage"] });
     await publish();
-    expect(pnpmCalls()).toHaveLength(2);
-  });
-
-  it("names the packages waiting for the new one, dev dependencies aside", async () => {
-    addNewPackage();
-    writePackage("repo/packages/a", {
-      name: "a",
-      version: "1.1.0",
-      dependencies: { "@scope/new": "workspace:*" },
-    });
-    writePackage("repo/packages/b", {
-      name: "b",
-      version: "1.1.0",
-      devDependencies: { "@scope/new": "workspace:*" },
-    });
-    publishedOnNpm({ a: ["1.0.0"], b: ["1.0.0"] });
-    await publish();
-    expect(readIfExists("summary")).toContain(
-      "Until then, these cannot be installed: a.\n",
-    );
-  });
-
-  it("passes when the version is already staged", async () => {
-    addNewPackage();
-    publishedOnNpm({ a: ["1.0.0"] });
-    env.FAIL_ON = "stage";
-    env.FAIL_MESSAGE =
-      '409 Conflict: Cannot publish over previously staged version "0.1.0".';
-    await publish();
-    expect(readIfExists("summary")).toContain("### @scope/new@0.1.0");
-  });
-
-  it("without a token, publishes the others then fails", async () => {
-    addNewPackage();
-    publishedOnNpm({ a: ["1.0.0"] });
-    delete env.NPM_STAGE_TOKEN;
-    await expect(publish()).rejects.toThrow(
-      /@scope\/new@0\.1\.0 is new on npm: set the NPM_STAGE_TOKEN secret/,
-    );
-    expect(pnpmCalls()).toEqual([
-      "repo none --recursive --filter=!@scope/new publish --no-git-checks --provenance",
+    expect(calls()).toEqual([
+      "pnpm --recursive --filter=!@scope/new publish --no-git-checks --provenance",
+      "pnpm --recursive --filter=@scope/new publish --no-git-checks --provenance",
     ]);
   });
 
-  it("stages the new package even when the others fail, then fails", async () => {
-    addNewPackage();
+  it("publishes the others, then fails, when a package is unknown to npm", async () => {
+    writeNewPackage();
     publishedOnNpm({ a: ["1.0.0"] });
-    env.FAIL_ON = "--recursive";
-    env.FAIL_MESSAGE = "no";
-    await expect(publish()).rejects.toThrow("exited with code 1");
-    expect(pnpmCalls()).toHaveLength(2);
-    expect(readIfExists("summary")).toContain("### @scope/new@0.1.0");
+    await expect(publish()).rejects.toThrow(
+      'New on npm: @scope/new. Run "pnpm exec pob-version setup-npm"',
+    );
+    expect(calls()).toEqual([
+      "pnpm --recursive --filter=!@scope/new publish --no-git-checks --provenance",
+    ]);
+  });
+
+  it("publishes the first version even when the others fail, then fails", async () => {
+    writeNewPackage();
+    publishedOnNpm({ a: ["1.0.0"], "@scope/new": ["0.0.0-stage"] });
+    failOn("--filter=!@scope/new");
+    await expect(publish()).rejects.toThrow(/^Failed to publish\.$/);
+    expect(calls()).toHaveLength(2);
+  });
+
+  it("points at the trust when the first version is refused", async () => {
+    writeNewPackage();
+    publishedOnNpm({ a: ["1.0.0"], "@scope/new": ["0.0.0-stage"] });
+    failOn("--filter=@scope/new");
+    await expect(publish()).rejects.toThrow('"npm trust list @scope/new"');
   });
 
   it("publishes nothing when npm does not answer", async () => {
@@ -197,15 +160,83 @@ esac
       Promise.resolve(new Response("", { status: 503 })),
     );
     await expect(publish()).rejects.toThrow('Failed to read "a" on npm: 503');
-    expect(pnpmCalls()).toEqual([]);
+    expect(calls()).toEqual([]);
   });
 
-  it("stages the only package of a repository", async () => {
+  it("publishes the only package of a repository", async () => {
     writePackage("repo", { name: "lib", version: "1.0.0" });
-    publishedOnNpm({});
+    publishedOnNpm({ lib: ["0.0.0-stage"] });
     await publish();
-    expect(pnpmCalls()).toEqual([
-      "repo stage-token stage publish --access=public --no-git-checks --provenance",
-    ]);
+    expect(calls()).toEqual(["pnpm publish --no-git-checks --provenance"]);
+  });
+});
+
+describe("setup-npm", () => {
+  const setupNpm = (
+    options: Partial<SetupNpmCommandOptions> = {},
+  ): Promise<void> =>
+    setupNpmCommandAction(
+      {
+        cwd: file("repo"),
+        dryRun: false,
+        workflow: "release.yml",
+        ...options,
+      },
+      { logger: new SilentLogger("test", {}) },
+    );
+
+  const trustCall =
+    "npm trust github @scope/new --repo=owner/repo --file=release.yml --allow-publish --allow-stage-publish --yes";
+
+  it("reserves the name with an empty package, then trusts the workflow", async () => {
+    writeNewPackage();
+    publishedOnNpm({ a: ["1.0.0"] });
+    await setupNpm();
+    expect(calls()).toEqual(["npm stage publish --access=public", trustCall]);
+    expect(JSON.parse(readFileSync(file("staged.json"), "utf8"))).toEqual({
+      name: "@scope/new",
+      version: "0.0.0",
+      repository: {
+        type: "git",
+        url: "https://github.com/owner/repo.git",
+        directory: "packages/new",
+      },
+    });
+  });
+
+  it("only trusts the workflow when the name is reserved", async () => {
+    writeNewPackage();
+    publishedOnNpm({ a: ["1.0.0"], "@scope/new": ["0.0.0-stage"] });
+    await setupNpm();
+    expect(calls()).toEqual([trustCall]);
+  });
+
+  it("does nothing without a new package, or with --dry-run", async () => {
+    publishedOnNpm({ a: ["1.0.0"] });
+    await setupNpm();
+    writeNewPackage();
+    await setupNpm({ dryRun: true });
+    expect(calls()).toEqual([]);
+  });
+
+  it("does not trust the workflow when the name is refused", async () => {
+    writeNewPackage();
+    publishedOnNpm({ a: ["1.0.0"] });
+    failOn("stage");
+    await expect(setupNpm()).rejects.toThrow(
+      "@scope/new: its name could not be reserved.",
+    );
+    expect(calls()).toHaveLength(1);
+  });
+
+  it("stops before anything without an npm session or a GitHub url", async () => {
+    writeNewPackage();
+    publishedOnNpm({ a: ["1.0.0"] });
+    failOn("whoami");
+    await expect(setupNpm()).rejects.toThrow("npm login");
+    vi.stubEnv("FAIL_ON", undefined);
+    writePackage("repo/packages/new", { name: "@scope/new", version: "0.0.0" });
+    await expect(setupNpm()).rejects.toThrow("No repository URL");
+    expect(calls()).toEqual([]);
   });
 });

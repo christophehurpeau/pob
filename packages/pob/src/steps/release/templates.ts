@@ -98,8 +98,8 @@ const publishLines = (
           ? "yarn workspaces foreach --all --parallel --no-private npm publish --tolerate-republish --provenance"
           : "yarn npm publish --provenance";
       case "pnpm":
-        // stages the first version of a new package: npm only trusts the
-        // workflow for a package that exists
+        // a new package, which npm does not let a workflow create, never keeps
+        // the others from being published
         return `${packageManagerExec(packageManager, "pob-version")} publish --provenance`;
       case "bun":
       case "npm":
@@ -115,12 +115,6 @@ const publishLines = (
     "        if: github.ref == 'refs/heads/main' && !inputs.dry-run",
     "        run: |",
     `          ${command}`,
-    ...(packageManager === "pnpm"
-      ? [
-          "        env:",
-          `          NPM_STAGE_TOKEN: ${githubExpression("secrets.NPM_STAGE_TOKEN")}`,
-        ]
-      : []),
   ];
 };
 
