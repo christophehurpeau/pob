@@ -67,6 +67,8 @@ describe("reviewtools", () => {
     expect(workflow).toContain(
       "reviewtools coverage --project lib coverage/lcov.info",
     );
+    // where the report is read, whatever the vitest config says
+    expect(workflow).toContain("--coverage.reportsDirectory=coverage ");
     // the files that no test loads count too
     expect(workflow).toContain("'--coverage.include=src/**/*.{js,jsx,ts,tsx}'");
     expect(devDependencies?.["@reviewtools/cli"]).not.toBe("0.1.0");

@@ -54,6 +54,8 @@ const getCoverage = (
         command: [
           packageManagerRun("test:coverage:generate"),
           "--coverage.reporter=lcovonly",
+          // the config of the repository may write it elsewhere
+          "--coverage.reportsDirectory=coverage",
           `'--coverage.include=${sources}/**/*.{js,jsx,ts,tsx}'`,
           "'--coverage.exclude=**/*.stories.*'",
         ].join(" "),
