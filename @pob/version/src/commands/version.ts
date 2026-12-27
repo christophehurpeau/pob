@@ -483,6 +483,11 @@ export const versionCommandAction = async (
               options.preset,
             )})`,
           );
+        } else if (currentVersion === "0.0.0") {
+          // workspaces at 0.0.0 are skipped when finding changes: only a dependency can bump them
+          throw new UsageError(
+            `"${workspaceName}" is at 0.0.0 and would be released (${bumpReasons.join(" ; ")}).\nInitialize its version in package.json first, for example to "0.1.0-pre".`,
+          );
         } else {
           const newVersion = incrementVersion(
             workspace,
