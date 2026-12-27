@@ -76,15 +76,24 @@ describe("ci", () => {
     const { plan, contexts } = await runCi(
       libFiles(
         { documentation: true, testing: { runner: "vitest" } },
-        { name: "lib", scripts: { checks: "check-package-dependencies" } },
+        {
+          name: "lib",
+          scripts: {
+            checks: "check-package-dependencies",
+            "docs:build": "rspress build",
+            "docs:check": "pob-docs check",
+          },
+        },
       ),
     );
     const push = plannedContent(plan, ".github/workflows/push.yml");
     expect(push).toContain("pnpm run checks");
     expect(push).toContain("pnpm run test");
-    expect(plannedContent(plan, ".github/workflows/gh-pages.yml")).toContain(
-      "publish_dir: ./generated-docs",
-    );
+    expect(push).toContain("pnpm run docs:check");
+    expect(push).toContain("pnpm run docs:build");
+    const ghPages = plannedContent(plan, ".github/workflows/gh-pages.yml");
+    expect(ghPages).toContain("run: pnpm run docs:build");
+    expect(ghPages).toContain("publish_dir: ./generated-docs");
     expect(contexts).toEqual([
       "reviewflow",
       `build (${maintenanceLTS}.x)`,

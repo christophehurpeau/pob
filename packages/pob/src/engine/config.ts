@@ -58,8 +58,10 @@ export interface LibTestingConfig {
 }
 
 export interface LibConfig {
-  /** generated documentation */
+  /** documentation site: the markdown pages of website/, on github pages */
   documentation?: boolean;
+  /** agent skills in skills/, published with the package */
+  skills?: boolean;
   testing?: false | LibTestingConfig;
   /** playwright e2e tests */
   e2e?: boolean;
@@ -98,7 +100,10 @@ export interface MonorepoConfig {
   /** path of the package running the e2e tests, or true to detect it */
   e2eTesting?: boolean | string;
   codecov?: boolean;
+  /** documentation site: the markdown pages of website/, on github pages */
   documentation?: boolean;
+  /** agent skills in the skills/ of the packages, published with them */
+  skills?: boolean;
   typescript?: boolean | "check-only";
   eslint?: boolean;
   storybook?: boolean;

@@ -37,6 +37,7 @@ const rootSection = (
   ...(options.documentation || options.testing
     ? ["", "# generated documentation and coverage output", "/generated-docs"]
     : []),
+  ...(options.documentation ? ["/.rspress"] : []),
   ...(options.testing ? ["", "# default coverage directory", "/coverage"] : []),
   ...(typescript ? ["", "# Typescript", "*.tsbuildinfo"] : []),
   ...(options.playwright

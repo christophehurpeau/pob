@@ -87,7 +87,7 @@ export const monorepoTypescriptStep = defineStep<PackageContext>({
     const { enable } = getMonorepoTypescript(ctx);
 
     // "typescript" is aliased to the typescript 6 api package, still required
-    // by typescript-eslint and typedoc. "tsrs" is the rust port of typescript
+    // by typescript-eslint. "tsrs" is the rust port of typescript
     // 7, used by the scripts.
     pkg.addOrRemoveDevDependencies(
       pkg.get<string>("name") === "@pob/eslint-config-monorepo" || enable,

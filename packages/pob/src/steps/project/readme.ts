@@ -52,7 +52,7 @@ const renderDefaultContent = (options: ReadmeOptions): string => {
   const camelCaseName = e(camelCase(options.packageName));
   const api =
     options.documentation && options.ci && options.gitHost === "github"
-      ? `## API
+      ? `## Documentation
 
 [https://${e(options.gitAccount ?? "")}.github.io/${name}/](https://${e(options.gitAccount ?? "")}.github.io/${name}/)
 
@@ -96,7 +96,7 @@ ${badges}</p>
 ${options.content ? `${options.content}\n` : renderDefaultContent(options)}`;
 };
 
-const parseGitRepository = (
+export const parseGitRepository = (
   repository: unknown,
 ): Pick<ReadmeOptions, "gitHost" | "gitAccount" | "gitName"> => {
   const url = (repository as { url?: unknown } | undefined)?.url ?? repository;

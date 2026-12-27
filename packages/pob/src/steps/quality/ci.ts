@@ -44,6 +44,9 @@ const writePushWorkflow = (
     e2eTesting: options.e2eTesting,
     checks,
     dedupeCheck: !!ctx.pkg.get("scripts.dedupe:check"),
+    docsScripts: ["docs:check", "docs:build"].filter(
+      (script) => !!ctx.pkg.get(`scripts.${script}`),
+    ),
     build: options.build,
     typescript: options.typescript,
     codecov: options.codecov,
@@ -87,7 +90,12 @@ const writePushWorkflow = (
  */
 export const ciStep = defineStep<PackageContext>({
   name: "ci",
-  reads: ["pkg.scripts.checks", "pkg.scripts.dedupe:check"],
+  reads: [
+    "pkg.scripts.checks",
+    "pkg.scripts.dedupe:check",
+    "pkg.scripts.docs:check",
+    "pkg.scripts.docs:build",
+  ],
   writes: [
     "ci.requiredChecks",
     `files:${pushWorkflowPath}`,
@@ -132,8 +140,6 @@ export const ciStep = defineStep<PackageContext>({
         renderDocumentationWorkflow({
           packageManager: options.packageManager,
           disableYarnGitCache: options.disableYarnGitCache,
-          build: options.build,
-          typedoc: options.typescript,
           nodeLatestMajorVersion: latestLTS,
         }),
         { format: "oxfmt" },

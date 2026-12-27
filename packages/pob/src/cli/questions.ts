@@ -348,7 +348,7 @@ export const questions: readonly Question[] = [
     file: "pob.json",
     key: "lib.documentation",
     kind: "confirm",
-    message: "Would you like documentation (manually generated) ?",
+    message: "Would you like a documentation site ?",
     default: () => true,
     // forced to false in a monorepo package (see finalizeAnswers)
     when: (state) => isLibPackage(state) && !state.facts.inMonorepo,
@@ -578,7 +578,7 @@ export const questions: readonly Question[] = [
     file: "pob.json",
     key: "monorepo.documentation",
     kind: "confirm",
-    message: "Would you like documentation ?",
+    message: "Would you like a documentation site ?",
     default: () => true,
     when: (state) =>
       state.facts.isMonorepoRoot &&

@@ -27,9 +27,14 @@ describe("project legacy", () => {
             scripts: {
               checks: "node scripts/check-packages.mjs && echo ok",
               "generate:docs": "jsdoc",
+              "generate:api": "typedoc --tsconfig tsconfig.doc.json",
             },
             engines: { node: ">=22", yarn: "< 0.0.0" },
-            devDependencies: { lerna: "1.0.0", jsdoc: "1.0.0" },
+            devDependencies: {
+              lerna: "1.0.0",
+              jsdoc: "1.0.0",
+              typedoc: "1.0.0",
+            },
           }),
           ".yo-rc.json": yoRc({
             project: { type: "lib", packageManager: "yarn", ci: true },
@@ -38,6 +43,7 @@ describe("project legacy", () => {
           "index.js": "export default 1;\n",
           "scripts/check-packages.mjs": "",
           "jsdoc.conf.js": "",
+          "tsconfig.doc.json": "{}",
           "docs/.nojekyll": "",
           "docs/index.html": "",
         },
@@ -52,6 +58,7 @@ describe("project legacy", () => {
     expect(plannedOp(plan, "index.js")).toBe("delete");
     expect(plannedOp(plan, "scripts/check-packages.mjs")).toBe("delete");
     expect(plannedOp(plan, "jsdoc.conf.js")).toBe("delete");
+    expect(plannedOp(plan, "tsconfig.doc.json")).toBe("delete");
     expect(plannedOp(plan, "docs")).toBe("delete");
   });
 

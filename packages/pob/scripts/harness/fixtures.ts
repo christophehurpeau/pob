@@ -538,6 +538,7 @@ export const fixtures: Fixture[] = [
         project: { type: "lib", packageManager: "pnpm", ci: true },
         lib: {
           documentation: true,
+          skills: true,
           testing: { runner: "vitest", codecov: true },
           e2e: false,
           buildInGit: false,
