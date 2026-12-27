@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import semver from "semver";
 import { UsageError } from "./UsageError.ts";
 import { execCommand, execCommandStreamStdout } from "./execCommand.ts";
@@ -36,11 +37,30 @@ export const createGitCommit = async (
   ]);
 };
 
+const CREATE_TAG_ATTEMPTS = 3;
+
+/**
+ * Retries: with `tag.gpgSign`, a signing agent can drop one signature among
+ * many in a row, and stopping there leaves a release commit partially tagged.
+ */
 export const createGitTag = async (
   workspace: Workspace,
   newTag: string,
+  {
+    retryDelayMs = 1000,
+    onRetry,
+  }: { retryDelayMs?: number; onRetry?: (error: unknown) => void } = {},
 ): Promise<void> => {
-  await execCommand(workspace, ["git", "tag", newTag, "-m", newTag]);
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await execCommand(workspace, ["git", "tag", newTag, "-m", newTag]);
+      return;
+    } catch (error) {
+      if (attempt >= CREATE_TAG_ATTEMPTS) throw error;
+      onRetry?.(error);
+      await sleep(retryDelayMs * attempt);
+    }
+  }
 };
 
 export const pushCommitsAndTags = async (

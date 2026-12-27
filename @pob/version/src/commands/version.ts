@@ -844,7 +844,11 @@ export const versionCommandAction = async (
 
       for (const [workspace, { newTag }] of bumpedWorkspaces.entries()) {
         if (newTag === null) continue;
-        await createGitTag(workspace, newTag);
+        await createGitTag(workspace, newTag, {
+          onRetry: (error) => {
+            logger.warn(`Failed to create tag ${newTag}, retrying`, { error });
+          },
+        });
       }
 
       if (
