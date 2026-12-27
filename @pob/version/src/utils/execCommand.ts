@@ -212,3 +212,33 @@ export const execCommandStreamStdout = (
     separator,
   });
 };
+
+/** With the terminal of the user, for a command that asks them something. */
+export const execInteractiveCommand = (
+  workspace: Workspace,
+  commandAndArgs: string[],
+): Promise<void> => {
+  const [command, ...args] = commandAndArgs;
+  if (command === undefined) {
+    throw new Error("Command is required");
+  }
+  return new Promise((resolve, reject) => {
+    const subprocess = childProcess.spawn(command, args, {
+      cwd: workspace.cwd,
+      stdio: "inherit",
+    });
+    subprocess.on("error", () => {
+      reject(new Error(`Process ${command} failed to spawn`));
+    });
+    subprocess.on("close", (code) => {
+      if (code === 0) resolve();
+      else {
+        reject(
+          new Error(
+            `Process ${commandAndArgs.join(" ")} exited with code ${code ?? "none"}`,
+          ),
+        );
+      }
+    });
+  });
+};

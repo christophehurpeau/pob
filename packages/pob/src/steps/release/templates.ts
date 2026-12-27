@@ -98,9 +98,9 @@ const publishLines = (
           ? "yarn workspaces foreach --all --parallel --no-private npm publish --tolerate-republish --provenance"
           : "yarn npm publish --provenance";
       case "pnpm":
-        return isMonorepo
-          ? "pnpm -r publish --no-git-checks --provenance"
-          : "pnpm publish --no-git-checks --provenance";
+        // a new package, which npm does not let a workflow create, never keeps
+        // the others from being published
+        return `${packageManagerExec(packageManager, "pob-version")} publish --provenance`;
       case "bun":
       case "npm":
         return undefined;

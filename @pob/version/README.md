@@ -26,6 +26,20 @@ yarn @pob/version version --help
 
 `--create-release=github` creates releases with the `gh` CLI and requires `GH_TOKEN` by default. Locally, `--gh-session` uses the `gh` CLI session instead (checked with `gh auth status`, run `gh auth login` first). `gh` may still use a token from the environment: see [`gh help environment`](https://cli.github.com/manual/gh_help_environment).
 
+## Publish
+
+`pob-version publish` publishes to npm the public packages of a pnpm repository, in the versions npm does not have. It is what the release workflow of pob runs, with `--provenance`.
+
+A workflow publishes through a [trusted publisher](https://docs.npmjs.com/trusted-publishers), which can only be set on a package that exists on npm. For a new package, a maintainer logged in to npm runs this once, on their computer:
+
+```bash
+pnpm exec pob-version setup-npm
+```
+
+For each public package npm has no version of, it reserves the name, by [staging](https://docs.npmjs.com/staged-publishing) an empty package, then trusts `release.yml` (`--workflow` for another file) of the repository in its `package.json`. The empty package needs no approval. `--dry-run` prints what would be set up. It takes npm 11.15 or later.
+
+When it was forgotten, the release publishes the other packages, then fails and names the new one: run `setup-npm`, then the release again with `publish-only`.
+
 ## Example with Github Action, for a simple repository
 
 ```yml

@@ -277,7 +277,7 @@ describe("release", () => {
       "      - name: New version\n        if: github.ref == 'refs/heads/main' && !inputs.dry-run && !inputs.publish-only\n",
     );
     expect(workflow).toContain(
-      "      - name: Publish to npm\n        if: github.ref == 'refs/heads/main' && !inputs.dry-run\n",
+      "      - name: Publish to npm\n        if: github.ref == 'refs/heads/main' && !inputs.dry-run\n        run: |\n          pnpm exec pob-version publish --provenance\n",
     );
   });
 
