@@ -8,7 +8,7 @@ export const isPublishedOnNpm = async (
   packageName: string,
 ): Promise<boolean> => {
   const response = await fetch(
-    `${npmRegistry}/${packageName.replace("/", "%2F")}`,
+    `${npmRegistry}/${encodeURIComponent(packageName)}`,
     { headers: { accept: "application/vnd.npm.install-v1+json" } },
   );
   if (response.status === 404) return false;
