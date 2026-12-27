@@ -234,4 +234,56 @@ describe("version", () => {
       }
     },
   );
+
+  it.each([
+    { versioning: "independent", rootPkg: {}, releaseTag: "package-1@1.0.0" },
+    {
+      versioning: "fixed",
+      rootPkg: { version: "1.0.0" },
+      releaseTag: "v1.0.0",
+    },
+  ])(
+    "should fail before applying anything when a dependency bumps a workspace at 0.0.0 in a monorepo with $versioning versioning",
+    async ({ rootPkg, releaseTag }) => {
+      const cwd = createReleasedMonorepo(rootPkg, releaseTag);
+      try {
+        const servicePackagePath = path.join(
+          cwd,
+          "packages/service/package.json",
+        );
+        mkdirSync(path.dirname(servicePackagePath));
+        writeFileSync(
+          servicePackagePath,
+          JSON.stringify({
+            name: "service",
+            version: "0.0.0",
+            private: true,
+            dependencies: { "package-1": "workspace:*" },
+          }),
+        );
+        writeFileSync(path.join(cwd, "packages/package-1/index.js"), "");
+        git(cwd, "add", "-A");
+        git(cwd, "commit", "--quiet", "-m", "feat: add index");
+
+        for (const dryRun of [true, false]) {
+          const { exitCode, stderr } = await executeAction({
+            ...presetOption,
+            dryRun,
+            packageManager: "yarn",
+            cwd,
+          });
+          expect(stderr).toBe(
+            'UsageError: "service" is at 0.0.0 and would be released (Version bump for dependency: package-1).\nInitialize its version in package.json first, for example to "0.1.0-pre".',
+          );
+          expect(exitCode).toBe(1);
+        }
+
+        expect(git(cwd, "status", "--porcelain")).toBe("");
+        expect(git(cwd, "rev-list", "--count", "HEAD").trim()).toBe("2");
+        expect(git(cwd, "tag").trim()).toBe(releaseTag);
+      } finally {
+        rmSync(cwd, { recursive: true, force: true });
+      }
+    },
+  );
 });
