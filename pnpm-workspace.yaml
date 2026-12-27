@@ -6,16 +6,18 @@ allowBuilds:
 minimumReleaseAge: 3600
 minimumReleaseAgeExclude:
   - "@pob/*"
-  - pob
   - pob-dependencies
   - check-package-dependencies
-  - alp-rollup-plugin-config@4.4.0
-  - alouette
-  - alouette-icons
+  - pnpm-dedup
+  - yarn-berry-deduplicate
+  - bun-dedup
+  - pm-dedup-core
+  - rollup-config-external-dependencies
   - nightingale
-  - nightingale-logger
   - nightingale-levels
+  - nightingale-logger
   - nightingale-types
+  - alp-rollup-plugin-config
   - "@reviewtools/cli"
   - "@reviewtools/shared"
 nodeLinker: hoisted

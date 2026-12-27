@@ -26,6 +26,9 @@ importers:
       '@pob/version':
         specifier: workspace:*
         version: link:@pob/version
+      '@reviewtools/cli':
+        specifier: 0.2.1
+        version: 0.2.1(@typescript/typescript6@6.0.2)
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12

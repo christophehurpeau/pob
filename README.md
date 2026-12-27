@@ -2,6 +2,11 @@
   library generator/tools/scripts
 </h1>
 
+<p align="center">
+  <a href="https://github.com/christophehurpeau/pob/actions/workflows/reviewtools.yml"><img src="https://reviewtools.chapplications.com/api/badges/github/christophehurpeau/pob/coverage.svg?project=pob" alt="coverage"></a>
+  <a href="https://github.com/christophehurpeau/pob/actions/workflows/reviewtools.yml"><img src="https://reviewtools.chapplications.com/api/badges/github/christophehurpeau/pob/size.svg?project=pob" alt="bundle size"></a>
+</p>
+
 <h3>📦 Packages</h3>
 
 This repository is a monorepo using workspaces.
