@@ -101,6 +101,8 @@ export const ownPackages = [
   "liwi-store",
   "liwi-subscribe-store",
   "react-liwi",
+  "@reviewtools/cli",
+  "@reviewtools/shared",
 ];
 
 /**
@@ -169,6 +171,7 @@ const exactSiblingPins: Readonly<Record<string, readonly string[]>> = {
   "liwi-subscribe-store": ["liwi-store"],
   "react-liwi": ["liwi-resources-client", "liwi-store"],
   "alouette-dnd": ["alouette", "alouette-icons"],
+  "@reviewtools/cli": ["@reviewtools/shared"],
 };
 
 // bun matches exact names only (no glob): every published @pob package,

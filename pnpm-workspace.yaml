@@ -16,6 +16,8 @@ minimumReleaseAgeExclude:
   - nightingale-logger
   - nightingale-levels
   - nightingale-types
+  - "@reviewtools/cli"
+  - "@reviewtools/shared"
 nodeLinker: hoisted
 overrides:
   # @rspress/core > unhead 2 asks for parse5 7: GHSA-wp8c-jm64-5g84

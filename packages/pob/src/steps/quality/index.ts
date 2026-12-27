@@ -7,6 +7,7 @@ import {
   testingLegacyPart,
   typescriptLegacyPart,
 } from "./legacy.ts";
+import { reviewtoolsStep } from "./reviewtools.ts";
 import { testingStep } from "./testing.ts";
 import { typescriptStep } from "./typescript.ts";
 
@@ -16,6 +17,7 @@ export const qualitySteps: readonly PobStep[] = [
   testingStep,
   e2eStep,
   ciStep,
+  reviewtoolsStep,
 ];
 
 export const qualityLegacyParts: readonly LegacyPart[] = [

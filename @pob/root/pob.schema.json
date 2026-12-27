@@ -21,6 +21,10 @@
           "description": "continuous integration with github actions, only at the root",
           "type": "boolean"
         },
+        "reviewtools": {
+          "description": "url of the reviewtools server that measures the pull requests (dependencies,\nsize, public api, tests), only at the root and with ci. Its github app has\nto be installed on the repository",
+          "type": "string"
+        },
         "disableYarnGitCache": {
           "description": "see https://yarnpkg.com/features/caching#offline-mirror, default true",
           "type": "boolean"

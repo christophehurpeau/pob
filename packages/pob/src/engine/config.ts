@@ -41,6 +41,12 @@ export interface ProjectConfig {
   yarnNodeLinker?: YarnNodeLinker;
   /** continuous integration with github actions, only at the root */
   ci?: boolean;
+  /**
+   * url of the reviewtools server that measures the pull requests (dependencies,
+   * size, public api, tests), only at the root and with ci. Its github app has
+   * to be installed on the repository
+   */
+  reviewtools?: string;
   /** see https://yarnpkg.com/features/caching#offline-mirror, default true */
   disableYarnGitCache?: boolean;
   /**
