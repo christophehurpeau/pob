@@ -218,8 +218,8 @@ importers:
         specifier: 5.2.1
         version: 5.2.1
       rollup-config-external-dependencies:
-        specifier: ^3.0.1
-        version: 3.0.1
+        specifier: ^4.0.0
+        version: 4.0.0
       typescript:
         specifier: ^4.0.3 || ^5.0.0 || ^6.0.0 || ^7.0.0
         version: 6.0.3
@@ -4364,9 +4364,9 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
-  rollup-config-external-dependencies@3.0.1:
-    resolution: {integrity: sha512-5IeVjBEsR6UrNpLo6STr3QnKgKmX+AFn883eVJ7JLcR4LG/ZA6DmIbiigCxsDZMIKB8wiiFV0RIXFMJ7C8kT0w==}
-    engines: {node: '>=18.12.0'}
+  rollup-config-external-dependencies@4.0.0:
+    resolution: {integrity: sha512-OaO5ETfeu8X2KdZ7RMPkOWr8Qc26MTeQpfIaqkRE0K3l37mE4bttwWMJwSFUItKd0zCpIs85ux1H2iwJXEe+eQ==}
+    engines: {node: ^24.24.0 || >=26.15.0}
 
   rollup@5.2.1:
     resolution: {integrity: sha512-avEk+LLxNFNQ+khpQG0cxmUlIR8nCrVIq1uxOSLgODgnQDYgJX3u5tAOxHxRSJLCXqbacxcNWm+hD9T99hYMsw==}
@@ -8848,7 +8848,7 @@ snapshots:
       '@rolldown/binding-win32-arm64-msvc': 1.6.0
       '@rolldown/binding-win32-x64-msvc': 1.6.0
 
-  rollup-config-external-dependencies@3.0.1: {}
+  rollup-config-external-dependencies@4.0.0: {}
 
   rollup@5.2.1:
     optionalDependencies:
