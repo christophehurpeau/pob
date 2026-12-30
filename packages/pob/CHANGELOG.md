@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [43.4.0](https://github.com/christophehurpeau/pob/compare/pob%4043.3.1...pob%4043.4.0) (2026-12-30)
+
+### Bug Fixes
+
+* **pob,root:** stop the @pob/root update workflow from looping ([#3091](https://github.com/christophehurpeau/pob/issues/3091))
+* **pob:** measure cli packages and bun repositories with reviewtools ([#3082](https://github.com/christophehurpeau/pob/issues/3082))
+
+Version bump for dependency: pob-dependencies
+Version bump for dependency: @pob/root
+
+
 ## [43.3.1](https://github.com/christophehurpeau/pob/compare/pob%4043.3.0...pob%4043.3.1) (2026-12-27)
 
 ### Bug Fixes

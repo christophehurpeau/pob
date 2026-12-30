@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [31.2.0](https://github.com/christophehurpeau/pob/compare/pob-dependencies%4031.1.0...pob-dependencies%4031.2.0) (2026-12-30)
+
+### Features
+
+* **deps:** update dependency @reviewtools/cli to v0.3.0 ([#3084](https://github.com/christophehurpeau/pob/issues/3084))
+
 ## [31.1.0](https://github.com/christophehurpeau/pob/compare/pob-dependencies%4031.0.0...pob-dependencies%4031.1.0) (2026-12-27)
 
 ### Features

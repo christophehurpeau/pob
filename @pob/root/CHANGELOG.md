@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [31.3.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4031.2.0...%40pob%2Froot%4031.3.0) (2026-12-30)
+
+### Bug Fixes
+
+* **pob,root:** stop the @pob/root update workflow from looping ([#3091](https://github.com/christophehurpeau/pob/issues/3091))
+* **root:** never run the build and format workflows on their own commits ([#3092](https://github.com/christophehurpeau/pob/issues/3092))
+
+Version bump for dependency: pob-dependencies
+
+
 ## [31.2.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4031.1.0...%40pob%2Froot%4031.2.0) (2026-12-27)
 
 ### Features
