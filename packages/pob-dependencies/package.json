@@ -50,7 +50,7 @@
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
     "@vscode/vsce": "4.1.1",
-    "alp-rollup-plugin-config": "4.4.0",
+    "alp-rollup-plugin-config": "5.0.0",
     "bun-dedup": "3.0.2",
     "eslint": "10.17.0",
     "ovsx": "1.5.0",
