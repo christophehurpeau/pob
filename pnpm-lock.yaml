@@ -105,8 +105,8 @@ importers:
         specifier: 8.77.0
         version: 8.77.0(@typescript/typescript6@6.0.2)(eslint@10.17.0)(tsrs@7.1.0)
       check-package-dependencies:
-        specifier: ^14.0.0
-        version: 14.0.0(eslint@10.17.0)
+        specifier: ^14.0.1
+        version: 14.0.1(eslint@10.17.0)
       eslint-plugin-import-x:
         specifier: ^4.20.4
         version: 4.20.4(@typescript-eslint/parser@8.77.0(@typescript/typescript6@6.0.2)(eslint@10.17.0)(tsrs@7.1.0))(@typescript-eslint/utils@8.77.0(@typescript/typescript6@6.0.2)(eslint@10.17.0)(tsrs@7.1.0))(eslint@10.17.0)
@@ -2827,8 +2827,8 @@ packages:
   chardet@2.2.0:
     resolution: {integrity: sha512-rddelWYNPRrXq6PtNEN2S3f6t9ILzvqaN5pVgi4kqt9jHQaXIial9PznB5iSPVlQSLNaaH22ItWz3EJtQ10+OA==}
 
-  check-package-dependencies@14.0.0:
-    resolution: {integrity: sha512-HpbTsHgUFoc9T9bbAzuHXPkqXWQ1tIDk+XCJa/yVVfaNPLu0oZwWYz4lF6FXwj59WCkmPXpZxAtcN9wa4wUqXg==}
+  check-package-dependencies@14.0.1:
+    resolution: {integrity: sha512-xZEi/G7999HQIz0PauxjPqyR/IzmL1sJEtFK7XI0Vv1+IhG+PP+12ik2xOAMBxtERlZ6qHxot+Egjd58dThXeg==}
     engines: {node: ^24.24.0 || >=26.15.0}
     hasBin: true
     peerDependencies:
@@ -6873,7 +6873,7 @@ snapshots:
 
   chardet@2.2.0: {}
 
-  check-package-dependencies@14.0.0(eslint@10.17.0):
+  check-package-dependencies@14.0.1(eslint@10.17.0):
     dependencies:
       '@eslint/plugin-kit': 0.7.3
       jsonc-parser: 3.3.1
