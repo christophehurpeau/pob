@@ -15,6 +15,7 @@ export const stepConfigKeys: Readonly<Record<string, readonly string[]>> = {
     "monorepo.typescript",
     "project.type",
   ],
+  "app:electron": ["app.type", "project.type"],
   "app:expo": ["app.type", "project.type"],
   "app:varlock": ["app.envLoader", "app.type", "project.type"],
   "app:varlock:dev": [

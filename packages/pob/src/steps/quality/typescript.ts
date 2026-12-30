@@ -35,6 +35,9 @@ const expoTarget = "@pob/root/tsconfigs/targets/expo.json";
  */
 const vscodeExtensionTarget = `@pob/root/tsconfigs/targets/esbuild-node-${maintenanceLTS}.json`;
 
+/** Electron ships the maintenance LTS too, whatever node the tools run on. */
+const electronTarget = `@pob/root/tsconfigs/targets/node-${maintenanceLTS}.json`;
+
 /**
  * Untranspiled libraries are compiled by the bundler of the apps importing
  * them: expo wins as the widest target, otherwise the apps must agree on one.
@@ -77,6 +80,7 @@ const getPresets = (
       : undefined;
   if (consumerAppsTarget) return [consumerAppsTarget];
   const nodeVersion = options.onlyLatestLTS ? latestLTS : maintenanceLTS;
+  if (options.appType === "electron") return [electronTarget];
   if (options.untranspiledNode) {
     return withBun
       ? ["@pob/root/tsconfigs/targets/bun.json"]

@@ -138,6 +138,7 @@ export const appTypes: readonly AppType[] = [
   "alp-node",
   "expo",
   "vscode-extension",
+  "electron",
   "other",
 ];
 

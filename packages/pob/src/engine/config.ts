@@ -29,6 +29,8 @@ export type AppType =
   | "expo"
   | "yarn-plugin"
   | "vscode-extension"
+  /** a desktop app, run from its typescript sources like untranspiled-node */
+  | "electron"
   | "storybook"
   | "other";
 

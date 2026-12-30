@@ -91,6 +91,7 @@
             "expo",
             "yarn-plugin",
             "vscode-extension",
+            "electron",
             "storybook",
             "other"
           ]

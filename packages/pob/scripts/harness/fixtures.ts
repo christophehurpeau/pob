@@ -303,6 +303,58 @@ export const fixtures: Fixture[] = [
     },
   },
   {
+    name: "electron-monorepo",
+    description:
+      "pnpm app monorepo: a new electron app, and one that has its own files",
+    files: {
+      ".yo-rc.json": rootYoRc({
+        project: { type: "app", packageManager: "pnpm", ci: false },
+        monorepo: {
+          ci: false,
+          testing: true,
+          testRunner: "vitest",
+          typescript: true,
+          eslint: true,
+        },
+      }),
+      "package.json": json({
+        name: "electron-monorepo",
+        version: "1.0.0",
+        private: true,
+        license: "MIT",
+        author,
+        type: "module",
+        workspaces: ["packages/*"],
+      }),
+      "packages/desktop/.yo-rc.json": yoRc({
+        project: { type: "app" },
+        app: { type: "electron", testing: false, e2e: false },
+      }),
+      "packages/desktop/package.json": json(
+        pkg("@electron-monorepo/desktop", { private: true }),
+      ),
+      "packages/player-desktop/.yo-rc.json": yoRc({
+        project: { type: "app" },
+        app: { type: "electron", testing: false, e2e: false },
+      }),
+      "packages/player-desktop/package.json": json(
+        pkg("@electron-monorepo/player-desktop", {
+          private: true,
+          productName: "Player",
+          main: "./src/main.ts",
+          scripts: {
+            "build:mac":
+              "node scripts/bundle.ts && npx electron-builder@26.18.0 --mac --publish never",
+          },
+        }),
+      ),
+      "packages/player-desktop/electron-builder.yml":
+        "appId: com.electron-monorepo.player\n",
+      "packages/player-desktop/src/main.ts":
+        'import { app } from "electron";\n\napp.quit();\n',
+    },
+  },
+  {
     name: "expo-app-yarn",
     description: "expo app, yarn node-modules",
     files: {

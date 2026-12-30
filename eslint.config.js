@@ -87,6 +87,20 @@ export default [
   {
     files: ["packages/pob-dependencies/package.json"],
     rules: {
+      "check-package-dependencies/no-direct-duplicate-dependencies": [
+        "error",
+        {
+          onlyWarnsFor: {
+            electron: [
+              {
+                name: "@types/node",
+                comment:
+                  "pinned for the apps pob generates: nothing imports electron here",
+              },
+            ],
+          },
+        },
+      ],
       "check-package-dependencies/require-identical-versions": [
         "error",
         {

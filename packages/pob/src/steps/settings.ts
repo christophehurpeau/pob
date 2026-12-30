@@ -156,6 +156,10 @@ export const getMonorepoOnlyLatestLTS = ({ project }: PobConfig): boolean =>
   // oxlint-disable-next-line typescript/no-deprecated -- still read from old configs
   project.supportsNode14 === false || project.onlyLatestLTS === true;
 
+/** App types whose typescript sources are run as they are, by node or Electron. */
+export const isUntranspiledNode = (appType: AppType): boolean =>
+  appType === "untranspiled-node" || appType === "electron";
+
 /** App types run by node, built or from their sources. */
 export const isRunByNode = (appType: AppType | undefined): boolean =>
   !!appType &&
@@ -193,7 +197,7 @@ export const getAppSettings = (config: PobConfig): AppSettings => {
     typescript: !!(
       babel ||
       config.build?.typescript ||
-      app.type === "untranspiled-node"
+      isUntranspiledNode(app.type)
     ),
     srcDirectory: srcDirectoriesFromAppType[app.type] ?? "src",
     buildDirectory: app.distribute ? "dist" : "build",
@@ -249,6 +253,7 @@ export const getAppIgnorePaths = (
     case "vscode-extension":
       return ["/dist", "/out", "/.vscode-test/", "*.vsix"];
     case "untranspiled-node":
+    case "electron":
       return ["/dist"];
     case "untranspiled-library":
     case "other":

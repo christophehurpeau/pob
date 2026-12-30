@@ -17,6 +17,7 @@ import {
   getProjectKind,
   hasReact,
   hasVitestBrowserPlaywright,
+  isUntranspiledNode,
   targetsOnlyLatestLTS,
 } from "../settings.ts";
 
@@ -52,7 +53,7 @@ export interface TypescriptOptions {
   onlyCheck: boolean;
   enableHashSlash: boolean;
   storybook: boolean;
-  /** run by node from its sources: see the untranspiled-node app type */
+  /** run from its sources: see the untranspiled-node and electron app types */
   untranspiledNode: boolean;
 }
 
@@ -136,7 +137,7 @@ export const getTypescriptOptions = (
         onlyLatestLTS: getAppOnlyLatestLTS(ctx),
         enableHashSlash: hashSlashAppTypes.has(type),
         storybook: !!settings.app.storybook,
-        untranspiledNode: type === "untranspiled-node",
+        untranspiledNode: isUntranspiledNode(type),
         plugins: type === "next.js" ? ["next"] : [],
       };
     }

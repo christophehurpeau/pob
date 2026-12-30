@@ -46,7 +46,7 @@ Options:
   --app <appType>        With add: generate an app package without prompts
                          (alp, vite, vite-with-server, next.js, node, node-library,
                          untranspiled-library, untranspiled-node, alp-node, expo,
-                         vscode-extension, other)
+                         vscode-extension, electron, other)
   --testing              With add --app: enable testing
   --e2e                  With add --app: enable e2e testing
   -h, --help             Show this help
