@@ -444,8 +444,8 @@ importers:
         specifier: 5.0.0
         version: 5.0.0(rollup@5.2.1)
       bun-dedup:
-        specifier: 3.0.2
-        version: 3.0.2
+        specifier: 4.0.0
+        version: 4.0.0
       eslint:
         specifier: 10.17.0
         version: 10.17.0
@@ -2298,8 +2298,8 @@ packages:
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
 
-  '@types/bun@1.4.5':
-    resolution: {integrity: sha512-DpgwNI9z0L1S0gtb45QLCWgwCUcMLnsHYMJHQvpNj7erGiCGBvpggltAIeARrtobNMKMuy0UP7i56tKKgwFs/Q==}
+  '@types/bun@1.5.0':
+    resolution: {integrity: sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ==}
 
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
@@ -2776,13 +2776,13 @@ packages:
     resolution: {integrity: sha512-02yxLeyxF4dNl6SlY6/5HfRSrSdZ/sCPoxy2kZNP5dZZX8LSAD9aE2gtJIUgWrsQTiMPl3mxESyrobSwvRGisQ==}
     engines: {node: '>=18.20'}
 
-  bun-dedup@3.0.2:
-    resolution: {integrity: sha512-nTg2pvo02sM+w8sCUvGu7Y6XCZqoOue+9LYChKYGM/qRqsJ+aqLPOwYQBXTdmH1hks5ZOhlTCypP9wcY9t2O5Q==}
-    engines: {node: ^22.23.4 || ^24.22.1 || >=26.13.0}
+  bun-dedup@4.0.0:
+    resolution: {integrity: sha512-fKV2QdH9GVwys78dE9kZt7DSagGBAdqraPdOQFCSzZuLKy3JjiM/E6OKW3X13bslEWfUDwXWAXW62RHvRNdPsA==}
+    engines: {node: ^24.24.0 || >=26.15.0}
     hasBin: true
 
-  bun-types@1.4.5:
-    resolution: {integrity: sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg==}
+  bun-types@1.5.0:
+    resolution: {integrity: sha512-HRxf3tNMrtEtkN0nxmBQYyMGxXufB67mFDxuDqxjvBsPsl7w1sdegPZbB7m8I57YhK+wMCNQt3yaKI4NFATr6w==}
 
   bundle-name@4.1.1:
     resolution: {integrity: sha512-DdH81/zPLVS11EUgWq3tEu/xn+EzljlMYooDNdzWEnFha3R3NBMpMV1UqYIpjYHV/SgpFKMIX1Oh7o06SjM/oA==}
@@ -6358,9 +6358,9 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
-  '@types/bun@1.4.5':
+  '@types/bun@1.5.0':
     dependencies:
-      bun-types: 1.4.5
+      bun-types: 1.5.0
 
   '@types/chai@5.2.3':
     dependencies:
@@ -6820,15 +6820,15 @@ snapshots:
 
   builtin-modules@5.2.0: {}
 
-  bun-dedup@3.0.2:
+  bun-dedup@4.0.0:
     dependencies:
-      '@types/bun': 1.4.5
+      '@types/bun': 1.5.0
       json5: 2.2.3
-      pm-dedup-core: 3.0.1
+      pm-dedup-core: 4.0.0
       semver: 7.8.6
       tslib: 2.9.1
 
-  bun-types@1.4.5:
+  bun-types@1.5.0:
     dependencies:
       '@types/node': 26.6.12
       undici-types: 8.9.0
