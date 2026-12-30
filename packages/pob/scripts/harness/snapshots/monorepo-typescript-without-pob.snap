@@ -665,6 +665,8 @@ allowBuilds:
 minimumReleaseAge: 3600
 minimumReleaseAgeExclude:
   - "@pob/*"
+  - pob
+  - pob-dependencies
   - pnpm-dedup
 nodeLinker: hoisted
 overrides:

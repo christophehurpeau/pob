@@ -332,6 +332,8 @@ nodeLinker: node-modules
 npmMinimalAgeGate: 3600
 npmPreapprovedPackages:
   - "@pob/*"
+  - pob
+  - pob-dependencies
   - yarn-berry-deduplicate
   - alouette
 >>>>> pob-harness deleted: .yo-rc.json

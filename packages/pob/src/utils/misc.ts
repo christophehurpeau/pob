@@ -112,6 +112,17 @@ export const ownPackages = [
  * nightingale-types), so the pins are exempt with it.
  */
 const exactSiblingPins: Readonly<Record<string, readonly string[]>> = {
+  pob: [
+    "@pob/codemods",
+    "@pob/eslint-config",
+    "@pob/eslint-config-typescript-react",
+    "@pob/sort-object",
+    "@pob/sort-pkg",
+    "pob-dependencies",
+  ],
+  "@pob/eslint-config": ["@pob/eslint-plugin"],
+  "@pob/eslint-config-typescript-react": ["@pob/eslint-config"],
+  "@pob/sort-pkg": ["@pob/sort-object"],
   "alp-migrations": ["alp-node"],
   "nightingale-ansi-formatter": ["nightingale"],
   "nightingale-app-console": ["nightingale"],
@@ -194,6 +205,13 @@ export const pobScopePackages = [
   "@pob/version",
 ];
 
+/**
+ * Always exempt: the push-renovate-pob_root workflow runs pob with dlx, so no
+ * manifest nor lockfile declares it. Without its exemption, dlx takes an older
+ * pob, whose output differs.
+ */
+const releaseAgeExemptTools = ["pob"] as const;
+
 const withExactSiblingPins = (
   installed: ReadonlySet<string>,
 ): ReadonlySet<string> => {
@@ -206,18 +224,19 @@ const withExactSiblingPins = (
 
 /**
  * Packages exempt from the minimum release age for a repository installing
- * `installed`: the own packages it declares and their exact pins. pnpm and yarn
- * take globs (`@pob/*`), bun exact names only.
+ * `installed`: pob, the own packages it declares, and their exact pins. pnpm and
+ * yarn take globs (`@pob/*`), bun exact names only.
  */
 export const releaseAgeExclusions = (
   installed: ReadonlySet<string>,
   { globs }: { globs: boolean },
 ): string[] => {
-  const closure = withExactSiblingPins(installed);
-  const hasPobScope = [...installed].some((name) => name.startsWith("@pob/"));
-  const pobScopeGlob = hasPobScope ? ["@pob/*"] : [];
+  const closure = withExactSiblingPins(
+    new Set([...releaseAgeExemptTools, ...installed]),
+  );
+  // pob pins packages of the scope: the glob is always needed
   const pobScopeEntries = globs
-    ? pobScopeGlob
+    ? ["@pob/*"]
     : pobScopePackages.filter((name) => closure.has(name));
   return [
     ...pobScopeEntries,

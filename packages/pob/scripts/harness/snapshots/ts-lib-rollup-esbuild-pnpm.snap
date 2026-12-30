@@ -556,6 +556,8 @@ allowBuilds:
 minimumReleaseAge: 3600
 minimumReleaseAgeExclude:
   - "@pob/*"
+  - pob
+  - pob-dependencies
   - pnpm-dedup
   - "@reviewtools/cli"
   - "@reviewtools/shared"
