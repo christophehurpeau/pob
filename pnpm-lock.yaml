@@ -42,8 +42,8 @@ importers:
         specifier: 0.84.0
         version: 0.84.0
       pnpm-dedup:
-        specifier: 3.1.1
-        version: 3.1.1
+        specifier: 4.0.0
+        version: 4.0.0
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -459,8 +459,8 @@ importers:
         specifier: 1.66.1
         version: 1.66.1
       pnpm-dedup:
-        specifier: 3.1.1
-        version: 3.1.1
+        specifier: 4.0.0
+        version: 4.0.0
       rollup:
         specifier: 5.2.1
         version: 5.2.1
@@ -4174,9 +4174,9 @@ packages:
     resolution: {integrity: sha512-6tjEfvV9wHqVIxFQMDGNQz4E7a90VLTvWxyXB3murJXNbXjg0cO0lsPKCzv/myvUlRDaAnFhYuJ0GX1gzT1gvQ==}
     engines: {node: ^24.24.0 || >=26.15.0}
 
-  pnpm-dedup@3.1.1:
-    resolution: {integrity: sha512-lxL2L4jJBtli4deuAD5o7Gj74kSlNgHY1IpTqlKW9LBI/Ckg9a29BwZhARwvwy9sa5CRvctxESkoZ63S0v0PJQ==}
-    engines: {node: ^22.23.4 || ^24.22.1 || >=26.13.0}
+  pnpm-dedup@4.0.0:
+    resolution: {integrity: sha512-TOeEJtT//j3Uy/MpS7gu9ZisxUVwQqvXXr+L3XSq1t4HvC5+VvGXmqUs1+xadfEhibxXux/TYtHOK4GZWhNR1Q==}
+    engines: {node: ^24.24.0 || >=26.15.0}
     hasBin: true
 
   postcss@8.5.35:
@@ -8593,10 +8593,10 @@ snapshots:
       semver: 7.8.6
       tslib: 2.9.1
 
-  pnpm-dedup@3.1.1:
+  pnpm-dedup@4.0.0:
     dependencies:
       ci-info: 4.5.0
-      pm-dedup-core: 3.0.1
+      pm-dedup-core: 4.0.0
       semver: 7.8.6
       tslib: 2.9.1
       yaml: 2.9.1
