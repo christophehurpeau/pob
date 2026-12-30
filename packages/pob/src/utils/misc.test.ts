@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import pobPkg from "../../package.json" with { type: "json" };
 import {
   isOwnPackageReleaseAgeEntry,
   parseGitUrl,
@@ -91,14 +92,36 @@ describe("parseRepositoryUrl", () => {
 });
 
 describe("releaseAgeExclusions", () => {
-  test("nothing installed: nothing excluded", () => {
-    expect(releaseAgeExclusions(new Set(), { globs: true })).toEqual([]);
-    expect(releaseAgeExclusions(new Set(), { globs: false })).toEqual([]);
+  const pobEntries = ["@pob/*", "pob", "pob-dependencies"];
+
+  test("nothing installed: pob, run with dlx, and what it pins", () => {
+    expect(releaseAgeExclusions(new Set(), { globs: true })).toEqual(
+      pobEntries,
+    );
+    expect(releaseAgeExclusions(new Set(), { globs: false })).toEqual([
+      "@pob/codemods",
+      "@pob/eslint-config",
+      "@pob/eslint-config-typescript-react",
+      "@pob/eslint-plugin",
+      "@pob/sort-object",
+      "@pob/sort-pkg",
+      "pob",
+      "pob-dependencies",
+    ]);
   });
 
-  test("not an own package: nothing excluded", () => {
+  test("every workspace package pob depends on is exempt", () => {
+    const workspaceDependencies = Object.entries(pobPkg.dependencies)
+      .filter(([, range]) => range.startsWith("workspace:"))
+      .map(([name]) => name);
+    expect(releaseAgeExclusions(new Set(), { globs: false })).toEqual(
+      expect.arrayContaining(workspaceDependencies),
+    );
+  });
+
+  test("not an own package: not excluded", () => {
     expect(releaseAgeExclusions(new Set(["react"]), { globs: true })).toEqual(
-      [],
+      pobEntries,
     );
   });
 
@@ -106,6 +129,7 @@ describe("releaseAgeExclusions", () => {
     expect(
       releaseAgeExclusions(new Set(["nightingale-logger"]), { globs: true }),
     ).toEqual([
+      ...pobEntries,
       "nightingale-levels",
       "nightingale-logger",
       "nightingale-types",
@@ -116,6 +140,7 @@ describe("releaseAgeExclusions", () => {
     expect(
       releaseAgeExclusions(new Set(["nightingale-console"]), { globs: true }),
     ).toEqual([
+      ...pobEntries,
       "nightingale",
       "nightingale-console",
       "nightingale-levels",
@@ -125,15 +150,13 @@ describe("releaseAgeExclusions", () => {
   });
 
   test("@pob scope: a glob, or the installed exact names for bun", () => {
-    const installed = new Set(["@pob/root", "pob"]);
-    expect(releaseAgeExclusions(installed, { globs: true })).toEqual([
-      "@pob/*",
-      "pob",
-    ]);
-    expect(releaseAgeExclusions(installed, { globs: false })).toEqual([
+    const installed = new Set(["@pob/root"]);
+    expect(releaseAgeExclusions(installed, { globs: true })).toEqual(
+      pobEntries,
+    );
+    expect(releaseAgeExclusions(installed, { globs: false })).toContain(
       "@pob/root",
-      "pob",
-    ]);
+    );
   });
 
   test("order of the data, without duplicates", () => {
@@ -143,6 +166,7 @@ describe("releaseAgeExclusions", () => {
         { globs: true },
       ),
     ).toEqual([
+      ...pobEntries,
       "nightingale",
       "nightingale-levels",
       "nightingale-logger",

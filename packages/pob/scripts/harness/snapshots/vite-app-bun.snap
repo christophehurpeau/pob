@@ -260,9 +260,15 @@ exec node "$(dirname "$0")/../../node_modules/tsrs/bin/tsrs" "$@"
 # Only install package versions published at least 2.5 days ago
 minimumReleaseAge = 216000 # seconds
 minimumReleaseAgeExcludes = [
+  "@pob/codemods",
   "@pob/eslint-config",
   "@pob/eslint-config-typescript-react",
+  "@pob/eslint-plugin",
   "@pob/root",
+  "@pob/sort-object",
+  "@pob/sort-pkg",
+  "pob",
+  "pob-dependencies",
   "bun-dedup",
 ]
 
