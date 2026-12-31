@@ -81,8 +81,9 @@ const OXLINT_FIX = "oxlint --fix --quiet --no-error-on-unmatched-pattern";
 
 // projects not yet migrated by pob have no oxlint config
 const hasOxlint = fs.existsSync(path.resolve(".oxlintrc.json"));
+const isCodeFile = (filename) => /\.[cm]?[jt]sx?$/.test(filename);
 const isOxlintSupportedFile = (filename) =>
-  /\.[cm]?[jt]sx?$/.test(filename) && !filename.endsWith(".d.ts");
+  isCodeFile(filename) && !filename.endsWith(".d.ts");
 
 // oxfmt runs after the linters, as their fixes are not formatted.
 const CODE_COMMANDS = [hasOxlint && OXLINT_FIX, ESLINT_FIX, OXFMT].filter(
@@ -95,6 +96,10 @@ const hasTsconfig = fs.existsSync(path.resolve("tsconfig.json"));
 // same compiler as the "tsc" script added by pob: tsrs and tsc do not share
 // their .tsbuildinfo
 const TSC = pkg.devDependencies?.tsrs ? "tsrs" : "tsc";
+
+// type-checks the typescript run in place. Without it, as in node apps, the
+// package tsconfig.json includes these files.
+const hasTsconfigTools = fs.existsSync(path.resolve("tsconfig.tools.json"));
 
 const getSrcDirectories = () => {
   if (workspacesPattern) {
@@ -125,6 +130,15 @@ const getTscTriggerPattern = (srcDirectories) =>
   ]
     .filter(Boolean)
     .join(",")}}`;
+
+// typescript run in place, that no build includes
+const getToolsPatterns = () => {
+  const toolsPattern = "{scripts,e2e}/**/*.{ts,mts,cts}";
+  return [
+    toolsPattern,
+    workspacesPattern && `${workspacesPattern}/${toolsPattern}`,
+  ].filter(Boolean);
+};
 
 const getGitAddPmFilesCommand = () =>
   `git add ${lockfile}${configfile ? ` ${configfile}` : ""}${pm.name === "yarn" ? " .yarn" : ""}`;
@@ -215,29 +229,19 @@ const createLegacyConfig = ({
  * run once on all the files they should handle, instead of once per pattern
  * group, and the build runs after them instead of alongside.
  *
- * oxfmt receives every staged file: it skips the files it does not support and
- * the ones ignored by its config, so no file it can format is left out.
+ * oxfmt receives every staged file, and the linters every staged code file: they
+ * skip the files ignored by their config, so no file is left out because of the
+ * directory it is in.
  */
 const createConfig = ({
   hasRollup,
   pmFilesPattern,
-  rootConfigPattern,
-  configDirsCodePattern,
-  srcCodePattern,
+  toolsPatterns,
   tscTriggerPattern,
-  workspaceConfigPattern,
 }) => {
   const matchesPmFiles = createMatcher([pmFilesPattern]);
-  const matchesEslint = createMatcher(
-    [
-      pmFilesPattern,
-      srcCodePattern,
-      configDirsCodePattern,
-      rootConfigPattern,
-      workspaceConfigPattern,
-    ].filter(Boolean),
-  );
   const matchesTscTrigger = createMatcher([tscTriggerPattern]);
+  const matchesTools = createMatcher(toolsPatterns);
 
   // Both build the whole project, in parallel.
   const buildCommands = (
@@ -246,6 +250,13 @@ const createConfig = ({
       : [hasTsconfig && TSC]
   ).filter(Boolean);
 
+  const getToolsTscCommand = (isBuilding) => {
+    if (hasTsconfigTools) return `${TSC} -p tsconfig.tools.json`;
+    // already type-checked by the build
+    if (!hasTsconfig || isBuilding) return undefined;
+    return hasRollup ? `${TSC} -b` : TSC;
+  };
+
   // A single function at the top level: lint-staged runs its commands
   // sequentially and does not append the matched filenames. A function inside a
   // list of tasks would have its commands run in parallel.
@@ -253,7 +264,11 @@ const createConfig = ({
     "*": (allStagedFiles) => {
       const filenames = allStagedFiles.map(toRelativePosixPath);
       const hasPmFiles = filenames.some(matchesPmFiles);
-      const eslintFilenames = filenames.filter(matchesEslint);
+      const eslintFilenames = filenames.filter(
+        (filename) => isCodeFile(filename) || matchesPmFiles(filename),
+      );
+      const isBuilding =
+        buildCommands.length > 0 && filenames.some(matchesTscTrigger);
 
       // Running on the whole project is simpler and avoids too long command
       // lines when many files are staged.
@@ -289,8 +304,10 @@ const createConfig = ({
         hasPmFiles ? getGitAddPmFilesCommand() : undefined,
         // after the tasks above, so that the build sees the formatted and
         // fixed files
-        buildCommands.length > 0 && filenames.some(matchesTscTrigger)
-          ? buildCommands
+        isBuilding ? buildCommands : undefined,
+        // not in parallel with the build, which can write the same .tsbuildinfo
+        filenames.some(matchesTools)
+          ? getToolsTscCommand(isBuilding)
           : undefined,
       ].filter(Boolean);
     },
@@ -326,6 +343,7 @@ export default function createLintStagedConfig() {
     rootFilesPattern: "./*.{yml,yaml,md,jsonc}",
     configDirsCodePattern: "{scripts,config,.storybook}/**/*.{js,mjs,cjs}",
     srcCodePattern: `${srcDirectories}/**/*.{js,ts,tsx}`,
+    toolsPatterns: getToolsPatterns(),
     srcDocsPattern: `{.github,scripts,config,${srcDirectories}}/**/*.{yml,yaml,md}`,
     tscTriggerPattern: getTscTriggerPattern(srcDirectories),
     workspaceConfigPattern,
