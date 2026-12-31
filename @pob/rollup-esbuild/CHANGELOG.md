@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [13.1.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Frollup-esbuild%4013.0.0...%40pob%2Frollup-esbuild%4013.1.0) (2026-12-31)
+
+### Features
+
+* **deps:** update dependency rollup-config-external-dependencies to v4 ([#3089](https://github.com/christophehurpeau/pob/issues/3089))
+
 ## [13.0.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Frollup-esbuild%4012.5.0...%40pob%2Frollup-esbuild%4013.0.0) (2026-12-25)
 
 ### ⚠ BREAKING CHANGES

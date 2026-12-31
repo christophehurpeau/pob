@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [31.3.0](https://github.com/christophehurpeau/pob/compare/pob-dependencies%4031.2.0...pob-dependencies%4031.3.0) (2026-12-31)
+
+### Features
+
+* **deps:** update dependency @reviewtools/cli to v0.4.0 ([#3093](https://github.com/christophehurpeau/pob/issues/3093))
+* **deps:** update dependency alp-rollup-plugin-config to v5 ([#3088](https://github.com/christophehurpeau/pob/issues/3088))
+* **deps:** update dependency bun-dedup to v4 ([#3086](https://github.com/christophehurpeau/pob/issues/3086))
+* **deps:** update dependency pnpm-dedup to v4 ([#3087](https://github.com/christophehurpeau/pob/issues/3087))
+* **deps:** update dependency yarn-berry-deduplicate to v9 ([#3090](https://github.com/christophehurpeau/pob/issues/3090))
+
+Version bump for dependency: @pob/eslint-config
+Version bump for dependency: @pob/eslint-config-typescript-react
+Version bump for dependency: @pob/pretty-pkg
+Version bump for dependency: @pob/rollup-esbuild
+
+
 ## [31.2.0](https://github.com/christophehurpeau/pob/compare/pob-dependencies%4031.1.0...pob-dependencies%4031.2.0) (2026-12-30)
 
 ### Features

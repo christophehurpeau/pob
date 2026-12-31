@@ -3,6 +3,11 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.75.0](https://github.com/christophehurpeau/pob/compare/example-typescript-lib-rollup-esbuild%400.74.0...example-typescript-lib-rollup-esbuild%400.75.0) (2026-12-31)
+
+Version bump for dependency: @pob/rollup-esbuild
+
+
 ## [0.74.0](https://github.com/christophehurpeau/pob/compare/example-typescript-lib-rollup-esbuild%400.73.1...example-typescript-lib-rollup-esbuild%400.74.0) (2026-12-25)
 
 ### Features

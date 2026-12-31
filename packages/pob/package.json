@@ -1,6 +1,6 @@
 {
   "name": "pob",
-  "version": "43.4.0",
+  "version": "43.5.0",
   "description": "Pile of bones, library generator with git/babel/typescript/documentation/readme/vitest",
   "keywords": [
     "skeleton"
