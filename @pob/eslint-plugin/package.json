@@ -38,11 +38,11 @@
   },
   "devDependencies": {
     "@types/node": "26.6.12",
-    "@typescript-eslint/rule-tester": "8.77.0",
+    "@typescript-eslint/rule-tester": "8.79.0",
     "eslint": "10.17.0",
     "tsrs": "7.1.0",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "typescript-eslint": "8.77.0"
+    "typescript-eslint": "8.79.0"
   },
   "peerDependencies": {
     "eslint": "^10.0.2",
