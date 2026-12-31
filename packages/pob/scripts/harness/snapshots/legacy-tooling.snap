@@ -411,6 +411,7 @@ npmPreapprovedPackages:
   - pob
   - pob-dependencies
   - yarn-berry-deduplicate
+  - pm-dedup-core
 >>>>> pob-harness deleted: .yo-rc.json
 >>>>> pob-harness deleted: docs/.nojekyll
 >>>>> pob-harness deleted: docs/index.html

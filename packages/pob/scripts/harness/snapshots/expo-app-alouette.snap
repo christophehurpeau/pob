@@ -335,6 +335,7 @@ npmPreapprovedPackages:
   - pob
   - pob-dependencies
   - yarn-berry-deduplicate
+  - pm-dedup-core
   - alouette
 >>>>> pob-harness deleted: .yo-rc.json
 >>>>> pob-harness created: eslint.config.js
