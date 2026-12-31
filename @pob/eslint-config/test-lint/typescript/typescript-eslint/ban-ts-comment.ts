@@ -7,6 +7,7 @@ getAllJSDocTagsOfKind(kind);
 // @ts-expect-error
 getAllJSDocTagsOfKind(kind);
 
+// no effect after the first statement, not reported: see ban-ts-comment-nocheck.ts
 // @ts-nocheck
 // oxlint-disable-next-line typescript/ban-ts-comment
 // @ts-check
