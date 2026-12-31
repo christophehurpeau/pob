@@ -46,7 +46,6 @@ jobs:
             -c user.email="christophehurpeau@users.noreply.github.com" \
             commit -m "build: update dist" --author="github-actions[bot] <actions@github.com>"
 
-      # not an isolation: it only keeps the key off the disk while dependencies run
       - name: Push
         if: steps.git-check-modified.outputs.modified == 'true'
         env:
