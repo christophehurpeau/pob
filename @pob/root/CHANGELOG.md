@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [31.5.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4031.4.0...%40pob%2Froot%4031.5.0) (2026-12-31)
+
+### Features
+
+* **pob:** add electron app type
+
+Version bump for dependency: pob-dependencies
+
+
 ## [31.4.0](https://github.com/christophehurpeau/pob/compare/%40pob%2Froot%4031.3.0...%40pob%2Froot%4031.4.0) (2026-12-31)
 
 ### Features

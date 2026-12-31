@@ -3,6 +3,21 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [43.6.0](https://github.com/christophehurpeau/pob/compare/pob%4043.5.0...pob%4043.6.0) (2026-12-31)
+
+### Features
+
+* **pob:** add electron app type
+
+### Bug Fixes
+
+* **pob:** no index fields without an index entry, no expo-router page in apps without it ([#3103](https://github.com/christophehurpeau/pob/issues/3103))
+* **pob:** report every commit of main to reviewtools
+
+Version bump for dependency: pob-dependencies
+Version bump for dependency: @pob/root
+
+
 ## [43.5.0](https://github.com/christophehurpeau/pob/compare/pob%4043.4.0...pob%4043.5.0) (2026-12-31)
 
 ### Features

@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [31.4.0](https://github.com/christophehurpeau/pob/compare/pob-dependencies%4031.3.0...pob-dependencies%4031.4.0) (2026-12-31)
+
+### Features
+
+* **pob:** add electron app type
+
+### Bug Fixes
+
+* **deps:** update dependency @reviewtools/cli to v0.4.1 ([#3102](https://github.com/christophehurpeau/pob/issues/3102))
+* **pob:** no index fields without an index entry, no expo-router page in apps without it ([#3103](https://github.com/christophehurpeau/pob/issues/3103))
+
 ## [31.3.0](https://github.com/christophehurpeau/pob/compare/pob-dependencies%4031.2.0...pob-dependencies%4031.3.0) (2026-12-31)
 
 ### Features
