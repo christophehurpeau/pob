@@ -7,7 +7,6 @@ getAllJSDocTagsOfKind(kind);
 // @ts-expect-error
 getAllJSDocTagsOfKind(kind);
 
-// oxlint-disable-next-line typescript/ban-ts-comment
 // @ts-nocheck
 // oxlint-disable-next-line typescript/ban-ts-comment
 // @ts-check
