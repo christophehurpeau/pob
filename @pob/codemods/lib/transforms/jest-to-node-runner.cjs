@@ -118,8 +118,10 @@ module.exports = (file, api, options) => {
         .remove();
       if (
         // oxlint-disable-next-line no-constant-condition
-        (!root.find(j.ImportDeclaration),
-        { source: { value: "node:assert/strict" } })
+        (
+          !root.find(j.ImportDeclaration),
+          { source: { value: "node:assert/strict" } }
+        )
       ) {
         prependImport(
           j,
