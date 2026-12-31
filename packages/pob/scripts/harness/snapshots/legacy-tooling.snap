@@ -418,7 +418,7 @@ npmPreapprovedPackages:
 >>>>> pob-harness created: eslint.config.js
 import pobConfig from "@pob/eslint-config";
 
-export default [...pobConfig.configs.node, ...pobConfig.configs.toolsProject];
+export default [...pobConfig.configs.node];
 >>>>> pob-harness deleted: git-hooks/pre-commit
 >>>>> pob-harness deleted: husky.config.js
 >>>>> pob-harness deleted: lint-staged.config.cjs

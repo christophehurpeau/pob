@@ -150,8 +150,8 @@ const getConfigLintIgnore = (
   return paths;
 };
 
-/** from this major, eslint no longer runs the rules checked by oxlint */
-const OXLINT_ONLY_ESLINT_CONFIG_MAJOR = 68;
+/** from this major, eslint only checks JSON files: import-x runs in oxlint */
+const OXLINT_ONLY_ESLINT_CONFIG_MAJOR = 70;
 
 const isBeforeOxlintOnlyEslintConfig = (range: unknown): boolean => {
   if (typeof range !== "string" || !semver.validRange(range)) return false;
@@ -286,6 +286,51 @@ const getReactOxlintExtends = (
         currentExtends.includes(pobReactOxlintConfigPath(configName, toRoot)),
     )
     .map((configName) => pobReactOxlintConfigPath(configName, toRoot));
+
+/**
+ * settings["import-js"]: what the import-js plugin cannot compute from the
+ * path of a file. oxlint does not inherit settings through "extends", so a
+ * workspace config repeats the coreModules of the root one.
+ */
+const updateImportJsSettings = (
+  oxlintrc: TrackedJson,
+  extraCoreModules: readonly string[],
+): void => {
+  const settings = oxlintrc.get<JsonObject>("settings") ?? {};
+  const { "import-js": currentImportJs, ...otherSettings } = settings;
+  const { platform, coreModules, ...otherImportJs } =
+    (currentImportJs as JsonObject | undefined) ?? {};
+  const oxlintExtends = oxlintrc.get<string[]>("extends") ?? [];
+  // same order as the extends: the last one wins
+  const newPlatform = ["react-native-web", "react-native"].find((configName) =>
+    oxlintExtends.some((value) =>
+      value.endsWith(
+        `@pob/eslint-config-typescript-react/oxlint/${configName}.json`,
+      ),
+    ),
+  );
+  const newCoreModules = [
+    ...new Set([
+      ...((coreModules as string[] | undefined) ?? []),
+      ...extraCoreModules,
+    ]),
+  ];
+  const importJs = {
+    ...otherImportJs,
+    ...(newPlatform && { platform: newPlatform }),
+    ...(newCoreModules.length > 0 && { coreModules: newCoreModules }),
+  };
+  const newSettings = {
+    ...otherSettings,
+    ...(Object.keys(importJs).length > 0 && { "import-js": importJs }),
+  };
+  if (isDeepStrictEqual(newSettings, settings)) return;
+  if (Object.keys(newSettings).length > 0) {
+    oxlintrc.set("settings", newSettings);
+  } else {
+    oxlintrc.delete("settings");
+  }
+};
 
 /**
  * The oxlint rules of react apply to every file under the config extending
@@ -489,6 +534,7 @@ export const lintStep = defineStep<PackageContext>({
     "oxlintrc.extends",
     "oxlintrc.ignorePatterns",
     "oxlintrc.overrides",
+    "oxlintrc.settings",
     "files:.oxfmtrc.jsonc",
     "files:.oxlintrc.json",
     "files:eslint.config.js",
@@ -527,7 +573,7 @@ export const lintStep = defineStep<PackageContext>({
       ctx.effects.add({
         id: "codemods:oxlint-only",
         reason:
-          "@pob/eslint-config 68: eslint-disable comments of rules checked by oxlint are rewritten",
+          "@pob/eslint-config 70: eslint-disable comments of rules checked by oxlint are rewritten",
         after: ["install"],
         mayModify: ["**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}", "eslint.config.js"],
         run: ({ cwd }) => runOxlintOnlyCodemods(cwd),
@@ -656,6 +702,7 @@ export const lintStep = defineStep<PackageContext>({
           "eslint-plugin-node",
           "eslint-plugin-unicorn",
           "@typescript-eslint/eslint-plugin",
+          "@typescript-eslint/parser",
         ]);
 
         if (isMonorepoRoot) {
@@ -668,17 +715,7 @@ export const lintStep = defineStep<PackageContext>({
           } else if (name !== "@pob/eslint-config-monorepo") {
             pkg.removeDevDependencies(["@pob/eslint-config-typescript-react"]);
           }
-          // import-x loads the TypeScript parser by name, from the project
-          // with yarn PnP
-          pkg.addOrRemoveDevDependencies(
-            options.typescript && shouldHavePluginsDependencies,
-            ["@typescript-eslint/parser"],
-          );
         } else {
-          pkg.addOrRemoveDevDependencies(
-            useTypescript && shouldHavePluginsDependencies,
-            ["@typescript-eslint/parser"],
-          );
           pkg.addOrRemoveDevDependencies(hasReact, [
             "@pob/eslint-config-typescript-react",
           ]);
@@ -687,13 +724,15 @@ export const lintStep = defineStep<PackageContext>({
     }
 
     /**
-     * @param legacy the output of pob before @pob/eslint-config 68, to
-     *   update it
+     * eslint only checks JSON files.
+     *
+     * @param before the output of pob before this major of
+     *   @pob/eslint-config, to update it
      */
-    const getEslintConfig = (
-      withReact: boolean,
-      legacy = false,
-    ): EslintConfig => {
+    const getEslintConfig = (before?: {
+      major: 68 | 70;
+      withReact: boolean;
+    }): EslintConfig => {
       if (name === "@pob/eslint-config-monorepo") {
         return {
           imports: [
@@ -703,6 +742,8 @@ export const lintStep = defineStep<PackageContext>({
           flatCascade: [],
         };
       }
+      const legacy = before?.major === 68;
+      const withReact = !!before?.withReact;
       const commonjsSuffix = type === "commonjs" ? "Commonjs" : "Module";
       const flatCascade = ((): (string | false | undefined)[] => {
         if (!useTypescript && legacy) {
@@ -712,7 +753,6 @@ export const lintStep = defineStep<PackageContext>({
               : `...pobConfig.configs.base${commonjsSuffix}`,
           ];
         }
-        // configs.node and configs.baseModule handle "type": "commonjs"
         if (!useTypescript || !withReact) {
           return [
             useNode
@@ -734,9 +774,7 @@ export const lintStep = defineStep<PackageContext>({
         flatCascade.push("...pobConfig.configs.vscodeExtension");
       }
 
-      // non-published typescript is type-checked against tsconfig.tools.json:
-      // the monorepo root and single repos own it
-      if ((isMonorepoRoot || !inMonorepoPackage) && useTypescript) {
+      if (before && (isMonorepoRoot || !inMonorepoPackage) && useTypescript) {
         flatCascade.push("...pobConfig.configs.toolsProject");
       }
 
@@ -761,14 +799,15 @@ export const lintStep = defineStep<PackageContext>({
       const eslintConfigPath = path.join(ctx.dir, eslintConfigFile);
       const eslintConfigContent = await renderEslintConfig(
         eslintConfigPath,
-        getEslintConfig(hasReact),
+        getEslintConfig(),
       );
-      const previousConfigs = [false, true].flatMap((legacy) => {
-        const configs: EslintConfig[] = [getEslintConfig(!hasReact, legacy)];
-        if (legacy) configs.push(getEslintConfig(hasReact, legacy));
+      const previousConfigs = ([68, 70] as const).flatMap((major) => {
+        const configs = [true, false].map((withReact) =>
+          getEslintConfig({ major, withReact }),
+        );
         // before the react configs were used when react is detected
         if (hasReact) {
-          const config = getEslintConfig(hasReact, legacy);
+          const config = getEslintConfig({ major, withReact: true });
           configs.push({
             ...config,
             flatCascade: config.flatCascade.map((value) =>
@@ -786,19 +825,10 @@ export const lintStep = defineStep<PackageContext>({
           renderEslintConfig(eslintConfigPath, config),
         ),
       );
-      const currentEslintConfig = ctx.initial.read(eslintConfigFile);
       ctx.output.ownedIfPristine(
         eslintConfigFile,
         eslintConfigContent,
         previousContents,
-        {
-          warning:
-            hasReact &&
-            currentEslintConfig !== undefined &&
-            !currentEslintConfig.includes("@pob/eslint-config-typescript-react")
-              ? `${eslintConfigFile} was edited by hand and is not updated: use the configs of @pob/eslint-config-typescript-react to lint react`
-              : undefined,
-        },
       );
 
       // keeps existing options, only enforces the shared config and ignores.
@@ -850,6 +880,11 @@ export const lintStep = defineStep<PackageContext>({
           ),
         ].filter((value): value is string => !!value),
       );
+      updateImportJsSettings(
+        oxlintrc,
+        // provided by the extension host: only its types are installed
+        options.vscodeExtension ? ["vscode"] : [],
+      );
       oxlintrc.set("ignorePatterns", [
         ...new Set([
           ...oxlintBaseIgnorePatterns,
@@ -900,6 +935,10 @@ export const lintStep = defineStep<PackageContext>({
           inMonorepo.relative,
         );
         if (overrides.length > 0) oxlintrc.set("overrides", overrides);
+        const rootImportJs = (
+          rootOxlintrc?.settings as JsonObject | undefined
+        )?.["import-js"] as { coreModules?: string[] } | undefined;
+        updateImportJsSettings(oxlintrc, rootImportJs?.coreModules ?? []);
         oxlintrc.set("ignorePatterns", [
           ...new Set([
             ...oxlintBaseIgnorePatterns,

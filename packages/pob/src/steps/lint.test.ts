@@ -51,7 +51,7 @@ describe("lint", () => {
     expect(plannedContent(plan, "eslint.config.js")).toBe(
       `import pobConfig from "@pob/eslint-config";
 
-export default [...pobConfig.configs.node, ...pobConfig.configs.toolsProject];
+export default [...pobConfig.configs.node];
 `,
     );
     expect(parse(plannedContent(plan, ".oxlintrc.json"))).toEqual({
@@ -121,7 +121,7 @@ export default [...pobConfig.configs.node, ...pobConfig.configs.toolsProject];
     ).rejects.toThrow("pob.json: lintIgnore must be an array of paths");
   });
 
-  test("keeps an eslint.config.js edited by hand, with a warning for react", async () => {
+  test("keeps an eslint.config.js edited by hand", async () => {
     const files = {
       ...tsLibFiles,
       "package.json": JSON.stringify({
@@ -134,51 +134,64 @@ export default [...pobConfig.configs.node, ...pobConfig.configs.toolsProject];
     };
     const plan = await runTestSteps(createTestContext({ files }), [lintStep]);
     expect(plannedContent(plan, "eslint.config.js")).toBeUndefined();
-    expect(plan.warnings).toEqual([
-      "eslint.config.js was edited by hand and is not updated: use the configs of @pob/eslint-config-typescript-react to lint react",
-    ]);
+    expect(plan.warnings).toEqual([]);
   });
 
-  test("updates an eslint.config.js generated for other options", async () => {
-    const reactFiles = {
-      ...tsLibFiles,
-      "package.json": JSON.stringify({
-        name: "lib",
-        type: "module",
-        dependencies: { react: "19.0.0" },
-        pob: { bundler: "rollup-esbuild", typescript: true },
-      }),
-    };
-    const reactEslintConfig = plannedContent(
-      await runTestSteps(createTestContext({ files: reactFiles }), [lintStep]),
-      "eslint.config.js",
-    );
-    expect(reactEslintConfig).toContain("pobTypescriptConfigReact");
-    const plan = await runTestSteps(
-      createTestContext({
-        files: { ...tsLibFiles, "eslint.config.js": reactEslintConfig ?? "" },
-      }),
-      [lintStep],
-    );
-    expect(plannedContent(plan, "eslint.config.js")).not.toContain(
-      "pobTypescriptConfigReact",
-    );
-  });
+  test.each([
+    [
+      "with toolsProject",
+      `import pobConfig from "@pob/eslint-config";
 
-  test("plans the codemods for @pob/eslint-config before 68", async () => {
-    const files = {
-      ...tsLibFiles,
-      "package.json": JSON.stringify({
-        name: "lib",
-        devDependencies: { "@pob/eslint-config": "^60.0.0" },
-        pob: { bundler: "rollup-esbuild", typescript: true },
-      }),
-    };
-    const plan = await runTestSteps(createTestContext({ files }), [lintStep]);
-    expect(plan.effects.map(({ id, after }) => ({ id, after }))).toEqual([
-      { id: "codemods:oxlint-only", after: ["install"] },
-    ]);
-  });
+export default [...pobConfig.configs.node, ...pobConfig.configs.toolsProject];
+`,
+    ],
+    [
+      "for react",
+      `import pobConfig from "@pob/eslint-config";
+import pobTypescriptConfigReact from "@pob/eslint-config-typescript-react";
+
+export default [
+  ...pobTypescriptConfigReact.configs.node,
+  ...pobConfig.configs.toolsProject,
+];
+`,
+    ],
+  ])(
+    "updates an eslint.config.js generated before @pob/eslint-config 70 %s",
+    async (_, eslintConfig) => {
+      const plan = await runTestSteps(
+        createTestContext({
+          files: { ...tsLibFiles, "eslint.config.js": eslintConfig },
+        }),
+        [lintStep],
+      );
+      expect(plannedContent(plan, "eslint.config.js"))
+        .toBe(`import pobConfig from "@pob/eslint-config";
+
+export default [...pobConfig.configs.node];
+`);
+    },
+  );
+
+  test.each([
+    ["^60.0.0", ["codemods:oxlint-only"]],
+    ["69.3.0", ["codemods:oxlint-only"]],
+    ["70.0.0", []],
+  ])(
+    "plans the codemods for @pob/eslint-config %s",
+    async (range, expected) => {
+      const files = {
+        ...tsLibFiles,
+        "package.json": JSON.stringify({
+          name: "lib",
+          devDependencies: { "@pob/eslint-config": range },
+          pob: { bundler: "rollup-esbuild", typescript: true },
+        }),
+      };
+      const plan = await runTestSteps(createTestContext({ files }), [lintStep]);
+      expect(plan.effects.map(({ id }) => id)).toEqual(expected);
+    },
+  );
 
   test("monorepo package: lints from the root", async () => {
     const plan = await runTestSteps(
@@ -324,6 +337,7 @@ export default [...pobConfig.configs.node, ...pobConfig.configs.toolsProject];
         "../../node_modules/@pob/eslint-config-typescript-react/oxlint/react-native-web.json",
       ],
       overrides: [{ files: ["**/*.tsx"], rules: { "no-alert": "off" } }],
+      settings: { "import-js": { platform: "react-native-web" } },
       ignorePatterns: [
         ".yarn",
         "**/dist/",
@@ -408,7 +422,10 @@ export default [...pobConfig.configs.node, ...pobConfig.configs.toolsProject];
     };
     fs.writeFileSync(
       path.join(rootDir, ".oxlintrc.json"),
-      JSON.stringify({ overrides: [testsOverride] }),
+      JSON.stringify({
+        overrides: [testsOverride],
+        settings: { "import-js": { coreModules: ["electron"] } },
+      }),
     );
     const workspaceOverride = {
       files: ["**/*.tsx"],
@@ -462,8 +479,79 @@ export default [...pobConfig.configs.node, ...pobConfig.configs.toolsProject];
     );
     fs.rmSync(rootDir, { recursive: true });
     expect(
-      parse(plannedContent(plan, "packages/webapp/.oxlintrc.json")).overrides,
-    ).toEqual([testsOverride, workspaceOverride]);
+      parse(plannedContent(plan, "packages/webapp/.oxlintrc.json")),
+    ).toMatchObject({
+      overrides: [testsOverride, workspaceOverride],
+      // not inherited through extends
+      settings: { "import-js": { coreModules: ["electron"] } },
+    });
+  });
+});
+
+describe("import-js settings", () => {
+  const getSettings = async (
+    dependencies: Record<string, string>,
+    oxlintrc: Record<string, unknown>,
+  ): Promise<unknown> => {
+    const plan = await runTestSteps(
+      createTestContext({
+        files: {
+          ...tsLibFiles,
+          "package.json": JSON.stringify({
+            name: "lib",
+            type: "module",
+            dependencies,
+            pob: { bundler: "rollup-esbuild", typescript: true },
+          }),
+          ".oxlintrc.json": JSON.stringify(oxlintrc),
+        },
+      }),
+      [lintStep],
+    );
+    return (
+      parse(plannedContent(plan, ".oxlintrc.json")) as { settings?: unknown }
+    ).settings;
+  };
+  const reactNativeConfig =
+    "./node_modules/@pob/eslint-config-typescript-react/oxlint/react-native.json";
+
+  test("sets the platform of the extended react-native config", async () => {
+    expect(
+      await getSettings({ react: "19.0.0" }, { extends: [reactNativeConfig] }),
+    ).toEqual({ "import-js": { platform: "react-native" } });
+    // react-native-web.json is extended last
+    expect(
+      await getSettings(
+        { react: "19.0.0", "react-native-web": "0.21.0" },
+        { extends: [reactNativeConfig] },
+      ),
+    ).toEqual({ "import-js": { platform: "react-native-web" } });
+  });
+
+  test("removes a stale platform, keeps the other settings", async () => {
+    expect(
+      await getSettings(
+        { react: "19.0.0" },
+        {
+          settings: {
+            react: { version: "19.0" },
+            "import-js": {
+              platform: "react-native-web",
+              coreModules: ["electron"],
+            },
+          },
+        },
+      ),
+    ).toEqual({
+      react: { version: "19.0" },
+      "import-js": { coreModules: ["electron"] },
+    });
+    expect(
+      await getSettings(
+        {},
+        { settings: { "import-js": { platform: "react-native-web" } } },
+      ),
+    ).toBeUndefined();
   });
 });
 

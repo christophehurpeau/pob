@@ -18,7 +18,7 @@ export const runOxlintOnlyCodemods = async (cwd: string): Promise<void> => {
     .filter((file) => /\.[cm]?[jt]sx?$/.test(file) && !file.endsWith(".d.ts"))
     .map((file) => path.join(cwd, file));
   console.log(
-    "@pob/eslint-config 68: rewriting eslint-disable comments of rules checked by oxlint",
+    "@pob/eslint-config 70: rewriting eslint-disable comments of rules checked by oxlint",
   );
   await runTransform("oxlint-directives", files, { silent: true });
 

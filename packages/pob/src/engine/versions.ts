@@ -58,15 +58,6 @@ export const createDependencyVersions = (): DependencyVersions => {
   ).devDependencies;
 
   const resolve = (dependency: string): string | undefined => {
-    // loaded by name by import-x, from the project with yarn PnP
-    if (dependency === "@typescript-eslint/parser") {
-      const eslintConfigPkg = readJson(
-        fileURLToPath(import.meta.resolve("@pob/eslint-config/package.json")),
-      );
-      return (eslintConfigPkg.dependencies as Record<string, string>)[
-        dependency
-      ];
-    }
     // prevents cycle that lerna doesnt like
     const value =
       dependency === "@pob/root"
