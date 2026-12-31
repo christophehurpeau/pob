@@ -85,11 +85,6 @@ const isCodeFile = (filename) => /\.[cm]?[jt]sx?$/.test(filename);
 const isOxlintSupportedFile = (filename) =>
   isCodeFile(filename) && !filename.endsWith(".d.ts");
 
-// oxfmt runs after the linters, as their fixes are not formatted.
-const CODE_COMMANDS = [hasOxlint && OXLINT_FIX, ESLINT_FIX, OXFMT].filter(
-  Boolean,
-);
-
 // a monorepo without packages has no tsconfig.json, and tsc fails without one
 const hasTsconfig = fs.existsSync(path.resolve("tsconfig.json"));
 
@@ -145,8 +140,7 @@ const getGitAddPmFilesCommand = () =>
 
 /**
  * Matches a file against a list of patterns, with the same picomatch options
- * lint-staged itself uses (see lint-staged/lib/matchFiles.js), so both config
- * flavors match the exact same files.
+ * lint-staged itself uses (see lint-staged/lib/matchFiles.js).
  */
 const createMatcher = (patterns) => {
   const matchers = patterns.map((pattern) =>
@@ -176,58 +170,9 @@ const withFilenames = (command, filenames) =>
   `${command} "${filenames.join('" "')}"`;
 
 /**
- * Legacy: one entry per pattern group, each running its own oxfmt and eslint on
- * the files it matched. Kept behind POB_LEGACY_LINT_STAGED_CONFIG.
- */
-const createLegacyConfig = ({
-  buildTasks,
-  cssPattern,
-  otherJsonPattern,
-  pmFilesPattern,
-  rootConfigPattern,
-  rootFilesPattern,
-  configDirsCodePattern,
-  srcCodePattern,
-  srcDocsPattern,
-  tscTriggerPattern,
-  workspaceConfigPattern,
-}) =>
-  defineConfig({
-    [pmFilesPattern]: (filenames) => {
-      const packagejsonFilenames = filenames.filter((filename) =>
-        filename.endsWith(".json"),
-      );
-
-      return [
-        ...installAndDedupe,
-        DEDUPE_CHECK,
-        pkg.scripts?.checks ? `${pm.name} run checks` : undefined,
-        ESLINT_FIX,
-        packagejsonFilenames.length === 0
-          ? undefined
-          : withFilenames("oxfmt", packagejsonFilenames),
-        getGitAddPmFilesCommand(),
-      ].filter(Boolean);
-    },
-    [otherJsonPattern]: [OXFMT],
-    [srcDocsPattern]: [OXFMT],
-    [rootFilesPattern]: [OXFMT],
-    [srcCodePattern]: CODE_COMMANDS,
-    [configDirsCodePattern]: CODE_COMMANDS,
-    [rootConfigPattern]: CODE_COMMANDS,
-    ...(workspaceConfigPattern && {
-      [workspaceConfigPattern]: CODE_COMMANDS,
-    }),
-    [cssPattern]: [OXFMT],
-    // Tasks are declared as functions so that lint-staged does not append the
-    // matched filenames: both commands build the whole project.
-    ...(buildTasks.length > 0 && { [tscTriggerPattern]: buildTasks }),
-  });
-
-/**
- * A single entry, which builds the command list itself: oxfmt and eslint each
- * run once on all the files they should handle, instead of once per pattern
- * group, and the build runs after them instead of alongside.
+ * A single entry, which builds the command list itself: oxfmt and the linters
+ * each run once on all the files they should handle, and the build runs after
+ * them. With one entry per pattern, they would run once per entry, in parallel.
  *
  * oxfmt receives every staged file, and the linters every staged code file: they
  * skip the files ignored by their config, so no file is left out because of the
@@ -288,8 +233,8 @@ const createConfig = ({
 
       const getEslintCommand = () => {
         // eslint runs on the whole project when a package.json, the lockfile
-        // or the package manager config changed, like in the legacy config,
-        // as lint rules depend on the dependencies themselves.
+        // or the package manager config changed, as lint rules depend on the
+        // dependencies themselves.
         if (hasPmFiles) return ESLINT_FIX;
         return withFilenamesOrWholeProject(ESLINT_FIX, eslintFilenames);
       };
@@ -315,41 +260,10 @@ const createConfig = ({
 };
 
 export default function createLintStagedConfig() {
-  const srcDirectories = getSrcDirectories();
-
-  const hasRollup = Boolean(
-    pkg.devDependencies && pkg.devDependencies["@pob/rollup-esbuild"],
-  );
-
-  const rootConfigPattern = "./*.{js,mjs,cjs,ts}";
-  const workspaceConfigPattern = workspacesPattern
-    ? `${workspacesPattern}/*.{js,mjs,cjs,ts}`
-    : undefined;
-
-  const patterns = {
-    buildTasks: hasRollup
-      ? [
-          [
-            () => "rollup --config rollup.config.mjs",
-            hasTsconfig && (() => `${TSC} -b`),
-          ].filter(Boolean),
-        ] // run in parallel
-      : [hasTsconfig && (() => TSC)].filter(Boolean),
-    cssPattern: `{.storybook,${srcDirectories}}/**/*.css`,
-    hasRollup,
-    otherJsonPattern: "!(package|package-lock|.eslintrc).json",
+  return createConfig({
+    hasRollup: Boolean(pkg.devDependencies?.["@pob/rollup-esbuild"]),
     pmFilesPattern: getPmFilesPattern(),
-    rootConfigPattern,
-    rootFilesPattern: "./*.{yml,yaml,md,jsonc}",
-    configDirsCodePattern: "{scripts,config,.storybook}/**/*.{js,mjs,cjs}",
-    srcCodePattern: `${srcDirectories}/**/*.{js,ts,tsx}`,
     toolsPatterns: getToolsPatterns(),
-    srcDocsPattern: `{.github,scripts,config,${srcDirectories}}/**/*.{yml,yaml,md}`,
-    tscTriggerPattern: getTscTriggerPattern(srcDirectories),
-    workspaceConfigPattern,
-  };
-
-  return process.env.POB_LEGACY_LINT_STAGED_CONFIG
-    ? createLegacyConfig(patterns)
-    : createConfig(patterns);
+    tscTriggerPattern: getTscTriggerPattern(getSrcDirectories()),
+  });
 }
