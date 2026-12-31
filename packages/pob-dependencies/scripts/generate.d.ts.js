@@ -1,5 +1,5 @@
 import fs from "node:fs";
-// eslint-disable-next-line import-x/no-extraneous-dependencies
+// oxlint-disable-next-line import-js/no-extraneous-dependencies
 import { format } from "oxfmt";
 import { pkgPath } from "./helper.cjs";
 
