@@ -414,7 +414,7 @@ export const fixtures: Fixture[] = [
         devEngines: {
           packageManager: {
             name: "pnpm",
-            version: "^12.18.0",
+            version: "^12.22.0",
             onFail: "ignore",
           },
         },
