@@ -213,18 +213,21 @@ const appConfigFileNames = [
   "app.config.mjs",
 ];
 
-/** expo-router uses src/app as soon as it exists: it would hide app/ */
-const hasRootRoutes = (ctx: PackageContext): boolean =>
-  ctx.initial.isDirectory("app") && !ctx.initial.isDirectory("src/app");
-
 const isNewExpoApp = (ctx: PackageContext): boolean =>
   !["app", "src/app", ...appConfigFileNames].some((filePath) =>
     ctx.initial.exists(filePath),
   );
 
+/**
+ * An existing app without src/app has its routes in app/, which src/app would
+ * hide, or does not use expo-router at all (a storybook app).
+ */
+const hasSrcRoutes = (ctx: PackageContext): boolean =>
+  isNewExpoApp(ctx) || ctx.initial.isDirectory("src/app");
+
 const seedExpoHtml = (ctx: PackageContext): void => {
   if (
-    hasRootRoutes(ctx) ||
+    !hasSrcRoutes(ctx) ||
     htmlFileNames.some((fileName) => ctx.initial.exists(fileName)) ||
     isExpoBeforeServerDocument(ctx.pkg.get(["dependencies", "expo"]))
   ) {

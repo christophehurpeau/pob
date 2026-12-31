@@ -266,6 +266,11 @@ describe("app", () => {
     ["an existing +html.tsx", { "src/app/+html.tsx": "custom\n" }, "58.0.0"],
     ["routes in app/", { "app/index.tsx": "export default null;\n" }, "58.0.0"],
     ["expo before SDK 58", route, "~55.0.0"],
+    [
+      "an app without expo-router",
+      { "app.config.js": "", "src/App.tsx": "export default null;\n" },
+      "58.0.0",
+    ],
   ])("no +html.tsx written with %s", async (_, files, expo) => {
     const plan = await runExpo(files, { dependencies: { expo } });
 

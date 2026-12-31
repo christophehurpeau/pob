@@ -270,6 +270,7 @@ minimumReleaseAgeExcludes = [
   "pob",
   "pob-dependencies",
   "bun-dedup",
+  "pm-dedup-core",
 ]
 
 [test]

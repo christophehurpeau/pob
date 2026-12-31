@@ -136,6 +136,12 @@ describe("releaseAgeExclusions", () => {
     ]);
   });
 
+  test("the dedupe tools bring the core they are pinned to", () => {
+    expect(
+      releaseAgeExclusions(new Set(["pnpm-dedup"]), { globs: true }),
+    ).toEqual([...pobEntries, "pnpm-dedup", "pm-dedup-core"]);
+  });
+
   test("pins are followed transitively", () => {
     expect(
       releaseAgeExclusions(new Set(["nightingale-console"]), { globs: true }),

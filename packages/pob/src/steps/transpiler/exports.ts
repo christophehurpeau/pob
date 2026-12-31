@@ -149,12 +149,15 @@ const getEntryEnvsWithDefault = (
 ): BuildEnv[] =>
   getConfigBundler(build) === false ? [] : getEntryEnvs(entry, envs);
 
+const entryNameWithoutExt = (entry: Entry): string =>
+  entryName(entry).replace(/\.[jt]sx?$/, "");
+
 /** the exports of a built package: one per entry, then the extra entries */
 const builtExports = (options: BuiltExportsOptions): JsonObject => {
   const { build, entries, envs, points, buildDirectory } = options;
   const exports: JsonObject = { "./package.json": "./package.json" };
   for (const entryWithOptionalExt of entries) {
-    const entry = entryName(entryWithOptionalExt).replace(/\.[jt]sx?$/, "");
+    const entry = entryNameWithoutExt(entryWithOptionalExt);
     const exportName = entry === "index" ? "." : `./${entry}`;
     const targets: Record<string, unknown> = {
       types:
@@ -246,6 +249,9 @@ export const computeEntryPoints = (
   const entries = build.entries as Entry[] | undefined;
   const isBuilt =
     !!bundler || (options.withTypescript && build.typescript !== "check-only");
+  const indexEntry = (entries ?? ["index"]).find(
+    (entry) => entryNameWithoutExt(entry) === "index",
+  );
 
   if (isApp && !isAppLibrary) {
     delete points.types;
@@ -258,7 +264,10 @@ export const computeEntryPoints = (
   if (isBuilt) {
     // see exports instead
     delete points.main;
-    if (!isApp) {
+    if (!indexEntry) {
+      // only subpath exports: there is no index file to point to
+      delete points.types;
+    } else if (!isApp) {
       points.types = `./${buildDirectory}/definitions/index.d.ts`;
     } else if (isAppLibrary) {
       points.types = `./${options.srcDirectory}/index.ts`;
@@ -280,15 +289,14 @@ export const computeEntryPoints = (
   }
 
   const envs = (build.babelEnvs as BuildEnv[] | undefined) || build.envs;
-  const indexEntry =
-    (entries ?? ["index"]).find((entry) => entryName(entry) === "index") ??
-    "index";
-  const esAllBrowserEnv = getEntryEnvsWithDefault(build, indexEntry, envs).find(
-    (env) =>
-      env.target === "browser" &&
-      env.version === undefined &&
-      (!env.formats || env.formats.includes("es")),
-  );
+  const esAllBrowserEnv =
+    indexEntry &&
+    getEntryEnvsWithDefault(build, indexEntry, envs).find(
+      (env) =>
+        env.target === "browser" &&
+        env.version === undefined &&
+        (!env.formats || env.formats.includes("es")),
+    );
   // webpack 4
   if (esAllBrowserEnv) {
     points.module = `./${buildDirectory}/index-browser.es.js`;

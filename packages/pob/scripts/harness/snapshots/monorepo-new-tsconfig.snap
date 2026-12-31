@@ -749,6 +749,7 @@ minimumReleaseAgeExclude:
   - pob
   - pob-dependencies
   - pnpm-dedup
+  - pm-dedup-core
 nodeLinker: hoisted
 overrides:
   unhead>parse5: ^8.1.1

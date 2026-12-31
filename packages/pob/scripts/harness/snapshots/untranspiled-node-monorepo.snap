@@ -455,6 +455,7 @@ minimumReleaseAgeExclude:
   - pob
   - pob-dependencies
   - pnpm-dedup
+  - pm-dedup-core
 nodeLinker: hoisted
 packages:
   - packages/*
