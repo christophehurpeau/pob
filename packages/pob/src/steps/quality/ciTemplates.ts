@@ -104,6 +104,8 @@ export interface PushWorkflowOptions {
   /** the scripts of the doc step the project has */
   docsScripts: string[];
   build: boolean;
+  /** builds what the lint and test jobs import */
+  importedPackagesBuild: string;
   typescript: boolean;
   codecov: boolean;
   nodeMajorVersions: string[];
@@ -291,6 +293,13 @@ export const renderPushWorkflowSplit = (
   const buildStep = options.build
     ? ["", "      - name: Build", `        run: ${run("build")}`]
     : [];
+  const importedPackagesBuildStep = options.build
+    ? [
+        "",
+        "      - name: Build",
+        `        run: ${options.importedPackagesBuild}`,
+      ]
+    : [];
   const testJob = (): string[] => [
     "",
     "  test:",
@@ -309,7 +318,7 @@ export const renderPushWorkflowSplit = (
     "          node-version: ${{ matrix.node-version }}",
     "",
     ...namedInstall({ ...options, withNpm: false }),
-    ...buildStep,
+    ...importedPackagesBuildStep,
     ...(options.installPlaywrightBrowserCommand
       ? [
           "",
@@ -387,7 +396,7 @@ export const renderPushWorkflowSplit = (
       nodeVersion: latest,
       withNpm: true,
     }),
-    ...buildStep,
+    ...importedPackagesBuildStep,
     "",
     "      - name: Format",
     `        run: ${run("format:check")}`,

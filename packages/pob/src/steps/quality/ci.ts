@@ -18,7 +18,7 @@ import {
 } from "./requiredChecks.ts";
 import type { RequiredCheck } from "./requiredChecks.ts";
 import type { CiOptions } from "./settings.ts";
-import { getCiOptions } from "./settings.ts";
+import { getCiOptions, getImportedPackagesBuild } from "./settings.ts";
 
 const pushWorkflowPath = ".github/workflows/push.yml";
 const documentationWorkflowPath = ".github/workflows/gh-pages.yml";
@@ -48,6 +48,7 @@ const writePushWorkflow = (
       (script) => !!ctx.pkg.get(`scripts.${script}`),
     ),
     build: options.build,
+    importedPackagesBuild: getImportedPackagesBuild(ctx),
     typescript: options.typescript,
     codecov: options.codecov,
     nodeMajorVersions,
@@ -91,6 +92,7 @@ const writePushWorkflow = (
 export const ciStep = defineStep<PackageContext>({
   name: "ci",
   reads: [
+    "pkg.scripts.build",
     "pkg.scripts.checks",
     "pkg.scripts.dedupe:check",
     "pkg.scripts.docs:check",

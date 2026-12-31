@@ -251,6 +251,60 @@ describe("ci", () => {
     ]);
   });
 
+  test("app monorepo: only the build job exports the expo apps", async () => {
+    const runWithBuild = async (build: string) => {
+      const ctx = createTestContext({
+        files: {
+          "package.json": JSON.stringify({
+            name: "root",
+            workspaces: ["packages/*"],
+            scripts: { build },
+          }),
+          "pob.json": JSON.stringify({
+            project: { type: "app", packageManager: "pnpm", ci: true },
+            monorepo: { ci: true, testing: true, typescript: true },
+          }),
+        },
+        facts: { isMonorepoRoot: true },
+        workspacePackages: Array.from({ length: 9 }, (_, index) =>
+          createTestContext({
+            location: `packages/p${index}`,
+            facts: { isRoot: false },
+            files: {
+              "package.json": JSON.stringify({ name: `@scope/p${index}` }),
+              "pob.json": JSON.stringify({
+                project: { type: "app" },
+                app: { type: index < 2 ? "expo" : "node" },
+              }),
+            },
+          }),
+        ),
+      });
+      const plan = await runTestSteps(ctx, [ciStep]);
+      const push = plannedContent(plan, ".github/workflows/push.yml") ?? "";
+      const [, , buildJob, lintJob, testJob] = push.split(
+        /^ {2}(?=\w+:$)|^jobs:$/m,
+      );
+      return [buildJob, lintJob, testJob].map(
+        (job) => /name: Build\n\s+run: (.*)/.exec(job ?? "")?.[1],
+      );
+    };
+    const withoutExpo =
+      "pnpm -r --filter '!@scope/p0' --filter '!@scope/p1' run build";
+
+    expect(await runWithBuild("pnpm -r run build")).toEqual([
+      "pnpm run build",
+      withoutExpo,
+      withoutExpo,
+    ]);
+    // a build script of the repository's own may do more: kept whole
+    expect(await runWithBuild("node build.js")).toEqual([
+      "pnpm run build",
+      "pnpm run build",
+      "pnpm run build",
+    ]);
+  });
+
   test("app monorepo root: runs on every LTS unless onlyLatestLTS", async () => {
     const runAppMonorepo = async (project: Record<string, unknown>) => {
       const { contexts } = await runCi(

@@ -13,7 +13,11 @@ import type { Entry } from "../transpiler/exports.ts";
 import { entryName } from "../transpiler/exports.ts";
 import { generatedHeader } from "./ciTemplates.ts";
 import { renderReviewtoolsWorkflow } from "./reviewtoolsTemplate.ts";
-import { getCiOptions, getTestingOptions } from "./settings.ts";
+import {
+  getCiOptions,
+  getImportedPackagesBuild,
+  getTestingOptions,
+} from "./settings.ts";
 import { getWorkspacesPattern } from "./testing.ts";
 
 const workflowPath = ".github/workflows/reviewtools.yml";
@@ -118,7 +122,7 @@ export const getReviewtoolsReports = (
  */
 export const reviewtoolsStep = defineStep<PackageContext>({
   name: "reviewtools",
-  reads: ["pkg.workspaces"],
+  reads: ["pkg.scripts.build", "pkg.workspaces"],
   writes: ["pkg.devDependencies", `files:${workflowPath}`],
   run: (ctx) => {
     if (!ctx.facts.isRoot) return;
@@ -146,6 +150,7 @@ export const reviewtoolsStep = defineStep<PackageContext>({
         disableYarnGitCache: options.disableYarnGitCache,
         nodeMajorVersion: latestLTS,
         build: options.build,
+        importedPackagesBuild: getImportedPackagesBuild(ctx),
         bundles: bundledLibraries.map(getBundleGlob),
         definitions: libraries.flatMap((library) =>
           getDefinitions(ctx, library),

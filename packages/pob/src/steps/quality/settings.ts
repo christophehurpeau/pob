@@ -8,6 +8,8 @@ import type { MonorepoConfig, PackageManager } from "../../engine/config.ts";
 import type { PackageContext } from "../../engine/context.ts";
 import type { JsonObject } from "../../engine/model.ts";
 import { appsWithBrowser, nodeAppTypes } from "../../utils/misc.ts";
+import { packageManagerRun } from "../../utils/packageManager.ts";
+import { workspacesRunTopological } from "../../utils/packageManagerWorkspaces.ts";
 import {
   getAppOnlyLatestLTS,
   getAppSettings,
@@ -286,6 +288,32 @@ export interface CiOptions {
   playwrightBrowserTestingPath: string;
   mongodbBinaryCacheKeyFile: string;
 }
+
+/**
+ * The build that linting and testing need: every package but the expo apps,
+ * whose export is long and imported by nothing. Reads the build script of the
+ * root, kept as it is when it is not the one pob writes for the apps.
+ */
+export const getImportedPackagesBuild = (ctx: PackageContext): string => {
+  const { packageManager } = ctx.facts;
+  const build = packageManagerRun(packageManager, "build");
+  if (
+    getProjectKind(ctx) !== "monorepo" ||
+    ctx.pkg.get("scripts.build") !==
+      workspacesRunTopological(packageManager, "build")
+  ) {
+    return build;
+  }
+  const expoApps = getMonorepoSettings(ctx).packages.flatMap(
+    ({ config, pkg }) =>
+      config?.app?.type === "expo" && typeof pkg.name === "string"
+        ? [pkg.name]
+        : [],
+  );
+  return expoApps.length === 0
+    ? build
+    : workspacesRunTopological(packageManager, "build", ...expoApps);
+};
 
 /**
  * pob:common:testing composed pob:core:ci with its own options at a root, and
