@@ -28,24 +28,38 @@ export const workspacesRun = (
 };
 
 /**
- * Run a script in all workspaces in topological dependency order.
- * Use for build where packages may depend on each other.
+ * Run a script in all workspaces but the excluded ones, in topological
+ * dependency order. Use for build where packages may depend on each other.
  */
 export const workspacesRunTopological = (
   packageManager: PackageManager | undefined,
   script: string,
+  ...excludedNames: string[]
 ): string => {
   switch (packageManager) {
     case undefined:
-    case "yarn":
-      return `yarn workspaces foreach --parallel --topological-dev -Av run ${script}`;
-    case "pnpm":
+    case "yarn": {
+      const excludeArgs = excludedNames
+        .map((name) => ` --exclude '${name}'`)
+        .join("");
+      return `yarn workspaces foreach --parallel --topological-dev${excludeArgs} -Av run ${script}`;
+    }
+    case "pnpm": {
+      const filterArgs = excludedNames
+        .map((name) => ` --filter '!${name}'`)
+        .join("");
       // pnpm respects topological order by default (without --parallel)
-      return `pnpm -r run ${script}`;
+      return `pnpm -r${filterArgs} run ${script}`;
+    }
     case "npm":
+      // npm cannot exclude a workspace
       return `npm run ${script} --workspaces`;
-    case "bun":
-      return `bun --filter '*' run ${script}`;
+    case "bun": {
+      const filterArgs = excludedNames
+        .map((name) => ` --filter '!${name}'`)
+        .join("");
+      return `bun --filter '*'${filterArgs} run ${script}`;
+    }
     default:
       return unsupported(packageManager);
   }

@@ -20,6 +20,8 @@ export interface ReviewtoolsWorkflowOptions {
   bundles: readonly string[];
   /** declaration files of the entries, from the root */
   definitions: readonly string[];
+  /** builds what the bundles, the public api and the coverage read */
+  importedPackagesBuild: string;
   /** undefined without tests */
   testRunner: string | undefined;
   /** glob of the directories that hold the sources, from the root */
@@ -169,7 +171,7 @@ export const renderReviewtoolsWorkflow = (
       ? [
           "",
           "      - name: Build",
-          `        run: ${options.packageManagerRun("build")}`,
+          `        run: ${options.importedPackagesBuild}`,
         ]
       : []),
     ...(options.bundles.length > 0
