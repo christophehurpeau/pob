@@ -1,7 +1,7 @@
 import checkPackageDependenciesConfigs from "./languages/check-package-dependencies.js";
 import jsonConfigs from "./languages/json.js";
 
-// every other rule of JS and TS files is checked by oxlint, see oxlint/*.json
+// JS and TS files are checked by oxlint, see oxlint/*.json
 /** @type {import("eslint").Linter.Config[]} */
 export default [
   {

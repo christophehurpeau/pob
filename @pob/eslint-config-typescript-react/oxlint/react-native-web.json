@@ -7,7 +7,8 @@
           "error",
           "ignorePackages",
           { "pattern": { "mts": "never", "ts": "never", "tsx": "never" } }
-        ]
+        ],
+        "import-js/no-unresolved": ["error", { "ignore": ["react-native"] }]
       }
     }
   ]

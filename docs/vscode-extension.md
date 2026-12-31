@@ -37,7 +37,7 @@
 - `scripts.package`: `vsce package --no-dependencies`, with `--allow-star-activation` when `activationEvents` has `*`. The extension ships its bundle without `node_modules`.
 - `scripts.vscode:prepublish`: runs `build`, vsce calls it before packaging.
 - `tsconfig.json` type-checks `src` for the node version of VS Code's Electron (the maintenance LTS), without emitting.
-- `eslint.config.js` resolves the `vscode` module, which only has types, and `.oxlintrc.json` extends `oxlint/vscode-extension.json`, which turns off `unicorn/require-post-message-target-origin`: the messaging api of a webview takes no target origin.
+- `.oxlintrc.json` resolves the `vscode` module, which only has types (`settings["import-js"].coreModules`), and extends `oxlint/vscode-extension.json`, which turns off `unicorn/require-post-message-target-origin`: the messaging api of a webview takes no target origin.
 - `dist`, `out`, `.vscode-test` and `*.vsix` ignored by git, oxfmt, oxlint and eslint.
 - The push workflow, as for every app, and the release workflow below.
 

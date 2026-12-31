@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -361,3 +361,181 @@ describe.each([
     });
   },
 );
+
+// import-x rules run by the import-js JS plugin, with resolvers and settings
+// computed from the path of the file
+describe("import-js rules", () => {
+  /**
+   * @param {string} cwd
+   * @param {Record<string, string>} files
+   */
+  const lintFiles = async (cwd, files) => {
+    await Promise.all(
+      Object.entries(files).map(async ([fileName, content]) => {
+        const filePath = path.join(cwd, fileName);
+        await mkdir(path.dirname(filePath), { recursive: true });
+        await writeFile(filePath, content);
+      }),
+    );
+    const diagnostics = await lintWithOxlint(cwd);
+    return diagnostics
+      .filter(({ code }) => code?.startsWith("import-js("))
+      .map(
+        ({ code, filename, labels }) =>
+          `${filename}:${labels[0].span.line} ${code}`,
+      )
+      .toSorted();
+  };
+
+  /**
+   * A package in node_modules, exported under a single condition.
+   *
+   * @param {string} name
+   * @param {string} condition
+   */
+  const createPackage = (name, condition) => ({
+    [`node_modules/${name}/package.json`]: JSON.stringify({
+      name,
+      version: "1.0.0",
+      exports: { ".": { [condition]: "./index.js" } },
+    }),
+    [`node_modules/${name}/index.js`]: "export const a = 1;\n",
+  });
+
+  const packages = {
+    ...createPackage("with-node", "node"),
+    ...createPackage("with-require", "require"),
+    ...createPackage("with-browser", "browser"),
+    // not "with-react-native": react-native-web.json ignores "react-native"
+    ...createPackage("with-native", "react-native"),
+  };
+
+  const importPackages = Object.keys(packages)
+    .filter((fileName) => fileName.endsWith("package.json"))
+    .map((fileName) => `import "${fileName.split("/")[1]}";\n`)
+    .join("");
+  const packageJson = JSON.stringify({
+    type: "module",
+    dependencies: {
+      "with-browser": "1.0.0",
+      "with-node": "1.0.0",
+      "with-native": "1.0.0",
+      "with-require": "1.0.0",
+    },
+  });
+
+  describe("without settings", () => {
+    const project = useProject({}, [
+      baseConfigPath,
+      moduleConfigPath,
+      nodeConfigPath,
+      typescriptConfigPath,
+    ]);
+
+    it("resolves with the conditions of the file type", async () => {
+      expect(
+        await lintFiles(project.cwd, {
+          ...packages,
+          "package.json": packageJson,
+          "conditions.js": importPackages,
+          "conditions.ts": importPackages,
+          "conditions.cjs":
+            '"use strict";\n\nrequire("with-node");\nrequire("with-require");\nrequire("with-browser");\n',
+        }),
+      ).toEqual([
+        "conditions.cjs:5 import-js(no-unresolved)",
+        "conditions.js:2 import-js(no-unresolved)",
+        "conditions.js:3 import-js(no-unresolved)",
+        "conditions.js:4 import-js(no-unresolved)",
+        "conditions.ts:3 import-js(no-unresolved)",
+        "conditions.ts:4 import-js(no-unresolved)",
+      ]);
+    });
+
+    it("resolves vitest in tests and scripts, reports undeclared dependencies", async () => {
+      await Promise.all(
+        ["js", "ts", "cjs"].map((extension) =>
+          rm(path.join(project.cwd, `conditions.${extension}`)),
+        ),
+      );
+      const source = 'import "vitest";\nimport "with-node";\n';
+      expect(
+        await lintFiles(project.cwd, {
+          "package.json": JSON.stringify({
+            type: "module",
+            dependencies: { other: "1.0.0" },
+          }),
+          "src/file.ts": source,
+          "src/file.test.ts": source,
+          "scripts/file.ts": source,
+        }),
+      ).toEqual([
+        "scripts/file.ts:2 import-js(no-extraneous-dependencies)",
+        "src/file.test.ts:2 import-js(no-extraneous-dependencies)",
+        "src/file.ts:1 import-js(no-unresolved)",
+        "src/file.ts:2 import-js(no-extraneous-dependencies)",
+      ]);
+    });
+  });
+
+  describe("with coreModules", () => {
+    const project = useProject(
+      { settings: { "import-js": { coreModules: ["vscode"] } } },
+      [baseConfigPath],
+    );
+
+    it("resolves them, with vitest in tests", async () => {
+      expect(
+        await lintFiles(project.cwd, {
+          "package.json": packageJson,
+          "file.js": 'import "vscode";\nimport "vitest";\n',
+          "file.test.js": 'import "vscode";\nimport "vitest";\n',
+        }),
+      ).toEqual(["file.js:2 import-js(no-unresolved)"]);
+    });
+  });
+
+  describe.each([
+    {
+      platform: "react-native",
+      expected: [
+        "file.ts:3 import-js(no-unresolved)",
+        "file.ts:6 import-js(no-unresolved)",
+        "file.ts:7 import-js(no-unresolved)",
+      ],
+    },
+    {
+      platform: "react-native-web",
+      // react-native is replaced by react-native-web
+      expected: [
+        "file.ts:4 import-js(no-unresolved)",
+        "file.ts:5 import-js(no-unresolved)",
+      ],
+    },
+  ])("with platform $platform", ({ platform, expected }) => {
+    const project = useProject({ settings: { "import-js": { platform } } }, [
+      baseConfigPath,
+      moduleConfigPath,
+      nodeConfigPath,
+      typescriptConfigPath,
+      path.join(reactOxlintConfigsDir, "react.json"),
+      path.join(reactOxlintConfigsDir, `${platform}.json`),
+    ]);
+
+    it("resolves the files and conditions of the platform", async () => {
+      expect(
+        await lintFiles(project.cwd, {
+          ...packages,
+          "package.json": packageJson,
+          "native.ios.ts": "export const a = 1;\n",
+          "web.web.tsx": "export const a = 1;\n",
+          "shared.tsx": "export const a = 1;\n",
+          "file.ts":
+            'import "./shared";\n// line 2\nimport "with-browser";\nimport "with-native";\nimport "./native";\nimport "./web";\nimport "react-native";\n',
+        }).then((reports) =>
+          reports.filter((report) => report.includes("no-unresolved")),
+        ),
+      ).toEqual(expected);
+    });
+  });
+});

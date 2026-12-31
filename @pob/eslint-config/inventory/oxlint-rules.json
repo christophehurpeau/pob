@@ -188,7 +188,7 @@
   "eslint/yoda": "enabled",
   "import/consistent-type-specifier-style": "evaluate",
   "import/default": "evaluate",
-  "import/export": "eslint",
+  "import/export": "js-plugin",
   "import/exports-last": "evaluate",
   "import/extensions": "enabled",
   "import/first": "enabled",

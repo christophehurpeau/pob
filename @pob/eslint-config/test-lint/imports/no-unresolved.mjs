@@ -1,2 +1,2 @@
-// eslint-disable-next-line import-x/no-unresolved
+// oxlint-disable-next-line import-js/no-unresolved
 import "./inexistant.mjs";
