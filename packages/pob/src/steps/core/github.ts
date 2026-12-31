@@ -215,6 +215,9 @@ export const configureProtectionRule = async (
             required_pull_request_reviews: null,
             restrictions: null,
             required_linear_history: true,
+            // auto merge would otherwise land a PR over the comments of a
+            // review bot, which are neither an approval nor a refusal
+            required_conversation_resolution: true,
             allow_force_pushes: false,
             allow_deletions: false,
           },
