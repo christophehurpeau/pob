@@ -200,6 +200,7 @@ describe("github effects", () => {
     expect(deps.calls[4]).toContain('{"POB_GIT_HOOKS":"0"}');
     expect(deps.calls[8]).toContain('"contexts":["build"]');
     expect(deps.calls[8]).toContain('"allow_force_pushes":false');
+    expect(deps.calls[8]).toContain('"required_conversation_resolution":true');
     expect(deps.messages).toEqual([]);
   });
 
