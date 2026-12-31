@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [43.7.0](https://github.com/christophehurpeau/pob/compare/pob%4043.6.0...pob%4043.7.0) (2026-12-31)
+
+### Features
+
+* **pob:** build the expo apps only in the build job of the ci ([#3104](https://github.com/christophehurpeau/pob/issues/3104))
+* **pob:** require pnpm 12.21 or later ([#3106](https://github.com/christophehurpeau/pob/issues/3106))
+
 ## [43.6.0](https://github.com/christophehurpeau/pob/compare/pob%4043.5.0...pob%4043.6.0) (2026-12-31)
 
 ### Features
