@@ -179,6 +179,35 @@ describe("transpiler", () => {
     );
   });
 
+  test("lib without an index entry: no field points to an index file", async () => {
+    const { pkg } = await run({
+      ".yo-rc.json": libYoRc,
+      "package.json": json({
+        name: "lib",
+        types: "./dist/definitions/index.d.ts",
+        module: "./dist/index-browser.es.js",
+        browser: "./dist/index-browser.es.js",
+        pob: {
+          bundler: "rollup-esbuild",
+          entries: ["button"],
+          envs: [{ target: "node", version: "24" }, { target: "browser" }],
+        },
+      }),
+    });
+    expect(pkg.main).toBeUndefined();
+    expect(pkg.types).toBeUndefined();
+    expect(pkg.module).toBeUndefined();
+    expect(pkg.browser).toBeUndefined();
+    expect(pkg.exports).toEqual({
+      "./package.json": "./package.json",
+      "./button": {
+        types: "./dist/definitions/button.d.ts",
+        node: { import: "./dist/button-node24.mjs" },
+        browser: { import: "./dist/button-browser.es.js" },
+      },
+    });
+  });
+
   test("lib: envs, exports and browserslist", async () => {
     const { pkg, plan } = await run({
       ".yo-rc.json": libYoRc,
