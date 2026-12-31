@@ -411,7 +411,7 @@ trustPolicyExcludePrune: true
     ]);
     const pkg = parse(plannedContent(plan, "package.json"));
     expect(pkg.devEngines).toEqual({
-      packageManager: { name: "pnpm", version: "^12.0.0", onFail: "ignore" },
+      packageManager: { name: "pnpm", version: "^12.21.0", onFail: "ignore" },
     });
     expect(plan.effects.map((effect) => effect.command)).toEqual([
       "pnpm install --no-frozen-lockfile",

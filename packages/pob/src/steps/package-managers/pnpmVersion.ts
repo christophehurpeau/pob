@@ -1,9 +1,13 @@
 import { gt, minVersion, satisfies, validRange } from "semver";
 import type { JsonObject } from "../../engine/model.ts";
 
-const pobPnpmRange = "^12.0.0";
+/**
+ * 12.21.0 changed how the lockfile writes peer keys: an older pnpm and a newer
+ * one each refuse the lockfile of the other with --frozen-lockfile.
+ */
+const pobPnpmFloor = "12.21.0";
 
-const pobPnpmFloor = minVersion(pobPnpmRange)?.version ?? "12.0.0";
+const pobPnpmRange = `^${pobPnpmFloor}`;
 
 const getFloorInPobMajor = (range: unknown): string | undefined => {
   if (typeof range !== "string" || !validRange(range)) return undefined;
