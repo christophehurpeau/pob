@@ -19,6 +19,7 @@ import {
  */
 const nativePluginNames = {
   "eslint-js": "eslint",
+  "import-js": "import",
   "node-js": "node",
   "react-x": "react",
   "unicorn-js": "unicorn",

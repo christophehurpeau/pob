@@ -1,11 +1,7 @@
-import pobConfig, { apply, tsExtensions } from "@pob/eslint-config";
-import pobTypescriptConfigReact from "@pob/eslint-config-typescript-react";
-
-const { configs } = pobConfig;
+import pobConfig from "@pob/eslint-config";
 
 export default [
-  ...configs.node,
-  ...configs.monorepo,
+  ...pobConfig.configs.node,
   {
     settings: {
       "check-package-dependencies": {
@@ -18,49 +14,6 @@ export default [
       "@pob/version/__fixtures__/monorepo-invalid-package-json/packages/pkg-with-invalid-json/package.json",
       "**/__fixtures__/**",
     ],
-  },
-  ...apply({
-    files: ["@pob/eslint-config-typescript-react/test-lint/**/"],
-    mode: "directory",
-    // react.json is extended by test-lint/.oxlintrc.json
-    configs: [...pobTypescriptConfigReact.configs.node],
-    extensions: tsExtensions,
-  }).map((config) => ({
-    ...config,
-    files: config.files
-      ? config.files.map((file) =>
-          file.replace(
-            /^\*\*\//,
-            "@pob/eslint-config-typescript-react/test-lint/**/",
-          ),
-        )
-      : ["@pob/eslint-config-typescript-react/test-lint/**/*.{ts,tsx}"],
-  })),
-  {
-    files: ["**/test-lint/**/*.{js,cjs,mjs}"],
-    settings: {
-      // imported by fixtures, not installed since yeoman was removed
-      "import-x/core-modules": ["chalk"],
-    },
-    rules: {
-      "import-x/no-extraneous-dependencies": "off",
-    },
-  },
-  ...apply({
-    files: ["**/*.test.{js,ts}", "vitest.config.js"],
-    configs: [
-      {
-        settings: {
-          "import-x/core-modules": ["vitest"],
-        },
-      },
-    ],
-  }),
-  {
-    files: ["*.config.{ts,mts,cts}"],
-    settings: {
-      "import-x/core-modules": ["vitest"],
-    },
   },
   {
     // "typescript" is installed through an npm alias, which

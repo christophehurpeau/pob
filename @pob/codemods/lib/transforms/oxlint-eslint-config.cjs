@@ -12,7 +12,11 @@ const removedConfigNames = new Set([
   "allowUnsafe",
   "allowUnsafeAsWarn",
   "app",
+  "monorepo",
   "oxlint",
+  "react-native",
+  "react-native-web",
+  "toolsProject",
 ]);
 
 const renamedConfigNames = new Map([
@@ -24,7 +28,8 @@ const renamedConfigNames = new Map([
  * Updates eslint.config.js for the major of @pob/eslint-config running every
  * rule supported by oxlint in oxlint only: removes the configs left empty,
  * renames the deprecated ones, and removes the rule entries of rules moved to
- * oxlint (reported: their options go in .oxlintrc.json).
+ * oxlint and the import-x settings (reported: their options go in
+ * .oxlintrc.json).
  *
  * @type {import("jscodeshift").Transform}
  */
@@ -145,36 +150,62 @@ module.exports = (file, api) => {
       );
     });
 
-  // rule entries of rules moved to oxlint
+  /** @param {any} rule */
+  const keepRuleEntry = (rule) => {
+    const ruleName = getKeyName(rule.key, rule.computed);
+    if (typeof ruleName !== "string") return true;
+    const oxlintRuleName = eslintToOxlintRuleNames[ruleName];
+    if (!oxlintRuleName && !isRemovedEslintPluginRule(ruleName)) return true;
+    api.report(
+      oxlintRuleName
+        ? `${file.path}${getLine(rule)}: "${ruleName}" is checked by oxlint: configure "${oxlintRuleName}" in .oxlintrc.json instead.`
+        : `${file.path}${getLine(rule)}: "${ruleName}" was removed.`,
+    );
+    return false;
+  };
+
+  /** @param {any} setting */
+  const keepSettingEntry = (setting) => {
+    if (!setting.key) return true;
+    const settingName = getKeyName(setting.key, setting.computed);
+    if (!settingName?.startsWith("import-x/")) return true;
+    api.report(
+      settingName === "import-x/core-modules"
+        ? `${file.path}${getLine(setting)}: "${settingName}" was removed: use settings["import-js"].coreModules in .oxlintrc.json instead (vitest is already one in tests and scripts).`
+        : `${file.path}${getLine(setting)}: "${settingName}" was removed: @pob/eslint-config sets it for oxlint.`,
+    );
+    return false;
+  };
+
+  const keepEntryByProperty = new Map([
+    ["rules", keepRuleEntry],
+    ["settings", keepSettingEntry],
+  ]);
+
+  // rule entries of rules moved to oxlint, import-x settings
   root
     .find(j.Node)
     .filter(
       (path) =>
         (path.value.type === "Property" ||
           path.value.type === "ObjectProperty") &&
-        getKeyName(path.value.key, path.value.computed) === "rules" &&
+        keepEntryByProperty.has(
+          getKeyName(path.value.key, path.value.computed) ?? "",
+        ) &&
         path.value.value.type === "ObjectExpression",
     )
     .forEach((path) => {
-      const rules = path.value.value;
-      rules.properties = rules.properties.filter((/** @type {any} */ rule) => {
-        const ruleName = getKeyName(rule.key, rule.computed);
-        if (typeof ruleName !== "string") return true;
-        const oxlintRuleName = eslintToOxlintRuleNames[ruleName];
-        if (!oxlintRuleName && !isRemovedEslintPluginRule(ruleName)) {
-          return true;
-        }
-        hasModifications = true;
-        api.report(
-          oxlintRuleName
-            ? `${file.path}${getLine(rule)}: "${ruleName}" is checked by oxlint: configure "${oxlintRuleName}" in .oxlintrc.json instead.`
-            : `${file.path}${getLine(rule)}: "${ruleName}" was removed.`,
-        );
-        return false;
-      });
-      if (rules.properties.length > 0) return;
+      const keepEntry = keepEntryByProperty.get(
+        getKeyName(path.value.key, path.value.computed) ?? "",
+      );
+      const entries = path.value.value;
+      const keptEntries = entries.properties.filter(keepEntry);
+      if (keptEntries.length === entries.properties.length) return;
+      hasModifications = true;
+      entries.properties = keptEntries;
+      if (keptEntries.length > 0) return;
 
-      // remove the config when the rules were all it configured
+      // remove the config when the entries were all it configured
       const config = path.parent;
       config.value.properties = config.value.properties.filter(
         (/** @type {any} */ property) => property !== path.value,

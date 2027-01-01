@@ -141,9 +141,6 @@ importers:
       eslint:
         specifier: ^10.14.0
         version: 10.17.0
-      eslint-plugin-import-x:
-        specifier: 4.20.5
-        version: 4.20.5(@typescript-eslint/parser@8.79.0(@typescript/typescript6@6.0.2)(eslint@10.17.0)(tsrs@7.1.0))(@typescript-eslint/utils@8.79.0(@typescript/typescript6@6.0.2)(eslint@10.17.0)(tsrs@7.1.0))(eslint@10.17.0)
       eslint-plugin-react-x:
         specifier: 5.30.10
         version: 5.30.10(@typescript/typescript6@6.0.2)(eslint@10.17.0)(tsrs@7.1.0)

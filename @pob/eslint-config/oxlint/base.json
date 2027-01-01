@@ -11,7 +11,8 @@
     { "name": "@pob", "specifier": "../lib/oxlint-plugins/pob.js" },
     { "name": "regexp", "specifier": "../lib/oxlint-plugins/regexp.js" },
     { "name": "eslint-js", "specifier": "../lib/oxlint-plugins/eslint.js" },
-    { "name": "unicorn-js", "specifier": "../lib/oxlint-plugins/unicorn.js" }
+    { "name": "unicorn-js", "specifier": "../lib/oxlint-plugins/unicorn.js" },
+    { "name": "import-js", "specifier": "../lib/oxlint-plugins/import.js" }
   ],
   "rules": {
     "array-callback-return": [
@@ -1038,6 +1039,35 @@
       }
     },
     {
+      "files": ["**/*.{js,cjs,mjs,ts,cts,mts,tsx}"],
+      "rules": {
+        "import-js/export": "error",
+        "import-js/no-extraneous-dependencies": "error",
+        "import-js/no-import-module-exports": "error",
+        "import-js/no-relative-packages": "error",
+        "import-js/no-unresolved": [
+          "error",
+          { "commonjs": true, "caseSensitive": true }
+        ],
+        "import-js/no-useless-path-segments": ["error", { "commonjs": true }],
+        "import-js/order": [
+          "error",
+          {
+            "groups": [
+              "builtin",
+              "external",
+              "internal",
+              "parent",
+              "sibling",
+              "index"
+            ],
+            "alphabetize": { "order": "asc", "caseInsensitive": false },
+            "newlines-between": "never"
+          }
+        ]
+      }
+    },
+    {
       "files": ["**/*.{js,cjs,mjs}"],
       "rules": {
         "no-console": "off"
@@ -1101,6 +1131,13 @@
       "files": ["**/scripts/**/*.{js,cjs,mjs}"],
       "rules": {
         "unicorn/no-process-exit": "off"
+      }
+    },
+    {
+      "files": ["rollup.config.{js,mjs}"],
+      "rules": {
+        "import-js/no-relative-packages": "off",
+        "import-js/order": "off"
       }
     }
   ]

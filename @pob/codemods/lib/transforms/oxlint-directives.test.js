@@ -26,7 +26,12 @@ describe("oxlint-directives", () => {
     expect(eslintToOxlintRuleNames["react-hooks/exhaustive-deps"]).toBe(
       "react/exhaustive-deps",
     );
-    expect(eslintToOxlintRuleNames["import-x/no-unresolved"]).toBeUndefined();
+    expect(eslintToOxlintRuleNames["import-x/no-cycle"]).toBe(
+      "import/no-cycle",
+    );
+    expect(eslintToOxlintRuleNames["import-x/no-unresolved"]).toBe(
+      "import-js/no-unresolved",
+    );
   });
 
   it("renames a moved rule", () => {
@@ -51,16 +56,14 @@ describe("oxlint-directives", () => {
 
   it("splits rules staying in eslint", () => {
     expect(
-      run(
-        "// eslint-disable-next-line import-x/no-unresolved, no-console\nimport 'a';\n",
-      ),
+      run("// eslint-disable-next-line custom/a, no-console\nimport 'a';\n"),
     ).toBe(
-      "/* eslint-disable-next-line import-x/no-unresolved */ // oxlint-disable-next-line no-console\nimport 'a';\n",
+      "/* eslint-disable-next-line custom/a */ // oxlint-disable-next-line no-console\nimport 'a';\n",
     );
     expect(
-      run("/* eslint-disable import-x/order, unicorn/no-array-reduce */\n"),
+      run("/* eslint-disable custom/a, unicorn/no-array-reduce */\n"),
     ).toBe(
-      "/* eslint-disable import-x/order */ /* oxlint-disable unicorn/no-array-reduce */\n",
+      "/* eslint-disable custom/a */ /* oxlint-disable unicorn/no-array-reduce */\n",
     );
   });
 
@@ -103,7 +106,7 @@ describe("oxlint-directives", () => {
 
   it("keeps other eslint directives", () => {
     const source =
-      "/* global foo */\n// eslint-disable-next-line import-x/no-unresolved\nimport 'a';\n";
+      "/* global foo */\n// eslint-disable-next-line custom/a\nimport 'a';\n";
     expect(run(source)).toBe(source);
   });
 
@@ -113,6 +116,27 @@ describe("oxlint-directives", () => {
     );
     expect(run("// eslint-disable-next-line -- generated\nf();\n")).toBe(
       "/* eslint-disable-next-line -- generated */ // oxlint-disable-next-line -- generated\nf();\n",
+    );
+  });
+
+  // pob update runs it again on projects upgrading from 68 or 69
+  it("does not add an oxlint blanket directive twice", () => {
+    for (const source of [
+      "/* eslint-disable */\nf();\n",
+      "// eslint-disable-next-line -- generated\nf();\n",
+    ]) {
+      const output = run(source);
+      expect(run(output)).toBe(output);
+    }
+  });
+
+  it("rewrites the import-x rules next to an oxlint directive", () => {
+    expect(
+      run(
+        "/* eslint-disable-next-line import-x/order */ // oxlint-disable-next-line import/first\nimport 'a';\n",
+      ),
+    ).toBe(
+      "/* oxlint-disable-next-line import-js/order */ // oxlint-disable-next-line import/first\nimport 'a';\n",
     );
   });
 

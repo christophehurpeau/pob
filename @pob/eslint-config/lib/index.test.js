@@ -20,8 +20,7 @@ const calculateConfig = async (configs, filePath) => {
 };
 
 /**
- * Rules eslint enables for `filePath`: every other rule runs in oxlint, a rule
- * listed here must not be in oxlint/*.json.
+ * Rules eslint enables for `filePath`.
  *
  * @param {import("eslint").Linter.Config[]} configs
  * @param {string} filePath
@@ -34,54 +33,32 @@ const getEnabledRules = async (configs, filePath) => {
     .toSorted();
 };
 
-const importRules = [
-  "import-x/export",
-  "import-x/no-extraneous-dependencies",
-  "import-x/no-import-module-exports",
-  "import-x/no-relative-packages",
-  "import-x/no-unresolved",
-  "import-x/no-useless-path-segments",
-  "import-x/order",
-];
+describe.each(["node", "baseModule"])("configs.%s", (configName) => {
+  const configs = pobConfig.configs[configName];
 
-// tests run from the root of this repo, an ES module package
-describe("configs.node", () => {
-  const { configs } = pobConfig;
+  // eslint lints these files by default, without config
+  it.each(["src/file.js", "src/file.cjs", "scripts/file.mjs"])(
+    "enables no rule in %s",
+    async (filePath) => {
+      expect(await getEnabledRules(configs, filePath)).toEqual([]);
+    },
+  );
 
-  it("runs from the root of the repo", () => {
-    expect(process.cwd()).toBe(rootDir);
-  });
+  it.each(["src/file.ts", "src/file.tsx"])(
+    "does not lint %s",
+    async (filePath) => {
+      await expect(calculateConfig(configs, filePath)).rejects.toThrow(
+        "No config applies",
+      );
+    },
+  );
 
-  it.each([
-    "src/file.js",
-    "src/file.cjs",
-    "src/file.ts",
-    "src/file.tsx",
-    "scripts/file.js",
-  ])("enables only the rules oxlint cannot check in %s", async (filePath) => {
-    expect(await getEnabledRules(configs.node, filePath)).toEqual(importRules);
-  });
-
-  it("parses TypeScript files without the TypeScript program", async () => {
-    const config = await calculateConfig(configs.node, "src/file.ts");
-    expect(config.languageOptions.parser).toMatchObject({
-      meta: { name: "typescript-eslint/parser" },
-    });
-    const parserOptions = /** @type {{ project?: unknown }} */ (
-      config.languageOptions.parserOptions
-    );
-    expect(parserOptions.project).toBeUndefined();
-  });
-
-  it.each([
-    ["src/file.test.ts", ["vitest"]],
-    ["src/tests/helpers.ts", ["vitest"]],
-    ["src/git/test/fixture.ts", ["vitest"]],
-    ["src/file.ts", undefined],
-  ])("resolves vitest as a core module in %s", async (filePath, expected) => {
-    const config = await calculateConfig(configs.node, filePath);
-    expect(config.settings?.["import-x/core-modules"]).toEqual(expected);
-  });
+  it.each(["package.json", "src/file.json", "tsconfig.json"])(
+    "lints %s",
+    async (filePath) => {
+      expect(await getEnabledRules(configs, filePath)).not.toEqual([]);
+    },
+  );
 });
 
 describe("base ignores", () => {
@@ -97,40 +74,14 @@ describe("base ignores", () => {
 
 describe("configs.vscodeExtension", () => {
   const { configs } = pobConfig;
-  const vscodeExtensionConfigs = [
-    ...configs.node,
-    ...configs.vscodeExtension,
-    ...configs.toolsProject,
-  ];
+  const vscodeExtensionConfigs = [...configs.node, ...configs.vscodeExtension];
 
-  it.each([
-    ["src/extension.ts", ["vscode"]],
-    ["src/extension.test.ts", ["vitest", "vscode"]],
-    ["scripts/build.ts", ["vitest"]],
-  ])("resolves the core modules of %s", async (filePath, expected) => {
-    const config = await calculateConfig(vscodeExtensionConfigs, filePath);
-    expect(config.settings?.["import-x/core-modules"]).toEqual(expected);
-  });
-
-  it.each(["out/integration/extension.cjs", ".vscode-test/extension.js"])(
+  it.each(["out/integration/data.json", ".vscode-test/package.json"])(
     "ignores %s",
     async (filePath) => {
       await expect(
         calculateConfig(vscodeExtensionConfigs, filePath),
       ).rejects.toThrow("No config applies");
-    },
-  );
-});
-
-describe("configs.baseModule", () => {
-  const { configs } = pobConfig;
-
-  it.each(["src/file.js", "src/file.cjs", "src/file.ts", "scripts/file.js"])(
-    "enables only the rules oxlint cannot check in %s",
-    async (filePath) => {
-      expect(await getEnabledRules(configs.baseModule, filePath)).toEqual(
-        importRules,
-      );
     },
   );
 });

@@ -11,7 +11,7 @@ Library generator/tools/scripts. pnpm monorepo. ESM only (`"type": "module"`).
 ## Commands (run from repo root)
 
 - Test: `pnpm test` (vitest, `TZ=UTC`). Single package: `pnpm test -- <pkgName>`. Coverage: `pnpm test:coverage`.
-- Lint: `pnpm lint` (runs format, then oxlint, then eslint). Oxlint only: `pnpm lint:oxlint`. ESLint only: `pnpm lint:eslint`. oxlint runs every rule it supports, eslint only JSON and import-x: history in [docs/oxlint-migration.md](docs/oxlint-migration.md), how-to in the `eslint-config` skill.
+- Lint: `pnpm lint` (runs format, then oxlint, then eslint). Oxlint only: `pnpm lint:oxlint`. ESLint only: `pnpm lint:eslint`. oxlint checks JS and TS files, eslint only JSON files: history in [docs/oxlint-migration.md](docs/oxlint-migration.md), how-to in the `eslint-config` skill.
 - Format: `pnpm format` (oxfmt — NOT prettier).
 - Typecheck: `pnpm tsc`
 - Lockfile: `pnpm dedupe:check` (lint-staged and CI), `pnpm dedupe:fix` when it fails. Renovate only runs `pnpm dedupe`: its PRs can need `dedupe:fix`.

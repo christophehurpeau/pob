@@ -10,7 +10,6 @@ import {
  * plugins below, so an oxlint upgrade adding or removing rules fails here.
  * Decisions:
  * - enabled: in oxlint/*.json
- * - eslint: kept in eslint
  * - js-plugin: checked by the eslint rule run as an oxlint JS plugin, as the
  *   oxlint rule differs (docs/oxlint-migration.md)
  * - evaluate: not used today, to evaluate (Phase 4 of the migration)
@@ -28,13 +27,7 @@ const plugins = new Set([
   "promise",
   "vitest",
 ]);
-const decisions = new Set([
-  "enabled",
-  "eslint",
-  "js-plugin",
-  "evaluate",
-  "rejected",
-]);
+const decisions = new Set(["enabled", "js-plugin", "evaluate", "rejected"]);
 const inventoryPath = new URL(
   "../inventory/oxlint-rules.json",
   import.meta.url,

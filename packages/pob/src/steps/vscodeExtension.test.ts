@@ -153,12 +153,16 @@ describe("vscode-extension app", () => {
     );
   });
 
-  test("eslint resolves the vscode module, oxlint extends its config", async () => {
+  test("oxlint extends its config and resolves the vscode module", async () => {
     const plan = await runTestSteps(
       createTestContext({ files: extensionFiles() }),
       [lintStep],
     );
-    expect(parse(plannedContent(plan, ".oxlintrc.json")).extends).toEqual([
+    const oxlintrc = parse(plannedContent(plan, ".oxlintrc.json"));
+    expect(oxlintrc.settings).toEqual({
+      "import-js": { coreModules: ["vscode"] },
+    });
+    expect(oxlintrc.extends).toEqual([
       "./node_modules/@pob/eslint-config/oxlint/base.json",
       "./node_modules/@pob/eslint-config/oxlint/module.json",
       "./node_modules/@pob/eslint-config/oxlint/node.json",
@@ -171,7 +175,6 @@ describe("vscode-extension app", () => {
 export default [
   ...pobConfig.configs.node,
   ...pobConfig.configs.vscodeExtension,
-  ...pobConfig.configs.toolsProject,
 ];
 `,
     );

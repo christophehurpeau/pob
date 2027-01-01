@@ -2,7 +2,8 @@
 
 // eslint rule name → oxlint rule name, for every rule of the oxlint configs of
 // @pob/eslint-config and @pob/eslint-config-typescript-react, frozen at the
-// last version running them in eslint too.
+// last version running them in eslint too (import-js: the import-x rules
+// eslint ran before @pob/eslint-config 70).
 const eslintToOxlintRuleNames = require("../data/eslint-to-oxlint-rule-names.json");
 
 // plugins no longer loaded by @pob/eslint-config: eslint reports a directive
@@ -10,6 +11,7 @@ const eslintToOxlintRuleNames = require("../data/eslint-to-oxlint-rule-names.jso
 const removedEslintPluginPrefixes = [
   "@pob/",
   "@typescript-eslint/",
+  "import-x/",
   "jsx-a11y/",
   "n/",
   "react-hooks/",
@@ -173,6 +175,28 @@ const rewriteDirectiveComment = (comment) => {
 };
 
 /**
+ * Whether a blanket eslint directive is already followed by its oxlint one:
+ * the codemod runs again on projects upgrading.
+ *
+ * @param {string} commentValue
+ * @param {string} after the source after the comment
+ */
+const isPairedBlanketDirective = (commentValue, after) => {
+  const directive = parseDirective(commentValue);
+  if (directive?.tool !== "eslint" || directive.ruleNames.length > 0) {
+    return false;
+  }
+  const nextComment = /^[\t ]*(?:\/\/(.*)|\/\*([\s\S]*?)\*\/)/.exec(after);
+  const next =
+    nextComment && parseDirective(nextComment[1] ?? nextComment[2] ?? "");
+  return (
+    next?.tool === "oxlint" &&
+    next.kind === directive.kind &&
+    next.ruleNames.length === 0
+  );
+};
+
+/**
  * @param {string} source
  * @param {{ type: string; value: string; start: number; end: number }[]} comments
  * @returns {string}
@@ -182,6 +206,9 @@ const rewriteDirectiveComments = (source, comments) => {
   // from the end, so that the offsets of the previous comments stay valid
   for (const comment of comments.toSorted((a, b) => b.start - a.start)) {
     if (comment.type !== "CommentLine" && comment.type !== "CommentBlock") {
+      continue;
+    }
+    if (isPairedBlanketDirective(comment.value, result.slice(comment.end))) {
       continue;
     }
     const replacement = rewriteDirectiveComment(

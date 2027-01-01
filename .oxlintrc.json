@@ -37,6 +37,12 @@
         "typescript/no-unsafe-member-access": "off",
         "typescript/no-unsafe-return": "off"
       }
+    },
+    {
+      "files": ["**/test-lint/**/*.{js,cjs,mjs}"],
+      "rules": {
+        "import-js/no-extraneous-dependencies": "off"
+      }
     }
   ]
 }
