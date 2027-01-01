@@ -52,7 +52,7 @@
     "@vscode/vsce": "4.1.1",
     "alp-rollup-plugin-config": "5.0.0",
     "bun-dedup": "4.0.0",
-    "electron": "45.8.2",
+    "electron": "45.8.3",
     "eslint": "10.17.0",
     "ovsx": "1.5.0",
     "pinst": "3.0.0",
